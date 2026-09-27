@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BigbinaryRouteImport } from './routes/bigbinary'
 import { Route as DsaRouteImport } from './routes/dsa'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as TodayRouteImport } from './routes/today'
@@ -18,6 +19,11 @@ import { Route as TracksTrackIdRouteImport } from './routes/tracks.$trackId'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BigbinaryRoute = BigbinaryRouteImport.update({
+  id: '/bigbinary',
+  path: '/bigbinary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DsaRoute = DsaRouteImport.update({
@@ -43,6 +49,7 @@ const TracksTrackIdRoute = TracksTrackIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bigbinary': typeof BigbinaryRoute
   '/dsa': typeof DsaRoute
   '/plan': typeof PlanRoute
   '/today': typeof TodayRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bigbinary': typeof BigbinaryRoute
   '/dsa': typeof DsaRoute
   '/plan': typeof PlanRoute
   '/today': typeof TodayRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bigbinary': typeof BigbinaryRoute
   '/dsa': typeof DsaRoute
   '/plan': typeof PlanRoute
   '/today': typeof TodayRoute
@@ -65,14 +74,23 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dsa' | '/plan' | '/today' | '/tracks/$trackId'
+  fullPaths:
+    '/' | '/bigbinary' | '/dsa' | '/plan' | '/today' | '/tracks/$trackId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dsa' | '/plan' | '/today' | '/tracks/$trackId'
-  id: '__root__' | '/' | '/dsa' | '/plan' | '/today' | '/tracks/$trackId'
+  to: '/' | '/bigbinary' | '/dsa' | '/plan' | '/today' | '/tracks/$trackId'
+  id:
+    | '__root__'
+    | '/'
+    | '/bigbinary'
+    | '/dsa'
+    | '/plan'
+    | '/today'
+    | '/tracks/$trackId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BigbinaryRoute: typeof BigbinaryRoute
   DsaRoute: typeof DsaRoute
   PlanRoute: typeof PlanRoute
   TodayRoute: typeof TodayRoute
@@ -86,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bigbinary': {
+      id: '/bigbinary'
+      path: '/bigbinary'
+      fullPath: '/bigbinary'
+      preLoaderRoute: typeof BigbinaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dsa': {
@@ -121,6 +146,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BigbinaryRoute: BigbinaryRoute,
   DsaRoute: DsaRoute,
   PlanRoute: PlanRoute,
   TodayRoute: TodayRoute,
