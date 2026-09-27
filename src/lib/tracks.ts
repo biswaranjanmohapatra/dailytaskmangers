@@ -1,0 +1,350 @@
+import { A2Z_PROBLEMS } from "@/data/striverA2z";
+import { BB_JS, BB_REACT, BB_SQL } from "@/data/bigbinary";
+import { CF_PROBLEMS } from "@/data/codeforces";
+import { LC_PROBLEMS } from "@/data/leetcode";
+import { CP_PROBLEMS } from "@/data/striverCp";
+import { SUBJECT_TOPICS, INTERVIEW_QUESTIONS } from "@/data/subjects";
+
+export type StatusKind = "code" | "learn" | "interview";
+
+export const CODE_STATUSES = ["Not Started", "Attempted", "Solved", "Revisit", "Revision Needed"] as const;
+export const LEARN_STATUSES = ["Not Started", "Learning", "Practicing", "Completed", "Revision Needed"] as const;
+export const INTERVIEW_STATUSES = ["Not Practiced", "Practiced", "Strong", "Revision Needed"] as const;
+
+export type ItemStatus =
+  | (typeof CODE_STATUSES)[number]
+  | (typeof LEARN_STATUSES)[number]
+  | (typeof INTERVIEW_STATUSES)[number];
+
+export function statusesFor(kind: StatusKind): readonly ItemStatus[] {
+  if (kind === "code") return CODE_STATUSES;
+  if (kind === "interview") return INTERVIEW_STATUSES;
+  return LEARN_STATUSES;
+}
+
+/** A status that counts as finished work (used for every counter in the app). */
+export function isDoneStatus(status: ItemStatus | undefined): boolean {
+  return status === "Solved" || status === "Completed" || status === "Strong";
+}
+
+export function isAttemptedStatus(status: ItemStatus | undefined): boolean {
+  return (
+    status === "Attempted" ||
+    status === "Learning" ||
+    status === "Practicing" ||
+    status === "Practiced" ||
+    status === "Revisit"
+  );
+}
+
+export function needsRevision(status: ItemStatus | undefined): boolean {
+  return status === "Revision Needed" || status === "Revisit";
+}
+
+export type AccentKey = "coral" | "grape" | "lime" | "sky" | "mint" | "sun" | "pink" | "ink";
+
+export type TrackItem = {
+  id: string;
+  /** Sequential label shown in the row, e.g. "STRIVER A2Z #12" */
+  index: number;
+  name: string;
+  group: string;
+  difficulty?: string;
+  meta?: string;
+  link?: string;
+};
+
+export type Track = {
+  key: string;
+  label: string;
+  short: string;
+  accent: AccentKey;
+  kind: StatusKind;
+  badge: string;
+  unit: "questions" | "topics" | "chapters";
+  description: string;
+  link?: string;
+  items: TrackItem[];
+};
+
+const difficultyFallback = (i: number): string => (i % 3 === 0 ? "Hard" : i % 2 === 0 ? "Medium" : "Easy");
+
+function fromTopics(prefix: string, group: string, topics: string[], link?: string): TrackItem[] {
+  return topics.map((name, i) => ({
+    id: `${prefix}-${i + 1}`,
+    index: i + 1,
+    name,
+    group,
+    link,
+  }));
+}
+
+const a2zItems: TrackItem[] = A2Z_PROBLEMS.map((p) => ({
+  id: p.id,
+  index: p.index,
+  name: p.name,
+  group: `Step ${p.step} · ${p.section}`,
+  difficulty: p.difficulty,
+  meta: p.stepTitle,
+  link: p.link,
+}));
+
+const cpItems: TrackItem[] = CP_PROBLEMS.map((p) => ({
+  id: p.id,
+  index: p.index,
+  name: p.problem,
+  group: p.topic,
+  difficulty: p.tag || undefined,
+  meta: `#${p.topicIndex} in topic`,
+  link: p.link,
+}));
+
+const lcItems: TrackItem[] = LC_PROBLEMS.map((p) => ({
+  id: p.id,
+  index: p.index,
+  name: `${p.number}. ${p.name}`,
+  group: p.topic,
+  difficulty: p.difficulty,
+  meta: p.pattern,
+  link: p.link,
+}));
+
+const cfItems: TrackItem[] = CF_PROBLEMS.map((p) => ({
+  id: p.id,
+  index: p.index,
+  name: `CF ${p.code}`,
+  group: p.topic,
+  meta: `contest ${p.contestId} · problem ${p.problemIndex}`,
+  link: p.link,
+}));
+
+const chapterItems = (chapters: typeof BB_JS): TrackItem[] =>
+  chapters.map((c) => ({
+    id: c.id,
+    index: c.number,
+    name: c.title,
+    group: `Learn ${c.course}`,
+    link: c.link,
+  }));
+
+const interviewItems: TrackItem[] = Object.entries(INTERVIEW_QUESTIONS).flatMap(([area, questions], gi) =>
+  questions.map((q, i) => ({
+    id: `iv-${area}-${i + 1}`,
+    index: gi * 100 + i + 1,
+    name: q,
+    group: area.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase()),
+  })),
+);
+
+export const TRACKS: Track[] = [
+  {
+    key: "striver-a2z",
+    label: "Striver A2Z",
+    short: "A2Z",
+    accent: "grape",
+    kind: "code",
+    badge: "A2Z",
+    unit: "questions",
+    description: "Every question of the Striver A2Z DSA sheet, in prerequisite order.",
+    link: "https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet",
+    items: a2zItems,
+  },
+  {
+    key: "striver-cp",
+    label: "Striver CP",
+    short: "CP",
+    accent: "sky",
+    kind: "code",
+    badge: "CP",
+    unit: "questions",
+    description: "All 299 problems from your uploaded Striver CP sheet, original order and topics.",
+    items: cpItems,
+  },
+  {
+    key: "leetcode",
+    label: "LeetCode",
+    short: "Leet",
+    accent: "sun",
+    kind: "code",
+    badge: "LC",
+    unit: "questions",
+    description: "Pattern-tagged LeetCode bank with per-question status and notes.",
+    link: "https://leetcode.com/problemset/",
+    items: lcItems,
+  },
+  {
+    key: "codeforces",
+    label: "Codeforces",
+    short: "CF",
+    accent: "pink",
+    kind: "code",
+    badge: "CF",
+    unit: "questions",
+    description: "Codeforces practice derived from real problems in the CP sheet. No fabricated ratings.",
+    link: "https://codeforces.com/problemset",
+    items: cfItems,
+  },
+  {
+    key: "javascript",
+    label: "JavaScript",
+    short: "JS",
+    accent: "sun",
+    kind: "learn",
+    badge: "JS",
+    unit: "chapters",
+    description: "BigBinary Academy — Learn JavaScript, chapter by chapter.",
+    link: "https://courses.bigbinaryacademy.com/learn-javascript/",
+    items: chapterItems(BB_JS),
+  },
+  {
+    key: "react",
+    label: "React",
+    short: "React",
+    accent: "sky",
+    kind: "learn",
+    badge: "RE",
+    unit: "chapters",
+    description: "BigBinary Academy — Learn React, chapter by chapter.",
+    link: "https://courses.bigbinaryacademy.com/learn-react/",
+    items: chapterItems(BB_REACT),
+  },
+  {
+    key: "sql",
+    label: "SQL",
+    short: "SQL",
+    accent: "mint",
+    kind: "learn",
+    badge: "SQL",
+    unit: "chapters",
+    description: "BigBinary Academy — Learn SQL, chapter by chapter.",
+    link: "https://courses.bigbinaryacademy.com/learn-sql/",
+    items: chapterItems(BB_SQL),
+  },
+  {
+    key: "java",
+    label: "Java",
+    short: "Java",
+    accent: "coral",
+    kind: "learn",
+    badge: "JV",
+    unit: "topics",
+    description: "Core Java syllabus for interviews.",
+    items: fromTopics("java", "Java", SUBJECT_TOPICS.java ?? []),
+  },
+  {
+    key: "dbms",
+    label: "DBMS",
+    short: "DBMS",
+    accent: "grape",
+    kind: "learn",
+    badge: "DB",
+    unit: "topics",
+    description: "Database management systems revision syllabus.",
+    items: fromTopics("dbms", "DBMS", SUBJECT_TOPICS.dbms ?? []),
+  },
+  {
+    key: "os",
+    label: "OS",
+    short: "OS",
+    accent: "mint",
+    kind: "learn",
+    badge: "OS",
+    unit: "topics",
+    description: "Operating systems revision syllabus.",
+    items: fromTopics("os", "OS", SUBJECT_TOPICS.os ?? []),
+  },
+  {
+    key: "cn",
+    label: "CN",
+    short: "CN",
+    accent: "sky",
+    kind: "learn",
+    badge: "CN",
+    unit: "topics",
+    description: "Computer networks revision syllabus.",
+    items: fromTopics("cn", "CN", SUBJECT_TOPICS.cn ?? []),
+  },
+  {
+    key: "oop",
+    label: "OOP",
+    short: "OOP",
+    accent: "pink",
+    kind: "learn",
+    badge: "OOP",
+    unit: "topics",
+    description: "Object oriented programming concepts.",
+    items: fromTopics("oop", "OOP", SUBJECT_TOPICS.oop ?? []),
+  },
+  {
+    key: "system-design",
+    label: "System Design",
+    short: "SysD",
+    accent: "coral",
+    kind: "learn",
+    badge: "SD",
+    unit: "topics",
+    description: "Low and high level design topics.",
+    items: fromTopics("sd", "System Design", SUBJECT_TOPICS["system-design"] ?? []),
+  },
+  {
+    key: "sde-notes",
+    label: "SDE Notes",
+    short: "Notes",
+    accent: "sun",
+    kind: "learn",
+    badge: "SDE",
+    unit: "topics",
+    description: "One short revision note per study day.",
+    items: fromTopics("note", "SDE Notes", SUBJECT_TOPICS["sde-notes"] ?? []),
+  },
+  {
+    key: "development",
+    label: "Development",
+    short: "Dev",
+    accent: "lime",
+    kind: "learn",
+    badge: "DEV",
+    unit: "topics",
+    description: "Web development and tooling skills.",
+    items: fromTopics("dev", "Development", SUBJECT_TOPICS.development ?? []),
+  },
+  {
+    key: "interview",
+    label: "Interview",
+    short: "IV",
+    accent: "grape",
+    kind: "interview",
+    badge: "IV",
+    unit: "questions",
+    description: "Interview question bank across DSA, core CS, and projects.",
+    items: interviewItems,
+  },
+  {
+    key: "resume",
+    label: "Resume",
+    short: "CV",
+    accent: "mint",
+    kind: "learn",
+    badge: "CV",
+    unit: "topics",
+    description: "Resume readiness checklist. No fake ATS score.",
+    items: fromTopics("resume", "Resume", SUBJECT_TOPICS.resume ?? []),
+  },
+];
+
+export const TRACK_MAP: Record<string, Track> = Object.fromEntries(TRACKS.map((t) => [t.key, t]));
+
+export function getTrack(key: string): Track | undefined {
+  return TRACK_MAP[key];
+}
+
+/** Groups (topic/step) of a track, in first-appearance order. */
+export function trackGroups(track: Track): string[] {
+  const seen: string[] = [];
+  for (const item of track.items) if (!seen.includes(item.group)) seen.push(item.group);
+  return seen;
+}
+
+export const DIFFICULTY_ORDER = ["Easy", "Medium", "Hard"];
+
+export { difficultyFallback };
