@@ -18,6 +18,7 @@ import { Route as DsaRouteImport } from './routes/dsa'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PrepbotRouteImport } from './routes/prepbot'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TasksRouteImport } from './routes/tasks'
@@ -69,6 +70,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuestionsRoute = QuestionsRouteImport.update({
+  id: '/questions',
+  path: '/questions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReviewsRoute = ReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
   '/projects': typeof ProjectsRoute
+  '/questions': typeof QuestionsRoute
   '/reviews': typeof ReviewsRoute
   '/settings': typeof SettingsRoute
   '/tasks': typeof TasksRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
   '/projects': typeof ProjectsRoute
+  '/questions': typeof QuestionsRoute
   '/reviews': typeof ReviewsRoute
   '/settings': typeof SettingsRoute
   '/tasks': typeof TasksRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
   '/projects': typeof ProjectsRoute
+  '/questions': typeof QuestionsRoute
   '/reviews': typeof ReviewsRoute
   '/settings': typeof SettingsRoute
   '/tasks': typeof TasksRoute
@@ -156,6 +165,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/prepbot'
     | '/projects'
+    | '/questions'
     | '/reviews'
     | '/settings'
     | '/tasks'
@@ -172,6 +182,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/prepbot'
     | '/projects'
+    | '/questions'
     | '/reviews'
     | '/settings'
     | '/tasks'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/plan'
     | '/prepbot'
     | '/projects'
+    | '/questions'
     | '/reviews'
     | '/settings'
     | '/tasks'
@@ -205,6 +217,7 @@ export interface RootRouteChildren {
   PlanRoute: typeof PlanRoute
   PrepbotRoute: typeof PrepbotRoute
   ProjectsRoute: typeof ProjectsRoute
+  QuestionsRoute: typeof QuestionsRoute
   ReviewsRoute: typeof ReviewsRoute
   SettingsRoute: typeof SettingsRoute
   TasksRoute: typeof TasksRoute
@@ -277,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/questions': {
+      id: '/questions'
+      path: '/questions'
+      fullPath: '/questions'
+      preLoaderRoute: typeof QuestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reviews': {
       id: '/reviews'
       path: '/reviews'
@@ -325,6 +345,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlanRoute: PlanRoute,
   PrepbotRoute: PrepbotRoute,
   ProjectsRoute: ProjectsRoute,
+  QuestionsRoute: QuestionsRoute,
   ReviewsRoute: ReviewsRoute,
   SettingsRoute: SettingsRoute,
   TasksRoute: TasksRoute,
