@@ -23,6 +23,7 @@ const NAV: { group: string; links: NavLink[] }[] = [
     group: "Problem solving",
     links: [
       { to: "/dsa", label: "DSA" },
+      { to: "/questions", label: "Question Tracker" },
       { to: "/tracks/$trackId", params: { trackId: "striver-a2z" }, label: "Striver A2Z" },
       { to: "/tracks/$trackId", params: { trackId: "striver-cp" }, label: "Striver CP" },
       { to: "/tracks/$trackId", params: { trackId: "leetcode" }, label: "LeetCode" },
