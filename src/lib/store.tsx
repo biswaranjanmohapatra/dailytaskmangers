@@ -18,15 +18,15 @@ export const STATE_VERSION = 1;
 
 export type ItemRecord = {
   status: ItemStatus;
-  assigned?: string;
-  attempted?: string;
-  completed?: string;
-  attempts?: number;
-  minutes?: number;
-  approach?: string;
-  notes?: string;
-  timeComplexity?: string;
-  spaceComplexity?: string;
+  assigned?: string | undefined;
+  attempted?: string | undefined;
+  completed?: string | undefined;
+  attempts?: number | undefined;
+  minutes?: number | undefined;
+  approach?: string | undefined;
+  notes?: string | undefined;
+  timeComplexity?: string | undefined;
+  spaceComplexity?: string | undefined;
 };
 
 export type Task = {
@@ -55,17 +55,17 @@ export type Project = {
   name: string;
   stack: string;
   stage: ProjectStage;
-  repo?: string;
-  demo?: string;
-  notes?: string;
+  repo?: string | undefined;
+  demo?: string | undefined;
+  notes?: string | undefined;
 };
 
 export type DayLog = {
   /** Minutes studied per hour slot. */
-  minutes?: Record<string, number>;
+  minutes?: Record<string, number> | undefined;
   /** Self-assessed marks out of 100 for the day. */
-  marks?: number;
-  note?: string;
+  marks?: number | undefined;
+  note?: string | undefined;
 };
 
 export type Settings = {

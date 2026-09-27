@@ -229,7 +229,7 @@ export const TRACKS: Track[] = [
     badge: "JV",
     unit: "topics",
     description: "Core Java syllabus for interviews.",
-    items: fromTopics("java", "Java", SUBJECT_TOPICS.java ?? []),
+    items: fromTopics("java", "Java", SUBJECT_TOPICS["java"] ?? []),
   },
   {
     key: "dbms",
@@ -240,7 +240,7 @@ export const TRACKS: Track[] = [
     badge: "DB",
     unit: "topics",
     description: "Database management systems revision syllabus.",
-    items: fromTopics("dbms", "DBMS", SUBJECT_TOPICS.dbms ?? []),
+    items: fromTopics("dbms", "DBMS", SUBJECT_TOPICS["dbms"] ?? []),
   },
   {
     key: "os",
@@ -251,7 +251,7 @@ export const TRACKS: Track[] = [
     badge: "OS",
     unit: "topics",
     description: "Operating systems revision syllabus.",
-    items: fromTopics("os", "OS", SUBJECT_TOPICS.os ?? []),
+    items: fromTopics("os", "OS", SUBJECT_TOPICS["os"] ?? []),
   },
   {
     key: "cn",
@@ -262,7 +262,7 @@ export const TRACKS: Track[] = [
     badge: "CN",
     unit: "topics",
     description: "Computer networks revision syllabus.",
-    items: fromTopics("cn", "CN", SUBJECT_TOPICS.cn ?? []),
+    items: fromTopics("cn", "CN", SUBJECT_TOPICS["cn"] ?? []),
   },
   {
     key: "oop",
@@ -273,7 +273,7 @@ export const TRACKS: Track[] = [
     badge: "OOP",
     unit: "topics",
     description: "Object oriented programming concepts.",
-    items: fromTopics("oop", "OOP", SUBJECT_TOPICS.oop ?? []),
+    items: fromTopics("oop", "OOP", SUBJECT_TOPICS["oop"] ?? []),
   },
   {
     key: "system-design",
@@ -306,7 +306,7 @@ export const TRACKS: Track[] = [
     badge: "DEV",
     unit: "topics",
     description: "Web development and tooling skills.",
-    items: fromTopics("dev", "Development", SUBJECT_TOPICS.development ?? []),
+    items: fromTopics("dev", "Development", SUBJECT_TOPICS["development"] ?? []),
   },
   {
     key: "interview",
@@ -328,7 +328,7 @@ export const TRACKS: Track[] = [
     badge: "CV",
     unit: "topics",
     description: "Resume readiness checklist. No fake ATS score.",
-    items: fromTopics("resume", "Resume", SUBJECT_TOPICS.resume ?? []),
+    items: fromTopics("resume", "Resume", SUBJECT_TOPICS["resume"] ?? []),
   },
 ];
 
