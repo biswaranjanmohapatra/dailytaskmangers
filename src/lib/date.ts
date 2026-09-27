@@ -44,11 +44,11 @@ export function isWeekend(key: string): boolean {
 }
 
 export function weekdayName(key: string): string {
-  return parseKey(key).toLocaleDateString(undefined, { weekday: "short" });
+  return parseKey(key).toLocaleDateString("en-GB", { weekday: "short" });
 }
 
 export function prettyDate(key: string): string {
-  return parseKey(key).toLocaleDateString(undefined, {
+  return parseKey(key).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -77,7 +77,7 @@ export function monthDays(key: string): string[] {
 }
 
 export function monthLabel(key: string): string {
-  return parseKey(`${monthKey(key)}-01`).toLocaleDateString(undefined, {
+  return parseKey(`${monthKey(key)}-01`).toLocaleDateString("en-GB", {
     month: "long",
     year: "numeric",
   });
