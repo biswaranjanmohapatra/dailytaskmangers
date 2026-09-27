@@ -5,8 +5,8 @@ export const DAY_MS = 86400000;
 
 /** Parse a YYYY-MM-DD key into a local Date at midnight. */
 export function parseKey(key: string): Date {
-  const [y, m, d] = key.split("-").map(Number);
-  return new Date(y, (m ?? 1) - 1, d ?? 1);
+  const parts = key.split("-").map(Number);
+  return new Date(parts[0] ?? 1970, (parts[1] ?? 1) - 1, parts[2] ?? 1);
 }
 
 export function toKey(date: Date): string {
@@ -44,11 +44,11 @@ export function isWeekend(key: string): boolean {
 }
 
 export function weekdayName(key: string): string {
-  return parseKey(key).toLocaleDateString(undefined, { weekday: "short" });
+  return parseKey(key).toLocaleDateString("en-GB", { weekday: "short" });
 }
 
 export function prettyDate(key: string): string {
-  return parseKey(key).toLocaleDateString(undefined, {
+  return parseKey(key).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -77,7 +77,7 @@ export function monthDays(key: string): string[] {
 }
 
 export function monthLabel(key: string): string {
-  return parseKey(`${monthKey(key)}-01`).toLocaleDateString(undefined, {
+  return parseKey(`${monthKey(key)}-01`).toLocaleDateString("en-GB", {
     month: "long",
     year: "numeric",
   });
