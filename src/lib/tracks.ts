@@ -49,9 +49,9 @@ export type TrackItem = {
   index: number;
   name: string;
   group: string;
-  difficulty?: string;
-  meta?: string;
-  link?: string;
+  difficulty?: string | undefined;
+  meta?: string | undefined;
+  link?: string | undefined;
 };
 
 export type Track = {

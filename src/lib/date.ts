@@ -5,8 +5,8 @@ export const DAY_MS = 86400000;
 
 /** Parse a YYYY-MM-DD key into a local Date at midnight. */
 export function parseKey(key: string): Date {
-  const [y, m, d] = key.split("-").map(Number);
-  return new Date(y, (m ?? 1) - 1, d ?? 1);
+  const parts = key.split("-").map(Number);
+  return new Date(parts[0] ?? 1970, (parts[1] ?? 1) - 1, parts[2] ?? 1);
 }
 
 export function toKey(date: Date): string {
