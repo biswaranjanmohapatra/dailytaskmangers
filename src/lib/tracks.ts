@@ -53,6 +53,9 @@ export type TrackItem = {
   difficulty?: string | undefined;
   meta?: string | undefined;
   link?: string | undefined;
+  tufUrl?: string | null | undefined;
+  lcUrl?: string | null | undefined;
+  ytUrl?: string | null | undefined;
 };
 
 export type Track = {
@@ -84,10 +87,13 @@ const a2zItems: TrackItem[] = A2Z_PROBLEMS.map((p) => ({
   id: p.id,
   index: p.index,
   name: p.name,
-  group: `Step ${p.step} · ${p.section}`,
+  group: p.section,
   difficulty: p.difficulty,
-  meta: p.stepTitle,
-  link: p.link,
+  meta: p.section,
+  link: p.tufUrl,
+  tufUrl: p.tufUrl,
+  lcUrl: p.lcUrl,
+  ytUrl: p.ytUrl,
 }));
 
 const cpItems: TrackItem[] = CP_PROBLEMS.map((p) => ({
