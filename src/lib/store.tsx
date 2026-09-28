@@ -181,7 +181,9 @@ type Ctx = {
   resetState: () => void;
 };
 
-const StoreContext = createContext<Ctx | null>(null);
+// Keep one context instance across hot reloads so provider and consumers always match.
+const g = globalThis as unknown as { __sdeStoreCtx?: React.Context<Ctx | null> };
+const StoreContext = (g.__sdeStoreCtx ??= createContext<Ctx | null>(null));
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(() => defaultState());
