@@ -54,6 +54,7 @@ export type TrackItem = {
   meta?: string | undefined;
   link?: string | undefined;
   tufUrl?: string | null | undefined;
+  tufArticle?: string | null | undefined;
   lcUrl?: string | null | undefined;
   ytUrl?: string | null | undefined;
 };
@@ -92,6 +93,7 @@ const a2zItems: TrackItem[] = A2Z_PROBLEMS.map((p) => ({
   meta: p.section,
   link: p.tufUrl,
   tufUrl: p.tufUrl,
+  tufArticle: (p as any).tufArticle || null,
   lcUrl: p.lcUrl,
   ytUrl: p.ytUrl,
 }));

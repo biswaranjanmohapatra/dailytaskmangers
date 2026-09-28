@@ -12,28 +12,52 @@ export const Route = createFileRoute("/questions")({
       { title: "Striver A2Z DSA Question Tracker" },
       {
         name: "description",
-        content: "Official Striver A2Z DSA Sheet Question Tracker with verified TakeUForward, LeetCode, and YouTube solution links.",
+        content:
+          "Official Striver A2Z DSA Sheet Question Tracker with verified TakeUForward, LeetCode, and YouTube solution links.",
       },
-      { property: "og:title", content: "Striver A2Z DSA Question Tracker" },
-      { property: "og:description", content: "Track all 495 Striver A2Z DSA sheet questions in a compact dark problem tracker." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: StriverA2ZQuestionsPage,
 });
 
 const FAV_KEY = "sde-planner-favorites-v1";
-const FILTERS = ["All", "Solved (✓)", "Not Started (○)", "Revisit (↻)", "Revision Needed (!)", "Favorites (☆)", "Easy", "Medium", "Hard"] as const;
+const NOTES_KEY = "sde-planner-notes-v1";
 const PAGE_SIZE = 100;
 
+type FilterTab = "All" | "Not Started" | "Attempted" | "Solved" | "Revisit" | "Revision Needed";
+const FILTER_TABS: FilterTab[] = ["All", "Not Started", "Attempted", "Solved", "Revisit", "Revision Needed"];
+
+// ─── Notes Hook ──────────────────────────────────────────────
+function useNotes() {
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  useEffect(() => {
+    try {
+      setNotes(JSON.parse(localStorage.getItem(NOTES_KEY) || "{}"));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const setNote = (id: string, text: string) =>
+    setNotes((prev) => {
+      const next = { ...prev };
+      if (text.trim()) next[id] = text.trim();
+      else delete next[id];
+      localStorage.setItem(NOTES_KEY, JSON.stringify(next));
+      return next;
+    });
+
+  return { notes, setNote };
+}
+
+// ─── Favorites Hook ──────────────────────────────────────────
 function useFavorites() {
   const [favs, setFavs] = useState<Record<string, boolean>>({});
   useEffect(() => {
     try {
       setFavs(JSON.parse(localStorage.getItem(FAV_KEY) || "{}"));
     } catch {
-      /* ignore corrupt */
+      /* ignore */
     }
   }, []);
 
@@ -49,7 +73,7 @@ function useFavorites() {
   return { favs, toggle };
 }
 
-// Brand SVG Logos
+// ─── SVG Icons ───────────────────────────────────────────────
 function TufLogoIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -95,30 +119,37 @@ function YouTubeLogoIcon({ className }: { className?: string }) {
   );
 }
 
-function ExternalLinkIcon({ className }: { className?: string }) {
+function BookmarkIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 16 16" className={className} fill="currentColor">
-      <path d="M4.75 3.5a.75.75 0 0 0 0 1.5h4.44L3.22 10.97a.75.75 0 1 0 1.06 1.06L10.25 6.06v4.44a.75.75 0 0 0 1.5 0v-7a.75.75 0 0 0-.75-.75h-6.25z" />
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
     </svg>
   );
 }
 
-// Status dropdown selector
-function StatusCell({
+function ClipboardIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="9" y="2" width="6" height="4" rx="1" />
+      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+    </svg>
+  );
+}
+
+// ─── Status Circle ───────────────────────────────────────────
+function StatusCircle({
   status,
   onChange,
 }: {
   status: ItemStatus | undefined;
-  onChange: (newStatus: ItemStatus) => void;
+  onChange: (s: ItemStatus) => void;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -128,8 +159,7 @@ function StatusCell({
   const isSolved = current === "Solved" || current === "Completed";
   const isRevisit = current === "Revisit";
   const isRevision = current === "Revision Needed";
-
-  const mainSymbol = isSolved ? "✓" : isRevisit ? "↻" : isRevision ? "!" : "○";
+  const isAttempted = current === "Attempted";
 
   const togglePrimary = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -137,44 +167,45 @@ function StatusCell({
   };
 
   return (
-    <div className="relative inline-block" ref={ref}>
-      <div className="flex items-center gap-1">
-        <button
-          title={`Click to mark ${isSolved ? "Not Started" : "Solved"}`}
-          onClick={togglePrimary}
-          className={cn(
-            "flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold transition-all shadow-sm",
-            isSolved
-              ? "border-emerald-500 bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30"
-              : isRevisit
-              ? "border-sky-500 bg-sky-500/20 text-sky-400 hover:bg-sky-500/30"
-              : isRevision
-              ? "border-amber-500 bg-amber-500/20 text-amber-400 hover:bg-amber-500/30"
-              : "border-zinc-700 bg-zinc-900 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200"
-          )}
-        >
-          {mainSymbol}
-        </button>
-
-        <button
-          title="Change status"
-          onClick={(e) => {
-            e.stopPropagation();
-            setOpen((v) => !v);
-          }}
-          className="text-[0.65rem] text-zinc-500 hover:text-zinc-300 px-0.5"
-        >
-          ▼
-        </button>
-      </div>
+    <div className="relative inline-flex items-center justify-center" ref={ref}>
+      <button
+        title={`Click to mark ${isSolved ? "Not Started" : "Solved"}`}
+        onClick={togglePrimary}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          setOpen((v) => !v);
+        }}
+        className={cn(
+          "flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all",
+          isSolved
+            ? "border-emerald-500 bg-emerald-500"
+            : isRevisit
+            ? "border-blue-500 bg-blue-50"
+            : isRevision
+            ? "border-red-500 bg-red-50"
+            : isAttempted
+            ? "border-amber-500 bg-amber-50"
+            : "border-gray-300 bg-white hover:border-gray-400"
+        )}
+      >
+        {isSolved && (
+          <svg viewBox="0 0 16 16" className="h-3 w-3 text-white" fill="currentColor">
+            <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z" />
+          </svg>
+        )}
+        {isRevisit && <span className="text-[8px] font-bold text-blue-500">↻</span>}
+        {isRevision && <span className="text-[8px] font-bold text-red-500">!</span>}
+        {isAttempted && <span className="text-[8px] font-bold text-amber-500">~</span>}
+      </button>
 
       {open && (
-        <div className="absolute left-0 top-7 z-50 w-44 rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 shadow-2xl backdrop-blur font-mono text-xs">
+        <div className="absolute left-6 top-0 z-50 w-44 rounded-lg border border-gray-200 bg-white p-1.5 shadow-xl text-xs">
           {[
-            { label: "○ Not Started", value: "Not Started" },
-            { label: "✓ Solved", value: "Solved" },
-            { label: "↻ Revisit", value: "Revisit" },
-            { label: "! Revision Needed", value: "Revision Needed" },
+            { label: "Not Started", value: "Not Started", color: "text-gray-500" },
+            { label: "Attempted", value: "Attempted", color: "text-amber-600" },
+            { label: "Solved", value: "Solved", color: "text-emerald-600" },
+            { label: "Revisit", value: "Revisit", color: "text-blue-600" },
+            { label: "Revision Needed", value: "Revision Needed", color: "text-red-600" },
           ].map((opt) => (
             <button
               key={opt.value}
@@ -185,8 +216,8 @@ function StatusCell({
               className={cn(
                 "flex w-full items-center rounded-md px-2 py-1.5 text-left text-xs font-medium transition-colors",
                 current === opt.value
-                  ? "bg-zinc-800 text-emerald-400 font-bold"
-                  : "text-zinc-300 hover:bg-zinc-800/60 hover:text-white"
+                  ? `bg-gray-100 ${opt.color} font-bold`
+                  : "text-gray-700 hover:bg-gray-50"
               )}
             >
               {opt.label}
@@ -198,65 +229,164 @@ function StatusCell({
   );
 }
 
+// ─── Note Cell ───────────────────────────────────────────────
+function NoteCell({
+  note,
+  onSave,
+}: {
+  note: string;
+  onSave: (text: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(note);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (editing && inputRef.current) inputRef.current.focus();
+  }, [editing]);
+
+  if (editing) {
+    return (
+      <input
+        ref={inputRef}
+        className="w-full rounded border border-blue-300 bg-white px-2 py-1 text-xs text-gray-700 outline-none"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onBlur={() => {
+          onSave(value);
+          setEditing(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            onSave(value);
+            setEditing(false);
+          }
+          if (e.key === "Escape") setEditing(false);
+        }}
+      />
+    );
+  }
+
+  return (
+    <button
+      onClick={() => {
+        setValue(note);
+        setEditing(true);
+      }}
+      className={cn(
+        "inline-flex items-center justify-center rounded p-1 transition-colors",
+        note ? "text-blue-600 hover:text-blue-800" : "text-gray-300 hover:text-gray-500"
+      )}
+      title={note || "Add a note"}
+    >
+      <ClipboardIcon className="h-4 w-4" />
+    </button>
+  );
+}
+
+// ─── Topic Color Mapping ─────────────────────────────────────
+const TOPIC_COLORS: Record<string, { bg: string; text: string }> = {
+  Fundamentals: { bg: "bg-slate-100", text: "text-slate-700" },
+  Patterns: { bg: "bg-purple-100", text: "text-purple-700" },
+  Hashing: { bg: "bg-violet-100", text: "text-violet-700" },
+  "Basic Maths": { bg: "bg-teal-100", text: "text-teal-700" },
+  "Basic Arrays": { bg: "bg-sky-100", text: "text-sky-700" },
+  "Basic Strings": { bg: "bg-pink-100", text: "text-pink-700" },
+  "Basic Recursion": { bg: "bg-indigo-100", text: "text-indigo-700" },
+  Sorting: { bg: "bg-cyan-100", text: "text-cyan-700" },
+  Arrays: { bg: "bg-blue-100", text: "text-blue-700" },
+  "Binary Search": { bg: "bg-emerald-100", text: "text-emerald-700" },
+  Recursion: { bg: "bg-orange-100", text: "text-orange-700" },
+  "Linked List": { bg: "bg-rose-100", text: "text-rose-700" },
+  "Bit Manipulation": { bg: "bg-amber-100", text: "text-amber-700" },
+  Greedy: { bg: "bg-lime-100", text: "text-lime-700" },
+  "Sliding Window & Two Pointer": { bg: "bg-fuchsia-100", text: "text-fuchsia-700" },
+  "Stack and Queues": { bg: "bg-yellow-100", text: "text-yellow-700" },
+  "Binary Trees": { bg: "bg-green-100", text: "text-green-700" },
+  "Binary Search Trees": { bg: "bg-teal-100", text: "text-teal-700" },
+  Heaps: { bg: "bg-red-100", text: "text-red-700" },
+  Graphs: { bg: "bg-indigo-100", text: "text-indigo-700" },
+  "Dynamic Programming": { bg: "bg-violet-100", text: "text-violet-700" },
+  Tries: { bg: "bg-cyan-100", text: "text-cyan-700" },
+  "Strings Advanced": { bg: "bg-pink-100", text: "text-pink-700" },
+  "String Algorithms": { bg: "bg-fuchsia-100", text: "text-fuchsia-700" },
+  "Number Theory": { bg: "bg-amber-100", text: "text-amber-700" },
+};
+
+function getTopicColor(topic: string) {
+  return TOPIC_COLORS[topic] || { bg: "bg-gray-100", text: "text-gray-700" };
+}
+
+// ─── Difficulty Badge ────────────────────────────────────────
+function DifficultyBadge({ difficulty }: { difficulty: string }) {
+  const colors =
+    difficulty === "Easy"
+      ? "bg-emerald-100 text-emerald-700"
+      : difficulty === "Medium"
+      ? "bg-amber-100 text-amber-700"
+      : "bg-red-100 text-red-700";
+
+  return (
+    <span className={cn("inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold", colors)}>
+      {difficulty}
+    </span>
+  );
+}
+
+// ─── Main Page Component ─────────────────────────────────────
 export function StriverA2ZQuestionsPage() {
   const { state, setItemStatus } = useStore();
   const { favs, toggle: toggleFav } = useFavorites();
+  const { notes, setNote } = useNotes();
 
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
+  const [activeTab, setActiveTab] = useState<FilterTab>("All");
   const [query, setQuery] = useState("");
-  const [sectionFilter, setSectionFilter] = useState<string>("All");
+  const [topicFilter, setTopicFilter] = useState<string>("All");
+  const [difficultyFilter, setDifficultyFilter] = useState<string>("All");
   const [limit, setLimit] = useState(PAGE_SIZE);
 
-  const [sort, setSort] = useState<{ key: "index" | "name" | "status" | "difficulty"; dir: 1 | -1 }>({
-    key: "index",
-    dir: 1,
-  });
-
   const records = state.items["striver-a2z"] || {};
-  const favId = (id: string) => `striver-a2z:${id}`;
 
-  const allSections = useMemo(() => {
+  const allTopics = useMemo(() => {
     return ["All", ...new Set(A2Z_PROBLEMS.map((p) => p.section))];
   }, []);
 
+  // ─── Stats ─────────────────────────────────────────────────
   const stats = useMemo(() => {
     let solved = 0;
+    let attempted = 0;
     let revisit = 0;
     let revision = 0;
     let notStarted = 0;
-    let favorites = 0;
-
-    const byDiff = {
-      Easy: { total: 0, solved: 0 },
-      Medium: { total: 0, solved: 0 },
-      Hard: { total: 0, solved: 0 },
-    };
 
     A2Z_PROBLEMS.forEach((p) => {
       const st = records[p.id]?.status;
-      const isDone = st === "Solved" || st === "Completed";
-      if (isDone) solved++;
+      if (st === "Solved" || st === "Completed") solved++;
+      else if (st === "Attempted") attempted++;
       else if (st === "Revisit") revisit++;
       else if (st === "Revision Needed") revision++;
       else notStarted++;
-
-      if (favs[favId(p.id)]) favorites++;
-
-      if (byDiff[p.difficulty]) {
-        byDiff[p.difficulty].total++;
-        if (isDone) byDiff[p.difficulty].solved++;
-      }
     });
 
     const total = A2Z_PROBLEMS.length;
     const pct = total ? Math.round((solved / total) * 100) : 0;
+    return { total, solved, attempted, revisit, revision, notStarted, pct };
+  }, [records]);
 
-    return { total, solved, revisit, revision, notStarted, favorites, pct, byDiff };
-  }, [records, favs]);
+  const tabCounts: Record<FilterTab, number> = {
+    All: stats.total,
+    "Not Started": stats.notStarted,
+    Attempted: stats.attempted,
+    Solved: stats.solved,
+    Revisit: stats.revisit,
+    "Revision Needed": stats.revision,
+  };
 
+  // ─── Filtered Rows ────────────────────────────────────────
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = A2Z_PROBLEMS.filter((p) => {
+    return A2Z_PROBLEMS.filter((p) => {
+      // Text search
       if (q) {
         const matchName = p.name.toLowerCase().includes(q);
         const matchSection = p.section.toLowerCase().includes(q);
@@ -264,432 +394,301 @@ export function StriverA2ZQuestionsPage() {
         if (!matchName && !matchSection && !matchIndex) return false;
       }
 
-      if (sectionFilter !== "All" && p.section !== sectionFilter) return false;
+      // Topic filter
+      if (topicFilter !== "All" && p.section !== topicFilter) return false;
 
+      // Difficulty filter
+      if (difficultyFilter !== "All" && p.difficulty !== difficultyFilter) return false;
+
+      // Tab filter
       const st = records[p.id]?.status;
       const isDone = st === "Solved" || st === "Completed";
-      const isFav = !!favs[favId(p.id)];
-
-      if (filter === "Solved (✓)") return isDone;
-      if (filter === "Not Started (○)") return !st || st === "Not Started";
-      if (filter === "Revisit (↻)") return st === "Revisit";
-      if (filter === "Revision Needed (!)") return st === "Revision Needed";
-      if (filter === "Favorites (☆)") return isFav;
-      if (filter === "Easy" || filter === "Medium" || filter === "Hard") return p.difficulty === filter;
+      if (activeTab === "Solved") return isDone;
+      if (activeTab === "Not Started") return !st || st === "Not Started";
+      if (activeTab === "Attempted") return st === "Attempted";
+      if (activeTab === "Revisit") return st === "Revisit";
+      if (activeTab === "Revision Needed") return st === "Revision Needed";
 
       return true;
     });
+  }, [query, activeTab, topicFilter, difficultyFilter, records]);
 
-    const diffRank: Record<string, number> = { Easy: 1, Medium: 2, Hard: 3 };
-
-    return [...list].sort((a, b) => {
-      let x: number | string = a.index;
-      let y: number | string = b.index;
-
-      if (sort.key === "name") {
-        x = a.name.toLowerCase();
-        y = b.name.toLowerCase();
-      } else if (sort.key === "difficulty") {
-        x = diffRank[a.difficulty] || 9;
-        y = diffRank[b.difficulty] || 9;
-      } else if (sort.key === "status") {
-        const stA = records[a.id]?.status;
-        const stB = records[b.id]?.status;
-        x = stA === "Solved" || stA === "Completed" ? 1 : 0;
-        y = stB === "Solved" || stB === "Completed" ? 1 : 0;
-      }
-
-      return (x < y ? -1 : x > y ? 1 : a.index - b.index) * sort.dir;
-    });
-  }, [query, filter, sectionFilter, records, favs, sort]);
-
-  const toggleSort = (key: typeof sort.key) => {
-    setSort((s) => (s.key === key ? { key, dir: (s.dir * -1) as 1 | -1 } : { key, dir: 1 }));
+  // ─── Tab color helper ─────────────────────────────────────
+  const tabStyle = (tab: FilterTab) => {
+    if (tab === activeTab) {
+      const tabColors: Record<FilterTab, string> = {
+        All: "bg-blue-600 text-white",
+        "Not Started": "bg-gray-600 text-white",
+        Attempted: "bg-amber-500 text-white",
+        Solved: "bg-emerald-500 text-white",
+        Revisit: "bg-blue-500 text-white",
+        "Revision Needed": "bg-red-500 text-white",
+      };
+      return tabColors[tab];
+    }
+    const tabBorders: Record<FilterTab, string> = {
+      All: "border-gray-300 text-gray-600 hover:border-blue-400",
+      "Not Started": "border-gray-300 text-gray-600 hover:border-gray-400",
+      Attempted: "border-gray-300 text-gray-600 hover:border-amber-400",
+      Solved: "border-gray-300 text-gray-600 hover:border-emerald-400",
+      Revisit: "border-gray-300 text-gray-600 hover:border-blue-400",
+      "Revision Needed": "border-gray-300 text-gray-600 hover:border-red-400",
+    };
+    return `border ${tabBorders[tab]} bg-white`;
   };
 
-  const arrow = (key: typeof sort.key) => (sort.key === key ? (sort.dir === 1 ? " ▲" : " ▼") : "");
-
-  // Interactive Example Row setup for Two Sum (#111 in A2Z)
-  const sampleTwoSum = A2Z_PROBLEMS.find((p) => p.name === "Two Sum") || A2Z_PROBLEMS[0];
-  const sampleStatus = records[sampleTwoSum.id]?.status;
-  const sampleIsSolved = sampleStatus === "Solved" || sampleStatus === "Completed";
-  const sampleFav = !!favs[favId(sampleTwoSum.id)];
-
   return (
-    <div className="space-y-6 text-zinc-100">
-      {/* Header Banner */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-5 shadow-xl">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5 bg-white min-h-screen text-gray-900 -m-4 p-6">
+      {/* ─── Header ──────────────────────────────────────── */}
+      <div className="flex items-start justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-900">
+            <TufLogoIcon className="h-8 w-8" />
+          </div>
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-mono font-medium text-blue-400">
-              <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
-              OFFICIAL STRIVER A2Z DSA SHEET
-            </div>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl text-white">
-              Striver A2Z DSA Question Tracker
-            </h1>
-            <p className="mt-1 text-sm text-zinc-400 max-w-2xl">
-              Track all <strong>{stats.total}</strong> topics and coding problems in exact original sheet order.
-              Verified links to TakeUForward, LeetCode, and YouTube video solutions.
+            <h1 className="text-xl font-bold text-gray-900">Striver A2Z DSA Sheet</h1>
+            <p className="text-sm text-gray-500">
+              Track all{" "}
+              <span className="inline-flex items-center justify-center rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                {stats.total}
+              </span>{" "}
+              problems with direct links to TakeUForward, LeetCode and YouTube solutions
             </p>
           </div>
+        </div>
+        <div className="flex items-center gap-4 text-sm text-gray-500">
+          <span>
+            {stats.solved} / {stats.total} solved
+          </span>
+          <span className="text-lg font-bold text-blue-600">{stats.pct}%</span>
+        </div>
+      </div>
 
-          <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
-            <a
-              href="https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-blue-500 hover:text-white transition-colors"
+      {/* ─── Filter Tabs + Topic/Difficulty Dropdowns ───── */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {FILTER_TABS.map((tab) => (
+            <button
+              key={tab}
+              onClick={() => {
+                setActiveTab(tab);
+                setLimit(PAGE_SIZE);
+              }}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all",
+                tabStyle(tab)
+              )}
             >
-              <TufLogoIcon className="h-4 w-4" />
-              Official A2Z Sheet <ExternalLinkIcon className="h-3 w-3" />
-            </a>
-          </div>
+              {tab === "Solved" && "● "}
+              {tab === "Revisit" && "● "}
+              {tab === "Revision Needed" && "● "}
+              {tab === "Attempted" && "● "}
+              {tab}
+              <span
+                className={cn(
+                  "ml-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold",
+                  tab === activeTab ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"
+                )}
+              >
+                {tabCounts[tab]}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <select
+            value={topicFilter}
+            onChange={(e) => {
+              setTopicFilter(e.target.value);
+              setLimit(PAGE_SIZE);
+            }}
+            className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-700 focus:border-blue-500 focus:outline-none"
+          >
+            {allTopics.map((t) => (
+              <option key={t} value={t}>
+                {t === "All" ? "All Topics" : t}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={difficultyFilter}
+            onChange={(e) => {
+              setDifficultyFilter(e.target.value);
+              setLimit(PAGE_SIZE);
+            }}
+            className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-700 focus:border-blue-500 focus:outline-none"
+          >
+            <option value="All">All Difficulties</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
         </div>
       </div>
 
-      {/* Required Interactive Example Row Banner */}
-      <div className="rounded-xl border border-emerald-500/30 bg-zinc-900/90 p-4 shadow-lg">
-        <div className="flex items-center justify-between mb-2">
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-400">
-            ★ Required Example Row Demonstration
-          </span>
-          <span className="font-mono text-[0.7rem] text-zinc-400">
-            Click controls below to test LocalStorage persistence
-          </span>
-        </div>
-
-        <div className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950">
-          <table className="w-full text-sm">
-            <thead className="bg-zinc-900 text-left font-mono text-[0.65rem] uppercase tracking-wider text-zinc-400">
-              <tr>
-                <th className="w-16 px-3 py-2 text-center">STATUS</th>
-                <th className="w-12 px-2 py-2 text-center">STAR</th>
-                <th className="px-3 py-2">QUESTION</th>
-                <th className="w-24 px-3 py-2">DIFFICULTY</th>
-                <th className="w-20 px-2 py-2 text-center">TUF</th>
-                <th className="w-24 px-2 py-2 text-center">LEETCODE</th>
-                <th className="w-24 px-2 py-2 text-center">YOUTUBE</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="bg-emerald-950/20 border-t border-zinc-800/80 font-mono text-xs">
-                <td className="px-3 py-2 text-center">
-                  <StatusCell
-                    status={sampleStatus}
-                    onChange={(ns) => setItemStatus("striver-a2z", sampleTwoSum.id, ns)}
-                  />
-                </td>
-                <td className="px-2 py-2 text-center">
-                  <button
-                    aria-label={sampleFav ? "Unfavorite Two Sum" : "Favorite Two Sum"}
-                    onClick={() => toggleFav(favId(sampleTwoSum.id))}
-                    className={cn(
-                      "text-base transition-transform hover:scale-125",
-                      sampleFav ? "text-amber-400 drop-shadow" : "text-zinc-600 hover:text-amber-300"
-                    )}
-                  >
-                    {sampleFav ? "★" : "☆"}
-                  </button>
-                </td>
-                <td className="px-3 py-2">
-                  <div className="font-bold text-white flex items-center gap-2">
-                    <span className="text-zinc-500">#{sampleTwoSum.index}</span> {sampleTwoSum.name}
-                  </div>
-                  <div className="text-[0.65rem] text-zinc-400 font-mono">{sampleTwoSum.section}</div>
-                </td>
-                <td className="px-3 py-2">
-                  <span className="inline-block rounded px-2 py-0.5 text-[0.7rem] font-bold border border-amber-500/30 bg-amber-500/10 text-amber-400">
-                    {sampleTwoSum.difficulty}
-                  </span>
-                </td>
-                <td className="px-2 py-2 text-center">
-                  <a
-                    href={sampleTwoSum.tufUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    title="Open exact TUF question page"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/30 transition-all"
-                  >
-                    <TufLogoIcon className="h-4 w-4" />
-                  </a>
-                </td>
-                <td className="px-2 py-2 text-center">
-                  <a
-                    href={sampleTwoSum.lcUrl!}
-                    target="_blank"
-                    rel="noreferrer"
-                    title="Open direct LeetCode problem page"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/30 transition-all"
-                  >
-                    <LeetCodeLogoIcon className="h-4 w-4" />
-                  </a>
-                </td>
-                <td className="px-2 py-2 text-center">
-                  <a
-                    href={sampleTwoSum.ytUrl!}
-                    target="_blank"
-                    rel="noreferrer"
-                    title="Open verified YouTube solution video"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-500/40 bg-red-500/10 hover:bg-red-500/30 transition-all"
-                  >
-                    <YouTubeLogoIcon className="h-4 w-4" />
-                  </a>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Progress & Summary Bar */}
-      <div className="grid grid-cols-2 gap-3 font-mono text-xs sm:grid-cols-4 lg:grid-cols-7">
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-          <div className="text-[0.65rem] uppercase text-zinc-400 font-semibold">Total Sheet</div>
-          <div className="text-xl font-bold text-white">{stats.total}</div>
-        </div>
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-3">
-          <div className="text-[0.65rem] uppercase text-emerald-400 font-semibold">✓ Solved</div>
-          <div className="text-xl font-bold text-emerald-400">{stats.solved}</div>
-        </div>
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-          <div className="text-[0.65rem] uppercase text-zinc-400 font-semibold">○ Remaining</div>
-          <div className="text-xl font-bold text-zinc-300">{stats.total - stats.solved}</div>
-        </div>
-        <div className="rounded-lg border border-amber-500/30 bg-amber-950/20 p-3">
-          <div className="text-[0.65rem] uppercase text-amber-400 font-semibold">☆ Favorites</div>
-          <div className="text-xl font-bold text-amber-400">{stats.favorites}</div>
-        </div>
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-          <div className="text-[0.65rem] uppercase text-emerald-400 font-semibold">Easy</div>
-          <div className="text-base font-bold text-emerald-400">
-            {stats.byDiff.Easy.solved}/{stats.byDiff.Easy.total}
-          </div>
-        </div>
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-          <div className="text-[0.65rem] uppercase text-amber-400 font-semibold">Medium</div>
-          <div className="text-base font-bold text-amber-400">
-            {stats.byDiff.Medium.solved}/{stats.byDiff.Medium.total}
-          </div>
-        </div>
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-          <div className="text-[0.65rem] uppercase text-rose-400 font-semibold">Hard</div>
-          <div className="text-base font-bold text-rose-400">
-            {stats.byDiff.Hard.solved}/{stats.byDiff.Hard.total}
-          </div>
-        </div>
-      </div>
-
-      {/* Progress Bar */}
-      <div className="space-y-1">
-        <div className="flex justify-between font-mono text-xs text-zinc-400">
-          <span>Overall Sheet Completion</span>
-          <span className="font-bold text-emerald-400">{stats.pct}%</span>
-        </div>
-        <div className="h-2.5 overflow-hidden rounded-full border border-zinc-800 bg-zinc-900">
-          <div
-            className="h-full bg-gradient-to-r from-blue-500 via-emerald-400 to-emerald-500 transition-all duration-500"
-            style={{ width: `${stats.pct}%` }}
-          />
-        </div>
-      </div>
-
-      {/* Filters & Search */}
-      <div className="flex flex-wrap items-center gap-3">
+      {/* ─── Search Bar ───────────────────────────────────── */}
+      <div className="relative">
+        <svg
+          className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="M21 21l-4.35-4.35" />
+        </svg>
         <input
-          className="min-w-64 flex-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-mono text-white placeholder-zinc-500 focus:border-blue-500 focus:outline-none"
-          placeholder="Search question name or section..."
+          className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-10 pr-4 text-sm text-gray-700 placeholder-gray-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+          placeholder="Search problems, topics, tags... (e.g. Two Sum, Array, DP)"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
             setLimit(PAGE_SIZE);
           }}
         />
-
-        <select
-          value={sectionFilter}
-          onChange={(e) => {
-            setSectionFilter(e.target.value);
-            setLimit(PAGE_SIZE);
-          }}
-          className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-mono text-zinc-300 focus:border-blue-500 focus:outline-none max-w-xs"
-        >
-          {allSections.map((sec) => (
-            <option key={sec} value={sec}>
-              {sec === "All" ? "All Topics/Sections" : sec}
-            </option>
-          ))}
-        </select>
-
-        <div className="flex flex-wrap gap-1">
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              onClick={() => {
-                setFilter(f);
-                setLimit(PAGE_SIZE);
-              }}
-              className={cn(
-                "rounded-md border px-2.5 py-1 font-mono text-[0.7rem] font-bold transition-all",
-                filter === f
-                  ? "border-emerald-500 bg-emerald-500 text-zinc-950 shadow-sm"
-                  : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-white"
-              )}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
       </div>
 
-      {/* Main Compact Dark Question Table */}
-      <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl">
-        <table className="w-full min-w-[700px] text-sm">
-          <thead className="border-b border-zinc-800 bg-zinc-900/90 text-left font-mono text-[0.7rem] uppercase tracking-wider text-zinc-400">
+      {/* ─── Table ────────────────────────────────────────── */}
+      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+        <table className="w-full min-w-[900px] text-sm">
+          <thead className="border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
             <tr>
-              <th className="w-16 px-3 py-2.5 text-center">
-                <button onClick={() => toggleSort("status")} className="hover:text-white">
-                  STATUS{arrow("status")}
-                </button>
-              </th>
-              <th className="w-12 px-2 py-2.5 text-center">STAR</th>
-              <th className="px-3 py-2.5">
-                <button onClick={() => toggleSort("name")} className="hover:text-white">
-                  QUESTION{arrow("name")}
-                </button>
-              </th>
-              <th className="w-28 px-3 py-2.5">
-                <button onClick={() => toggleSort("difficulty")} className="hover:text-white">
-                  DIFFICULTY{arrow("difficulty")}
-                </button>
-              </th>
-              <th className="w-20 px-2 py-2.5 text-center">TUF</th>
-              <th className="w-24 px-2 py-2.5 text-center">LEETCODE</th>
-              <th className="w-24 px-2 py-2.5 text-center">YOUTUBE</th>
+              <th className="w-12 px-4 py-3 text-center">#</th>
+              <th className="w-16 px-2 py-3 text-center">STATUS</th>
+              <th className="px-4 py-3">PROBLEM</th>
+              <th className="w-44 px-4 py-3">TOPIC</th>
+              <th className="w-28 px-4 py-3">DIFFICULTY</th>
+              <th className="w-24 px-2 py-3 text-center">SOURCE</th>
+              <th className="w-28 px-2 py-3 text-center">LINKS</th>
+              <th className="w-16 px-2 py-3 text-center">NOTE</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-900 font-mono text-xs">
-            {rows.slice(0, limit).map((item, idx) => {
+          <tbody className="divide-y divide-gray-100">
+            {rows.slice(0, limit).map((item) => {
               const status = records[item.id]?.status;
-              const isFav = !!favs[favId(item.id)];
+              const topicColor = getTopicColor(item.section);
+              const noteKey = `a2z:${item.id}`;
+              const tufArticleUrl = (item as any).tufArticle || null;
 
               return (
-                <tr
-                  key={item.id}
-                  className={cn(
-                    "transition-colors hover:bg-zinc-900/80",
-                    idx % 2 ? "bg-zinc-950" : "bg-zinc-900/40"
-                  )}
-                >
+                <tr key={item.id} className="transition-colors hover:bg-blue-50/40">
+                  {/* # */}
+                  <td className="px-4 py-3 text-center text-xs font-medium text-gray-400">
+                    {item.index}
+                  </td>
+
                   {/* STATUS */}
-                  <td className="px-3 py-2 text-center">
-                    <StatusCell
+                  <td className="px-2 py-3 text-center">
+                    <StatusCircle
                       status={status}
                       onChange={(ns) => setItemStatus("striver-a2z", item.id, ns)}
                     />
                   </td>
 
-                  {/* STAR */}
-                  <td className="px-2 py-2 text-center">
-                    <button
-                      aria-label={isFav ? "Unfavorite" : "Favorite"}
-                      onClick={() => toggleFav(favId(item.id))}
-                      className={cn(
-                        "text-base transition-transform hover:scale-125",
-                        isFav ? "text-amber-400 drop-shadow" : "text-zinc-600 hover:text-amber-300"
-                      )}
-                    >
-                      {isFav ? "★" : "☆"}
-                    </button>
+                  {/* PROBLEM */}
+                  <td className="px-4 py-3">
+                    <span className="text-sm font-medium text-gray-900">{item.name}</span>
                   </td>
 
-                  {/* QUESTION */}
-                  <td className="px-3 py-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-zinc-500 font-bold min-w-[2.2rem]">#{item.index}</span>
-                      <a
-                        href={item.tufUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-zinc-100 font-medium hover:text-blue-400 hover:underline transition-colors"
-                      >
-                        {item.name}
-                      </a>
-                    </div>
-                    <div className="text-[0.65rem] text-zinc-500 pl-11">{item.section}</div>
-                  </td>
-
-                  {/* DIFFICULTY */}
-                  <td className="px-3 py-2">
+                  {/* TOPIC */}
+                  <td className="px-4 py-3">
                     <span
                       className={cn(
-                        "inline-block rounded px-2 py-0.5 text-[0.65rem] font-bold border",
-                        item.difficulty === "Easy"
-                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                          : item.difficulty === "Medium"
-                          ? "border-amber-500/30 bg-amber-500/10 text-amber-400"
-                          : "border-rose-500/30 bg-rose-500/10 text-rose-400"
+                        "inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                        topicColor.bg,
+                        topicColor.text
                       )}
                     >
-                      {item.difficulty}
+                      {item.section}
                     </span>
                   </td>
 
-                  {/* TUF LOGO */}
-                  <td className="px-2 py-2 text-center">
-                    <a
-                      href={item.tufUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      title={`Open exact TUF page for ${item.name}`}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/10 text-blue-400 hover:bg-blue-500/30 transition-all hover:scale-110"
-                    >
-                      <TufLogoIcon className="h-4 w-4" />
-                    </a>
+                  {/* DIFFICULTY */}
+                  <td className="px-4 py-3">
+                    <DifficultyBadge difficulty={item.difficulty} />
                   </td>
 
-                  {/* LEETCODE LOGO */}
-                  <td className="px-2 py-2 text-center">
-                    {item.lcUrl ? (
-                      <a
-                        href={item.lcUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        title={`Open direct LeetCode page for ${item.name}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/30 transition-all hover:scale-110"
-                      >
-                        <LeetCodeLogoIcon className="h-4 w-4" />
-                      </a>
-                    ) : (
-                      <span
-                        title="LeetCode problem unavailable for this topic"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/50 text-zinc-700 cursor-not-allowed opacity-40"
-                      >
-                        <LeetCodeLogoIcon className="h-4 w-4 grayscale" />
-                      </span>
-                    )}
+                  {/* SOURCE (TUF logo + Article bookmark) */}
+                  <td className="px-2 py-3 text-center">
+                    <div className="flex items-center justify-center gap-1.5">
+                      {item.tufUrl ? (
+                        <a
+                          href={item.tufUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="TUF Practice"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"
+                        >
+                          <TufLogoIcon className="h-5 w-5" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg opacity-20">
+                          <TufLogoIcon className="h-5 w-5 grayscale" />
+                        </span>
+                      )}
+                      {tufArticleUrl ? (
+                        <a
+                          href={tufArticleUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="TUF Article/Solution"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-amber-600 hover:bg-amber-50 transition-colors"
+                        >
+                          <BookmarkIcon className="h-4 w-4" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-gray-200">
+                          <BookmarkIcon className="h-4 w-4" />
+                        </span>
+                      )}
+                    </div>
                   </td>
 
-                  {/* YOUTUBE LOGO */}
-                  <td className="px-2 py-2 text-center">
-                    {item.ytUrl ? (
-                      <a
-                        href={item.ytUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        title={`Watch video solution for ${item.name}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/30 transition-all hover:scale-110"
-                      >
-                        <YouTubeLogoIcon className="h-4 w-4" />
-                      </a>
-                    ) : (
-                      <span
-                        title="Video solution unavailable for this topic"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/50 text-zinc-700 cursor-not-allowed opacity-40"
-                      >
-                        <YouTubeLogoIcon className="h-4 w-4 grayscale" />
-                      </span>
-                    )}
+                  {/* LINKS (LeetCode + YouTube) */}
+                  <td className="px-2 py-3 text-center">
+                    <div className="flex items-center justify-center gap-1.5">
+                      {item.lcUrl ? (
+                        <a
+                          href={item.lcUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="LeetCode Problem"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg hover:bg-amber-50 transition-colors"
+                        >
+                          <LeetCodeLogoIcon className="h-5 w-5" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg opacity-20">
+                          <LeetCodeLogoIcon className="h-5 w-5 grayscale" />
+                        </span>
+                      )}
+                      {item.ytUrl ? (
+                        <a
+                          href={item.ytUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="YouTube Solution"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg hover:bg-red-50 transition-colors"
+                        >
+                          <YouTubeLogoIcon className="h-5 w-5" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg opacity-20">
+                          <YouTubeLogoIcon className="h-5 w-5 grayscale" />
+                        </span>
+                      )}
+                    </div>
+                  </td>
+
+                  {/* NOTE */}
+                  <td className="px-2 py-3 text-center">
+                    <NoteCell
+                      note={notes[noteKey] || ""}
+                      onSave={(text) => setNote(noteKey, text)}
+                    />
                   </td>
                 </tr>
               );
@@ -697,8 +696,8 @@ export function StriverA2ZQuestionsPage() {
 
             {rows.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-zinc-500">
-                  No questions match your filter criteria.
+                <td colSpan={8} className="px-4 py-12 text-center text-gray-400">
+                  No problems match your filter criteria.
                 </td>
               </tr>
             )}
@@ -706,14 +705,15 @@ export function StriverA2ZQuestionsPage() {
         </table>
       </div>
 
-      {/* Pagination Load More */}
+      {/* ─── Pagination ───────────────────────────────────── */}
       {rows.length > limit && (
         <div className="text-center pt-2">
           <button
             onClick={() => setLimit((l) => l + PAGE_SIZE)}
-            className="rounded-lg border border-zinc-700 bg-zinc-900 px-5 py-2 text-xs font-mono font-bold text-zinc-200 hover:border-emerald-500 hover:text-white transition-all shadow-md"
+            className="rounded-lg border border-gray-300 bg-white px-5 py-2 text-xs font-semibold text-gray-700 hover:border-blue-500 hover:text-blue-600 transition-all shadow-sm"
           >
-            Show {Math.min(PAGE_SIZE, rows.length - limit)} More Questions ({rows.length - limit} remaining)
+            Show {Math.min(PAGE_SIZE, rows.length - limit)} More Problems ({rows.length - limit}{" "}
+            remaining)
           </button>
         </div>
       )}
