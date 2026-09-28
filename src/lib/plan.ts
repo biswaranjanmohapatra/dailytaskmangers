@@ -9,6 +9,8 @@ export const DAILY_TRACK_KEYS = [
   "leetcode",
   "codeforces",
   "sde-notes",
+  "html",
+  "css",
   "javascript",
   "react",
   "sql",
@@ -66,14 +68,33 @@ export function adaptivePlan(track: Track, dayKey: string, state: AppState): Pla
   return { track, items, adjusted };
 }
 
+/** Strict 3-day rotation: Day 1 Quant, Day 2 Logical, Day 3 Verbal, repeat. */
+export const APTITUDE_ROTATION = ["quant", "logical", "verbal"] as const;
+
+export function aptitudeTrackFor(dayKey: string): string {
+  return APTITUDE_ROTATION[(dayNumber(dayKey) - 1) % 3]!;
+}
+
+/** One topic of the day's aptitude category; after all are done, cycles for revision. */
+export function aptitudePlan(dayKey: string, state: AppState, historic: boolean): PlanEntry {
+  const track = TRACKS.find((t) => t.key === aptitudeTrackFor(dayKey))!;
+  const n = track.items.length;
+  const occurrence = Math.floor((dayNumber(dayKey) - 1) / 3); // 0-based slot for this category
+  const records = state.items[track.key] ?? {};
+  if (historic) return { track, items: [track.items[occurrence % n]!], adjusted: false };
+  const pending = track.items.find((i) => !isDoneStatus(records[i.id]?.status));
+  const item = pending ?? track.items[occurrence % n]!;
+  return { track, items: [item], adjusted: !pending || item.id !== track.items[occurrence % n]?.id };
+}
+
 export function planForDay(dayKey: string, state: AppState): PlanEntry[] {
   const today = todayKey();
   const historic = dayKey < today;
-  return DAILY_TRACK_KEYS.map((key) => {
+  return [...DAILY_TRACK_KEYS.map((key) => {
     const track = TRACKS.find((t) => t.key === key)!;
     if (historic) return { track, items: baseSlice(track, dayKey), adjusted: false };
     return adaptivePlan(track, dayKey, state);
-  }).filter((entry) => entry.items.length > 0);
+  }), aptitudePlan(dayKey, state, historic)].filter((entry) => entry.items.length > 0);
 }
 
 /** Items explicitly flagged for revision across every track. */

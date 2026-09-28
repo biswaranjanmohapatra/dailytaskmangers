@@ -21,7 +21,7 @@ export const Route = createFileRoute("/bigbinary")({
   component: BigBinaryPage,
 });
 
-const KEYS = ["javascript", "react", "sql"];
+const KEYS = ["html", "css", "javascript", "react", "sql"];
 
 function BigBinaryPage() {
   const { state } = useStore();

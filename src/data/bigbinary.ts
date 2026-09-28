@@ -10,7 +10,7 @@ export type Chapter = {
   index: number;
   number: number;
   title: string;
-  course: "JavaScript" | "React" | "SQL";
+  course: "HTML" | "CSS" | "JavaScript" | "React" | "SQL";
   link: string;
 };
 
@@ -186,7 +186,83 @@ export const BB_SQL: Chapter[] = [
   { id: "sql-65", index: 65, number: 65, title: "VIEWS", course: "SQL", link: "https://courses.bigbinaryacademy.com/learn-sql/views" },
 ];
 
+
+export const BB_HTML: Chapter[] = [
+  { id: "html-1", index: 1, number: 1, title: "Getting Started", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/getting-started/all-you-need-is-a-working-internet-connection/" },
+  { id: "html-2", index: 2, number: 2, title: "Elements", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/elements/elements/" },
+  { id: "html-3", index: 3, number: 3, title: "Elements with attributes", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/elements-with-attributes/images/" },
+  { id: "html-4", index: 4, number: 4, title: "Table Element", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/table-element/table/" },
+  { id: "html-5", index: 5, number: 5, title: "Quiz", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/quiz-01/quiz-01/" },
+  { id: "html-6", index: 6, number: 6, title: "Exercises Set 1", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/exercises-set-1/about-exercises-set/" },
+  { id: "html-7", index: 7, number: 7, title: "Form Elements", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/form-elements/form-element/" },
+  { id: "html-8", index: 8, number: 8, title: "Input Types", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/input-types/input-type-text/" },
+  { id: "html-9", index: 9, number: 9, title: "Basic Structure", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/basic-structure/doctype/" },
+  { id: "html-10", index: 10, number: 10, title: "Quiz", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/quiz-02/quiz-02/" },
+  { id: "html-11", index: 11, number: 11, title: "Spiderman Project", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/spiderman-project/spiderman-tribute-page/" },
+  { id: "html-12", index: 12, number: 12, title: "Read Before Moving Forward", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/read-before-moving-forward/use-of-css-in-upcoming-chapters/" },
+  { id: "html-13", index: 13, number: 13, title: "Semantic HTML", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/semantic-html/semantic-html/" },
+  { id: "html-14", index: 14, number: 14, title: "Media", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/media/picture/" },
+  { id: "html-15", index: 15, number: 15, title: "Uncommon Elements and Attributes", course: "HTML", link: "https://courses.bigbinaryacademy.com/learn-html/uncommon-elements-and-attributes/dialog-element/" },
+];
+
+export const BB_CSS: Chapter[] = [
+  { id: "css-1", index: 1, number: 1, title: "Getting Started", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/getting-started/prerequisites/" },
+  { id: "css-2", index: 2, number: 2, title: "Jump into CSS", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/jump-into-css/first-look-at-css/" },
+  { id: "css-3", index: 3, number: 3, title: "Selectors", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/selectors/element-selectors/" },
+  { id: "css-4", index: 4, number: 4, title: "Colors", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/colors/color-names/" },
+  { id: "css-5", index: 5, number: 5, title: "Div Element", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/div-element/div-element/" },
+  { id: "css-6", index: 6, number: 6, title: "Quiz 1", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/quiz-01/quiz-01/" },
+  { id: "css-7", index: 7, number: 7, title: "Dimensions and Units", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/dimensions-and-units/height/" },
+  { id: "css-8", index: 8, number: 8, title: "Debugging with CSS", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/debugging-with-css/outline/" },
+  { id: "css-9", index: 9, number: 9, title: "Restricting Height and Width", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/restricting-height-and-width/maximum-height-i/" },
+  { id: "css-10", index: 10, number: 10, title: "Three Box Exercise", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/three-box-exercise/about/" },
+  { id: "css-11", index: 11, number: 11, title: "Spacing", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/spacing/margin/" },
+  { id: "css-12", index: 12, number: 12, title: "Quiz 2", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/quiz-02/quiz-02/" },
+  { id: "css-13", index: 13, number: 13, title: "Text Formatting", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/text-formatting/text-color/" },
+  { id: "css-14", index: 14, number: 14, title: "Newspaper Article Exercise", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/newspaper-article-exercise/about/" },
+  { id: "css-15", index: 15, number: 15, title: "Borders", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/borders/border/" },
+  { id: "css-16", index: 16, number: 16, title: "Backgrounds", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/backgrounds/background-color/" },
+  { id: "css-17", index: 17, number: 17, title: "Quiz 3", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/quiz-03/quiz-03/" },
+  { id: "css-18", index: 18, number: 18, title: "Login Form Project", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/login-form-project/login-form/" },
+  { id: "css-19", index: 19, number: 19, title: "Cursor", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/cursor/cursor-property/" },
+  { id: "css-20", index: 20, number: 20, title: "Display", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/display/display-property/" },
+  { id: "css-21", index: 21, number: 21, title: "Box Model", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/box-model/box-model/" },
+  { id: "css-22", index: 22, number: 22, title: "Float", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/float/float-property/" },
+  { id: "css-23", index: 23, number: 23, title: "Movie Card Exercise", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/movie-card-exercise/about/" },
+  { id: "css-24", index: 24, number: 24, title: "Position", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/position/position-property/" },
+  { id: "css-25", index: 25, number: 25, title: "Flexbox", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/flexbox/flexbox/" },
+  { id: "css-26", index: 26, number: 26, title: "Combinators", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/combinators/combinators/" },
+  { id: "css-27", index: 27, number: 27, title: "Pseudo-classes 1", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/pseudo-classes-1/pseudo-classes/" },
+  { id: "css-28", index: 28, number: 28, title: "Box Shadow", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/box-shadow/why-box-shadow/" },
+  { id: "css-29", index: 29, number: 29, title: "Opacity", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/opacity/opacity/" },
+  { id: "css-30", index: 30, number: 30, title: "Transforms and Transitions", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/transforms-and-transitions/transform/" },
+  { id: "css-31", index: 31, number: 31, title: "Quiz 4", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/quiz-04/quiz-04/" },
+  { id: "css-32", index: 32, number: 32, title: "Profile Card Exercise", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/profile-card-exercise/about/" },
+  { id: "css-33", index: 33, number: 33, title: "Navbar Exercise", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/navbar-exercise/about/" },
+  { id: "css-34", index: 34, number: 34, title: "Shopping Website Project", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/shopping-website-project/shopping-website/" },
+  { id: "css-35", index: 35, number: 35, title: "CSS Reset", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/css-reset/browser-default-styles/" },
+  { id: "css-36", index: 36, number: 36, title: "Styling Links", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/styling-links/styling-links/" },
+  { id: "css-37", index: 37, number: 37, title: "Styling Lists", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/styling-lists/styling-lists/" },
+  { id: "css-38", index: 38, number: 38, title: "Styling Forms", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/styling-forms/styling-text-fields-text-areas/" },
+  { id: "css-39", index: 39, number: 39, title: "Pseudo-classes 2", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/pseudo-classes-2/styling-links-with-pseudo-classes/" },
+  { id: "css-40", index: 40, number: 40, title: "Pseudo-elements", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/pseudo-elements/pseudo-elements/" },
+  { id: "css-41", index: 41, number: 41, title: "Cascade and Specificity", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/cascade-and-specificity/cascade/" },
+  { id: "css-42", index: 42, number: 42, title: "Variables", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/variables/variables/" },
+  { id: "css-43", index: 43, number: 43, title: "Nesting", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/nesting/nesting/" },
+  { id: "css-44", index: 44, number: 44, title: "Web Page Layouts", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/web-page-layouts/css-page-layouts/" },
+  { id: "css-45", index: 45, number: 45, title: "Responsive Web Design", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/responsive-web-design/media-queries/" },
+  { id: "css-46", index: 46, number: 46, title: "Grid", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/grid/grid/" },
+  { id: "css-47", index: 47, number: 47, title: "Personal Resume Project", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/personal-resume-project/personal-resume/" },
+  { id: "css-48", index: 48, number: 48, title: "Default Values", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/default-values/text-decoration/" },
+  { id: "css-49", index: 49, number: 49, title: "Resolving errors", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/resolving-errors/reviewing-selectors/" },
+  { id: "css-50", index: 50, number: 50, title: "Styling Tables", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/styling-tables/styling-tables/" },
+  { id: "css-51", index: 51, number: 51, title: "Chess Board Project", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/chess-board-project/chess-board/" },
+  { id: "css-52", index: 52, number: 52, title: "CSS Best Practices", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/css-best-practices/avoid-inline-styles/" },
+];
+
 export const BB_COURSES = [
+  { key: "html", label: "Learn HTML", link: "https://courses.bigbinaryacademy.com/learn-html/", chapters: BB_HTML },
+  { key: "css", label: "Learn CSS", link: "https://courses.bigbinaryacademy.com/learn-css/", chapters: BB_CSS },
   {
     key: "javascript",
     label: "Learn JavaScript",
