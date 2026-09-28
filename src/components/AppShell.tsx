@@ -22,23 +22,27 @@ const NAV: { group: string; links: NavLink[] }[] = [
   {
     group: "Problem solving",
     links: [
-      { to: "/dsa", label: "DSA" },
-      { to: "/questions", label: "Question Tracker" },
-      { to: "/tracks/$trackId", params: { trackId: "striver-a2z" }, label: "Striver A2Z" },
+      { to: "/dsa", label: "DSA Hub" },
+      { to: "/questions", label: "Striver A2Z" },
       { to: "/tracks/$trackId", params: { trackId: "striver-cp" }, label: "Striver CP" },
       { to: "/tracks/$trackId", params: { trackId: "leetcode" }, label: "LeetCode" },
       { to: "/tracks/$trackId", params: { trackId: "codeforces" }, label: "Codeforces" },
     ],
   },
   {
-    group: "BigBinary Academy",
+    group: "Development — BigBinary",
     links: [
-      { to: "/bigbinary", label: "Overview" },
-      { to: "/tracks/$trackId", params: { trackId: "javascript" }, label: "JavaScript" },
-      { to: "/tracks/$trackId", params: { trackId: "react" }, label: "React" },
-      { to: "/tracks/$trackId", params: { trackId: "html" }, label: "HTML" },
-      { to: "/tracks/$trackId", params: { trackId: "css" }, label: "CSS" },
-      { to: "/tracks/$trackId", params: { trackId: "sql" }, label: "SQL" },
+      { to: "/bigbinary", label: "BigBinary Dashboard" },
+      { to: "/tracks/$trackId", params: { trackId: "html" }, label: "HTML (15 Ch)" },
+      { to: "/tracks/$trackId", params: { trackId: "css" }, label: "CSS (52 Ch)" },
+      { to: "/tracks/$trackId", params: { trackId: "javascript" }, label: "JavaScript (76 Ch)" },
+      { to: "/tracks/$trackId", params: { trackId: "react" }, label: "React (22 Ch)" },
+      { to: "/tracks/$trackId", params: { trackId: "sql" }, label: "SQL (65 Ch)" },
+    ],
+  },
+  {
+    group: "Aptitude (3-Day Rotation)",
+    links: [
       { to: "/tracks/$trackId", params: { trackId: "quant" }, label: "Quantitative" },
       { to: "/tracks/$trackId", params: { trackId: "logical" }, label: "Logical Reasoning" },
       { to: "/tracks/$trackId", params: { trackId: "verbal" }, label: "Verbal Ability" },
@@ -57,22 +61,22 @@ const NAV: { group: string; links: NavLink[] }[] = [
     ],
   },
   {
-    group: "Career",
+    group: "Career & Projects",
     links: [
-      { to: "/tracks/$trackId", params: { trackId: "development" }, label: "Development" },
-      { to: "/projects", label: "Projects" },
-      { to: "/tracks/$trackId", params: { trackId: "interview" }, label: "Interview" },
-      { to: "/tracks/$trackId", params: { trackId: "resume" }, label: "Resume" },
+      { to: "/tracks/$trackId", params: { trackId: "development" }, label: "Development Roadmap" },
+      { to: "/projects", label: "Projects Tracker" },
+      { to: "/tracks/$trackId", params: { trackId: "interview" }, label: "Interview Prep" },
+      { to: "/tracks/$trackId", params: { trackId: "resume" }, label: "Resume Builder" },
     ],
   },
   {
-    group: "Review",
+    group: "Review & Stats",
     links: [
       { to: "/calendar", label: "Calendar" },
       { to: "/analytics", label: "Analytics" },
-      { to: "/completed", label: "Completed" },
-      { to: "/reviews", label: "Reviews" },
-      { to: "/prepbot", label: "PrepBot" },
+      { to: "/completed", label: "Completed Log" },
+      { to: "/reviews", label: "Revision Queue" },
+      { to: "/prepbot", label: "PrepBot AI" },
       { to: "/settings", label: "Settings" },
     ],
   },
@@ -83,7 +87,9 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="space-y-4">
       {NAV.map((section) => (
         <div key={section.group}>
-          <p className="eyebrow px-2 text-[0.6rem]">{section.group}</p>
+          <p className="eyebrow px-2 text-[0.6rem] font-bold tracking-wider uppercase text-gray-400 dark:text-zinc-500">
+            {section.group}
+          </p>
           <ul className="mt-1.5 space-y-0.5">
             {section.links.map((link) => (
               <li key={`${link.to}-${link.label}`}>
@@ -92,10 +98,10 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
                   params={link.params as never}
                   onClick={onNavigate}
                   activeOptions={{ exact: link.to === "/" }}
-                  className="block rounded-lg px-2 py-1.5 text-sm font-bold text-foreground/75 transition-colors hover:bg-muted hover:text-foreground"
+                  className="block rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"
                   activeProps={{
                     className:
-                      "block rounded-lg border-2 border-border bg-lime px-2 py-1.5 text-sm font-bold text-lime-foreground shadow-hard-sm",
+                      "block rounded-xl bg-blue-600 px-2.5 py-1.5 text-xs font-bold text-white shadow-xs",
                   }}
                 >
                   {link.label}
@@ -119,64 +125,80 @@ export function AppShell({ children }: { children: ReactNode }) {
   const dark = state.settings.theme === "dark";
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b-2 border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-3 px-4 py-2.5">
+    <div className={cn("min-h-screen bg-gray-50/50 text-gray-900 dark:bg-zinc-950 dark:text-zinc-100", dark && "dark")}>
+      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95 shadow-xs">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 py-2.5">
           <Btn variant="outline" size="sm" className="lg:hidden" onClick={() => setMenu((v) => !v)}>
             ☰ Menu
           </Btn>
-          <Link to="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-border bg-coral font-mono text-sm font-bold text-coral-foreground shadow-hard-sm">
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-coral font-mono text-xs font-extrabold text-white shadow-xs">
               SD
             </span>
-            <span className="text-sm leading-tight font-bold">
+            <span className="text-sm leading-tight font-bold text-gray-900 dark:text-white">
               SDE Prep OS
-              <span className="block font-mono text-[0.65rem] font-normal text-muted-foreground">
+              <span className="block font-mono text-[0.65rem] font-normal text-gray-400 dark:text-zinc-500">
                 {prettyDate(START_DATE)} → {prettyDate(END_DATE)}
               </span>
             </span>
           </Link>
-          <div className="ml-auto flex flex-wrap items-center gap-1.5">
-            <Chip accent="coral">{remaining} days remaining</Chip>
-            <Chip accent="grape">
-              Day {day}/{TOTAL_DAYS}
-            </Chip>
-            <Chip accent="mint">{overall.percent}% overall</Chip>
-            <span className="hidden font-mono text-[0.65rem] text-muted-foreground sm:inline">
-              {hydrated ? (lastSaved ? `Last saved: ${lastSaved}` : "Saved locally") : "Loading…"}
+
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700 dark:bg-red-950/40 dark:text-red-400">
+              {remaining} days remaining
             </span>
-            <Btn
-              size="sm"
-              variant="outline"
+            <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950/40 dark:text-blue-400">
+              Day {day}/{TOTAL_DAYS}
+            </span>
+            <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+              {overall.percent}% overall
+            </span>
+
+            <span className="hidden font-mono text-[0.65rem] text-gray-400 sm:inline dark:text-zinc-500">
+              {hydrated ? (lastSaved ? `Saved: ${lastSaved}` : "Saved locally") : "Loading…"}
+            </span>
+
+            <button
+              type="button"
               onClick={() => patchSettings({ theme: dark ? "light" : "dark" })}
-              title="Toggle dark mode"
+              title="Toggle theme"
+              className="flex h-7 w-7 items-center justify-center rounded-xl border border-gray-200 bg-white text-xs text-gray-600 hover:bg-gray-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
             >
               {dark ? "☀" : "☾"}
-            </Btn>
+            </button>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1400px] gap-5 px-4 py-5">
-        <aside className="sticky top-[4.5rem] hidden h-[calc(100vh-6rem)] w-56 shrink-0 overflow-y-auto pr-1 lg:block">
+      <div className="mx-auto flex max-w-[1440px] gap-6 px-4 py-5">
+        <aside className="sticky top-[4.5rem] hidden h-[calc(100vh-6rem)] w-60 shrink-0 overflow-y-auto pr-2 lg:block">
           <NavList />
         </aside>
+
         {menu ? (
           <div className="fixed inset-0 z-50 lg:hidden">
             <div
-              className="absolute inset-0 bg-primary/40"
+              className="absolute inset-0 bg-black/50 backdrop-blur-xs"
               onClick={() => setMenu(false)}
               aria-hidden="true"
             />
-            <div className="absolute top-0 left-0 h-full w-64 overflow-y-auto border-r-2 border-border bg-card p-4">
-              <Btn size="sm" variant="outline" className="mb-3" onClick={() => setMenu(false)}>
-                ✕ Close
-              </Btn>
+            <div className="absolute top-0 left-0 h-full w-64 overflow-y-auto border-r border-gray-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-zinc-800">
+                <span className="font-bold text-sm">Navigation</span>
+                <button
+                  type="button"
+                  className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 dark:hover:bg-zinc-800"
+                  onClick={() => setMenu(false)}
+                >
+                  ✕
+                </button>
+              </div>
               <NavList onNavigate={() => setMenu(false)} />
             </div>
           </div>
         ) : null}
-        <main className={cn("min-w-0 flex-1 space-y-5 pb-16")}>{children}</main>
+
+        <main className="min-w-0 flex-1 space-y-5 pb-16">{children}</main>
       </div>
     </div>
   );
