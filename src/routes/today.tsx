@@ -16,7 +16,7 @@ export const Route = createFileRoute("/today")({
       {
         name: "description",
         content:
-          "Daily focused 5-task plan with carry-forward support: Striver A2Z DSA, BigBinary Academy Development, Core CS, Aptitude, and Projects.",
+          "Daily focused 3–4 task plan with carry-forward support: Striver A2Z DSA, Striver CP, Java Daily, OOP, SQL, Core CS, and Interview Prep.",
       },
     ],
   }),
@@ -154,7 +154,7 @@ export function TodayPage() {
       <div className="space-y-2">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-sm font-bold uppercase tracking-wider text-gray-800 dark:text-zinc-200">
-            Today's Tasks ({tasks.length} / 5 Slots)
+            Today's Tasks ({tasks.length} / 4 Slots)
           </h2>
           <span className="text-xs font-mono text-gray-500">
             {completedCount} of {tasks.length} solved

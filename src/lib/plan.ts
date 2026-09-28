@@ -1,8 +1,8 @@
 import { ALL_DAYS, TOTAL_DAYS, dayNumber, isWeekend, todayKey, addDays } from "./date";
 import { TRACKS, type Track, type TrackItem, isDoneStatus, needsRevision } from "./tracks";
 import { A2Z_PROBLEMS } from "@/data/striverA2z";
-import { BB_HTML, BB_CSS, BB_JS, BB_REACT, BB_SQL } from "@/data/bigbinary";
-import { QUANT_TOPICS, LOGICAL_TOPICS, VERBAL_TOPICS, TUF_LINKS } from "@/data/aptitude";
+import { CP_PROBLEMS } from "@/data/striverCp";
+import { BB_HTML, BB_CSS, BB_JS, BB_SQL } from "@/data/bigbinary";
 import { SUBJECT_TOPICS, INTERVIEW_QUESTIONS } from "@/data/subjects";
 import type { AppState } from "./store";
 
@@ -11,7 +11,7 @@ export type TodayTask = {
   sourceId: string;
   originalItemId: string;
   trackKey: string;
-  category: "DSA" | "Development" | "Core CS" | "Aptitude" | "Project" | "Interview";
+  category: "DSA" | "Development" | "Programming" | "Core CS" | "Interview";
   title: string;
   subtopic?: string;
   difficulty?: string;
@@ -26,216 +26,314 @@ export type TodayTask = {
   originalDate: string;
 };
 
-/** Strict 3-day rotation: Day 1 Quant, Day 2 Logical, Day 3 Verbal, repeat. */
-export const APTITUDE_ROTATION = ["quant", "logical", "verbal"] as const;
-
-export function aptitudeTrackFor(dayKey: string): "quant" | "logical" | "verbal" {
-  return APTITUDE_ROTATION[(dayNumber(dayKey) - 1) % 3]!;
-}
-
 /**
- * Base scheduled 5 tasks for a specific date (prior to carry-forward calculation).
- * - LeetCode, Codeforces, SDE Notes, System Design are FORBIDDEN.
- * - Interview is FORBIDDEN before 28 November 2026 (2026-11-28).
+ * START DATE: 28 September 2026 (2026-09-28)
+ * PHASE 1 (Days 1 to 30: 2026-09-28 -> 2026-10-27):
+ *   - DSA: Striver A2Z / Striver CP
+ *   - Java: MANDATORY DAILY (throughout all 6 months)
+ *   - OOP: 30-Day Track (Days 1 to 30)
+ *   - SQL: 30-Day Finish Target (BigBinary SQL) / OS / CN / HTML / CSS / JS
+ *   - Interview: ONLY starting from 10 October 2026 (2026-10-10)
+ *
+ * PHASE 2 (Days 31 to 60: 2026-10-28 -> 2026-11-26):
+ *   - DSA: Striver A2Z / Striver CP
+ *   - Java: MANDATORY DAILY
+ *   - DBMS: Primary Core CS 30-Day Track (Days 1 to 30)
+ *   - Dev / Interview: HTML / CSS / JS or Interview Practice
+ *
+ * PHASE 3 (Days 61+ : 2026-11-27 onwards):
+ *   - DSA: Striver A2Z / CP
+ *   - Java: MANDATORY DAILY
+ *   - Development: JavaScript / React
+ *   - Interview / Core CS Revision
+ *
+ * FORBIDDEN FROM TODAY PLAN:
+ *   ❌ LeetCode, Codeforces, System Design, Aptitude, Reasoning, Verbal Ability, SDE Notes, Projects
  */
+
 export function getBaseScheduledTasks(dayKey: string): TodayTask[] {
   const d = dayNumber(dayKey);
   const weekend = isWeekend(dayKey);
 
-  // 1. Task 1: DSA (Striver A2Z)
-  const dsaIndex = (d - 1) % A2Z_PROBLEMS.length;
-  const dsaProb = A2Z_PROBLEMS[dsaIndex] || A2Z_PROBLEMS[0];
-  const dsaTask: TodayTask = {
-    id: `task-dsa-${dsaProb.id}`,
-    sourceId: dsaProb.id,
-    originalItemId: dsaProb.id,
-    trackKey: "striver-a2z",
-    category: "DSA",
-    title: `DSA — ${dsaProb.name}`,
-    subtopic: dsaProb.section,
-    difficulty: dsaProb.difficulty,
-    minutes: weekend ? 120 : 90,
-    directUrl: dsaProb.tufUrl || dsaProb.link || `https://takeuforward.org/practice/dsa/${dsaProb.slug}`,
-    tufUrl: dsaProb.tufUrl,
-    tufArticle: dsaProb.tufArticle,
-    lcUrl: dsaProb.lcUrl,
-    ytUrl: dsaProb.ytUrl,
-    sourceType: "tuf",
-    carriedForward: false,
-    originalDate: dayKey,
-  };
+  // Time allocations (Weekday total = 300m = 5h; Weekend total = 480m = 8h)
+  const dsaMins = weekend ? 150 : 90;
+  const javaMins = weekend ? 90 : 60;
+  const coreMins = weekend ? 120 : 75;
+  const fourthMins = weekend ? 120 : 75;
 
-  // 2. Task 2: Development (BigBinary Academy: HTML -> CSS -> JS -> React -> SQL)
-  let devCourse = "HTML";
-  let devTrackKey = "html";
-  let devCh = BB_HTML[0];
-
-  if (d <= 15) {
-    devCourse = "HTML";
-    devTrackKey = "html";
-    devCh = BB_HTML[(d - 1) % BB_HTML.length] || BB_HTML[0];
-  } else if (d <= 67) {
-    devCourse = "CSS";
-    devTrackKey = "css";
-    devCh = BB_CSS[(d - 16) % BB_CSS.length] || BB_CSS[0];
-  } else if (d <= 143) {
-    devCourse = "JavaScript";
-    devTrackKey = "javascript";
-    devCh = BB_JS[(d - 68) % BB_JS.length] || BB_JS[0];
-  } else if (d <= 165) {
-    devCourse = "React";
-    devTrackKey = "react";
-    devCh = BB_REACT[(d - 144) % BB_REACT.length] || BB_REACT[0];
+  // ─── 1. DSA TASK (Striver A2Z / Striver CP) ───────────────────
+  let dsaTask: TodayTask;
+  // Interleave A2Z and CP: mostly A2Z, CP every 3rd day
+  if (d % 3 === 0) {
+    const cpIdx = Math.floor((d - 1) / 3) % CP_PROBLEMS.length;
+    const cpProb = CP_PROBLEMS[cpIdx] || CP_PROBLEMS[0];
+    dsaTask = {
+      id: `task-cp-${cpProb.id}`,
+      sourceId: cpProb.id,
+      originalItemId: cpProb.id,
+      trackKey: "striver-cp",
+      category: "DSA",
+      title: `Striver CP — ${cpProb.problem}`,
+      subtopic: cpProb.topic,
+      difficulty: cpProb.tag,
+      minutes: dsaMins,
+      directUrl: cpProb.link,
+      sourceType: "doc",
+      carriedForward: false,
+      originalDate: dayKey,
+    };
   } else {
-    devCourse = "SQL";
-    devTrackKey = "sql";
-    devCh = BB_SQL[(d - 166) % BB_SQL.length] || BB_SQL[0];
+    const a2zIdx = (d - 1) % A2Z_PROBLEMS.length;
+    const a2zProb = A2Z_PROBLEMS[a2zIdx] || A2Z_PROBLEMS[0];
+    dsaTask = {
+      id: `task-a2z-${a2zProb.id}`,
+      sourceId: a2zProb.id,
+      originalItemId: a2zProb.id,
+      trackKey: "striver-a2z",
+      category: "DSA",
+      title: `Striver A2Z — ${a2zProb.name}`,
+      subtopic: a2zProb.section,
+      difficulty: a2zProb.difficulty,
+      minutes: dsaMins,
+      directUrl: a2zProb.tufUrl || a2zProb.link || `https://takeuforward.org/practice/dsa/${a2zProb.slug}`,
+      tufUrl: a2zProb.tufUrl,
+      tufArticle: a2zProb.tufArticle,
+      lcUrl: a2zProb.lcUrl,
+      ytUrl: a2zProb.ytUrl,
+      sourceType: "tuf",
+      carriedForward: false,
+      originalDate: dayKey,
+    };
   }
 
-  const devTask: TodayTask = {
-    id: `task-dev-${devTrackKey}-${devCh.id}`,
-    sourceId: devCh.id,
-    originalItemId: devCh.id,
-    trackKey: devTrackKey,
-    category: "Development",
-    title: `${devCourse} — Ch ${devCh.number}: ${devCh.title}`,
-    subtopic: `Learn ${devCourse}`,
-    minutes: weekend ? 120 : 90,
-    directUrl: devCh.link,
-    sourceType: "bigbinary",
-    carriedForward: false,
-    originalDate: dayKey,
-  };
-
-  // 3. Task 3: Core CS (Java / DBMS / OS / CN / OOP rotating)
-  const coreTracks = [
-    { key: "java", label: "Java", list: SUBJECT_TOPICS.java },
-    { key: "dbms", label: "DBMS", list: SUBJECT_TOPICS.dbms },
-    { key: "os", label: "OS", list: SUBJECT_TOPICS.os },
-    { key: "cn", label: "CN", list: SUBJECT_TOPICS.cn },
-    { key: "oop", label: "OOP", list: SUBJECT_TOPICS.oop },
-  ];
-  const csIndex = (d - 1) % coreTracks.length;
-  const selectedCs = coreTracks[csIndex]!;
-  const csTopicIdx = Math.floor((d - 1) / 5) % selectedCs.list.length;
-  const csTopicName = selectedCs.list[csTopicIdx] || selectedCs.list[0];
-
-  const csTask: TodayTask = {
-    id: `task-cs-${selectedCs.key}-${csTopicIdx + 1}`,
-    sourceId: `${selectedCs.key}-${csTopicIdx + 1}`,
-    originalItemId: `${selectedCs.key}-${csTopicIdx + 1}`,
-    trackKey: selectedCs.key,
-    category: "Core CS",
-    title: `${selectedCs.label} — ${csTopicName}`,
-    subtopic: selectedCs.label,
-    minutes: weekend ? 90 : 60,
+  // ─── 2. JAVA MANDATORY DAILY TASK ──────────────────────────────
+  const javaTopics = SUBJECT_TOPICS.java || [];
+  const javaIdx = (d - 1) % javaTopics.length;
+  const javaTopic = javaTopics[javaIdx] || "Java Fundamentals";
+  const javaTask: TodayTask = {
+    id: `task-java-${javaIdx + 1}`,
+    sourceId: `java-${javaIdx + 1}`,
+    originalItemId: `java-${javaIdx + 1}`,
+    trackKey: "java",
+    category: "Programming",
+    title: `Java — ${javaTopic}`,
+    subtopic: "Core Java",
+    minutes: javaMins,
     sourceType: "doc",
     carriedForward: false,
     originalDate: dayKey,
   };
 
-  // 4. Task 4: Aptitude (Strict 3-Day Rotation: Quant -> Logical -> Verbal)
-  const aptKey = aptitudeTrackFor(dayKey);
-  const aptOccurrence = Math.floor((d - 1) / 3);
-  let aptLabel = "Quantitative";
-  let aptTopic = QUANT_TOPICS[0];
-  let aptUrl = TUF_LINKS.quant;
-
-  if (aptKey === "quant") {
-    aptLabel = "Quantitative";
-    aptTopic = QUANT_TOPICS[aptOccurrence % QUANT_TOPICS.length];
-    aptUrl = TUF_LINKS.quant;
-  } else if (aptKey === "logical") {
-    aptLabel = "Logical Reasoning";
-    aptTopic = LOGICAL_TOPICS[aptOccurrence % LOGICAL_TOPICS.length];
-    aptUrl = TUF_LINKS.logical;
-  } else {
-    aptLabel = "Verbal Ability";
-    aptTopic = VERBAL_TOPICS[aptOccurrence % VERBAL_TOPICS.length];
-    aptUrl = TUF_LINKS.verbal;
-  }
-
-  const aptTask: TodayTask = {
-    id: `task-apt-${aptKey}-${(aptOccurrence % 10) + 1}`,
-    sourceId: `${aptKey}-${(aptOccurrence % 10) + 1}`,
-    originalItemId: `${aptKey}-${(aptOccurrence % 10) + 1}`,
-    trackKey: aptKey,
-    category: "Aptitude",
-    title: `${aptLabel} — ${aptTopic}`,
-    subtopic: aptLabel,
-    minutes: weekend ? 60 : 45,
-    directUrl: aptUrl,
-    sourceType: "tuf",
-    carriedForward: false,
-    originalDate: dayKey,
-  };
-
-  // 5. Task 5: Project or Interview (Interview ONLY from 28 November 2026 onward)
-  const isAfterInterviewDate = dayKey >= "2026-11-28";
-  let fifthTask: TodayTask;
-
-  if (isAfterInterviewDate && d % 2 === 0) {
-    const ivQuestions = INTERVIEW_QUESTIONS["technical-core"] || [
-      "Tell me about yourself",
-      "Explain your project architecture",
-      "Explain OOP principles in depth",
-    ];
-    const ivIdx = (d - 1) % ivQuestions.length;
-    const ivName = ivQuestions[ivIdx] || "Technical Interview Practice";
-
-    fifthTask = {
-      id: `task-interview-${ivIdx + 1}`,
-      sourceId: `iv-technical-core-${ivIdx + 1}`,
-      originalItemId: `iv-technical-core-${ivIdx + 1}`,
-      trackKey: "interview",
-      category: "Interview",
-      title: `Interview Prep — ${ivName}`,
-      subtopic: "Technical Interview",
-      minutes: weekend ? 90 : 45,
+  // ─── 3. CORE CS / OOP / DBMS TASK ──────────────────────────────
+  let coreTask: TodayTask;
+  if (d <= 30) {
+    // Phase 1 (Days 1 to 30): OOP 30-Day Track
+    const oopTopics = SUBJECT_TOPICS.oop || [];
+    const oopIdx = (d - 1) % oopTopics.length;
+    const oopTopic = oopTopics[oopIdx] || `Day ${d} OOP Topic`;
+    coreTask = {
+      id: `task-oop-${oopIdx + 1}`,
+      sourceId: `oop-${oopIdx + 1}`,
+      originalItemId: `oop-${oopIdx + 1}`,
+      trackKey: "oop",
+      category: "Core CS",
+      title: `OOP (Day ${d}/30) — ${oopTopic}`,
+      subtopic: "Object Oriented Programming",
+      minutes: coreMins,
+      sourceType: "doc",
+      carriedForward: false,
+      originalDate: dayKey,
+    };
+  } else if (d <= 60) {
+    // Phase 2 (Days 31 to 60: 28 Oct to 26 Nov): DBMS 30-Day Track
+    const dbmsTopics = SUBJECT_TOPICS.dbms || [];
+    const dbmsDay = d - 30;
+    const dbmsIdx = (dbmsDay - 1) % dbmsTopics.length;
+    const dbmsTopic = dbmsTopics[dbmsIdx] || `Day ${dbmsDay} DBMS Topic`;
+    coreTask = {
+      id: `task-dbms-${dbmsIdx + 1}`,
+      sourceId: `dbms-${dbmsIdx + 1}`,
+      originalItemId: `dbms-${dbmsIdx + 1}`,
+      trackKey: "dbms",
+      category: "Core CS",
+      title: `DBMS (Day ${dbmsDay}/30) — ${dbmsTopic}`,
+      subtopic: "Database Management Systems",
+      minutes: coreMins,
       sourceType: "doc",
       carriedForward: false,
       originalDate: dayKey,
     };
   } else {
-    fifthTask = {
-      id: `task-project-${((d - 1) % 6) + 1}`,
-      sourceId: `proj-${((d - 1) % 6) + 1}`,
-      originalItemId: `proj-${((d - 1) % 6) + 1}`,
-      trackKey: "projects",
-      category: "Project",
-      title: `Project — Development & Milestone Build`,
-      subtopic: "Portfolio Projects",
-      minutes: weekend ? 90 : 45,
+    // Phase 3 (Days 61+): OS / CN / Revision
+    const osTopics = SUBJECT_TOPICS.os || [];
+    const cnTopics = SUBJECT_TOPICS.cn || [];
+    const isOs = d % 2 === 1;
+    const trackKey = isOs ? "os" : "cn";
+    const trackLabel = isOs ? "OS" : "CN";
+    const list = isOs ? osTopics : cnTopics;
+    const topicIdx = Math.floor((d - 61) / 2) % list.length;
+    const topicName = list[topicIdx] || `${trackLabel} Topic`;
+
+    coreTask = {
+      id: `task-cs-${trackKey}-${topicIdx + 1}`,
+      sourceId: `${trackKey}-${topicIdx + 1}`,
+      originalItemId: `${trackKey}-${topicIdx + 1}`,
+      trackKey,
+      category: "Core CS",
+      title: `${trackLabel} — ${topicName}`,
+      subtopic: trackLabel,
+      minutes: coreMins,
       sourceType: "doc",
       carriedForward: false,
       originalDate: dayKey,
     };
   }
 
-  return [dsaTask, devTask, csTask, aptTask, fifthTask];
+  // ─── 4. FOURTH TASK: SQL / DEV / INTERVIEW ─────────────────────
+  // Interview eligibility: strictly from 10 October 2026 (dayKey >= '2026-10-10')
+  const isInterviewEligible = dayKey >= "2026-10-10";
+  let fourthTask: TodayTask;
+
+  if (d <= 30) {
+    // Phase 1 (First 30 Days): SQL BigBinary 30-Day Completion Target (65 Chapters)
+    // Distribute ~2 chapters/day or paired lessons
+    const sqlIdx = ((d - 1) * 2) % BB_SQL.length;
+    const sqlCh = BB_SQL[sqlIdx] || BB_SQL[0];
+
+    // Every 4th day from Oct 10, schedule an Interview question instead of SQL/Dev
+    if (isInterviewEligible && d % 4 === 0) {
+      const ivQuestions = INTERVIEW_QUESTIONS["technical-core"] || [
+        "Explain OOP principles in depth",
+        "Explain Java Memory Model and Garbage Collection",
+        "Explain SQL Joins and Normalization",
+      ];
+      const ivIdx = (d - 1) % ivQuestions.length;
+      const ivName = ivQuestions[ivIdx] || "Technical Interview Practice";
+      fourthTask = {
+        id: `task-interview-${ivIdx + 1}`,
+        sourceId: `iv-technical-core-${ivIdx + 1}`,
+        originalItemId: `iv-technical-core-${ivIdx + 1}`,
+        trackKey: "interview",
+        category: "Interview",
+        title: `Interview Prep — ${ivName}`,
+        subtopic: "Core CS Interview",
+        minutes: fourthMins,
+        sourceType: "doc",
+        carriedForward: false,
+        originalDate: dayKey,
+      };
+    } else {
+      fourthTask = {
+        id: `task-sql-${sqlCh.id}`,
+        sourceId: sqlCh.id,
+        originalItemId: sqlCh.id,
+        trackKey: "sql",
+        category: "Development",
+        title: `SQL — Ch ${sqlCh.number}: ${sqlCh.title}`,
+        subtopic: "BigBinary SQL (30-Day Target)",
+        minutes: fourthMins,
+        directUrl: sqlCh.link,
+        sourceType: "bigbinary",
+        carriedForward: false,
+        originalDate: dayKey,
+      };
+    }
+  } else if (d <= 60) {
+    // Phase 2 (Days 31 to 60): HTML / CSS / JS Development or Interview
+    if (isInterviewEligible && d % 3 === 0) {
+      const ivQuestions = INTERVIEW_QUESTIONS["dbms"] || [
+        "Explain ACID properties and transaction isolation levels",
+        "What is database indexing and how do B-Trees work?",
+        "Explain 1NF, 2NF, 3NF and BCNF with examples",
+      ];
+      const ivIdx = (d - 31) % ivQuestions.length;
+      const ivName = ivQuestions[ivIdx] || "DBMS Interview Practice";
+      fourthTask = {
+        id: `task-interview-dbms-${ivIdx + 1}`,
+        sourceId: `iv-dbms-${ivIdx + 1}`,
+        originalItemId: `iv-dbms-${ivIdx + 1}`,
+        trackKey: "interview",
+        category: "Interview",
+        title: `Interview — ${ivName}`,
+        subtopic: "DBMS & Technical",
+        minutes: fourthMins,
+        sourceType: "doc",
+        carriedForward: false,
+        originalDate: dayKey,
+      };
+    } else {
+      // JavaScript progression
+      const jsIdx = (d - 31) % BB_JS.length;
+      const jsCh = BB_JS[jsIdx] || BB_JS[0];
+      fourthTask = {
+        id: `task-js-${jsCh.id}`,
+        sourceId: jsCh.id,
+        originalItemId: jsCh.id,
+        trackKey: "javascript",
+        category: "Development",
+        title: `JavaScript — Ch ${jsCh.number}: ${jsCh.title}`,
+        subtopic: "BigBinary JavaScript",
+        minutes: fourthMins,
+        directUrl: jsCh.link,
+        sourceType: "bigbinary",
+        carriedForward: false,
+        originalDate: dayKey,
+      };
+    }
+  } else {
+    // Phase 3 (Days 61+): HTML / CSS / JS / React or Interview
+    const jsIdx = (d - 1) % BB_JS.length;
+    const jsCh = BB_JS[jsIdx] || BB_JS[0];
+    fourthTask = {
+      id: `task-js-${jsCh.id}`,
+      sourceId: jsCh.id,
+      originalItemId: jsCh.id,
+      trackKey: "javascript",
+      category: "Development",
+      title: `JavaScript — Ch ${jsCh.number}: ${jsCh.title}`,
+      subtopic: "BigBinary JavaScript",
+      minutes: fourthMins,
+      directUrl: jsCh.link,
+      sourceType: "bigbinary",
+      carriedForward: false,
+      originalDate: dayKey,
+    };
+  }
+
+  // Exactly 4 tasks per day (Target 3-4, Maximum 4)
+  return [dsaTask, javaTask, coreTask, fourthTask];
 }
 
 /**
- * Generates the FINAL FIXED Today Plan for a given date incorporating:
- * 1. Current Day: Fixed task list (max 5). Completing a task keeps it visible as ✓. Never replaces it.
- * 2. Next Day / Midnight Rollover: Incomplete tasks from yesterday are carried forward first (marked [Carried Forward]).
- *    Remaining slots are filled with new scheduled tasks (marked [New]).
- * 3. Never exceeds 5 tasks.
+ * Master Today Plan with Two-State Carry Forward Lifecycle:
+ *
+ * STATE A: CURRENT DAY
+ * - Fixed list of maximum 4 tasks.
+ * - Completed tasks (status: Solved / Completed / Strong) STAY visible with a checkmark ✓.
+ * - NEVER replace completed tasks on the same day.
+ * - NEVER remove completed tasks.
+ * - NEVER increase or decrease task count on the current day.
+ *
+ * STATE B: NEXT DAY ROLLOVER
+ * - Completed tasks from yesterday move into historical logs.
+ * - Incomplete tasks carry forward to today (marked [Carried Forward]).
+ * - Fill remaining slots with new tasks for today up to maximum 4 (target 3-4).
+ * - Java daily requirement is always preserved.
  */
 export function getTodayPlanForDate(dayKey: string, state: AppState): TodayTask[] {
   // Base case: Start date (2026-09-28)
   if (dayKey <= "2026-09-28") {
-    return getBaseScheduledTasks(dayKey);
+    return getBaseScheduledTasks(dayKey).slice(0, 4);
   }
 
-  // Check previous date's plan for unfinished tasks
+  // Check previous date's plan for incomplete tasks
   const prevDate = addDays(dayKey, -1);
   const prevPlan = getTodayPlanForDate(prevDate, state);
 
   const carriedTasks: TodayTask[] = [];
   for (const t of prevPlan) {
     const rec = state.items[t.trackKey]?.[t.originalItemId];
-    const isCompleted = rec?.status === "Solved" || rec?.status === "Completed" || rec?.status === "Strong";
+    const isCompleted = isDoneStatus(rec?.status);
     if (!isCompleted) {
       carriedTasks.push({
         ...t,
@@ -245,20 +343,20 @@ export function getTodayPlanForDate(dayKey: string, state: AppState): TodayTask[
     }
   }
 
-  // If already 5 unfinished tasks carried forward, they fill the entire day
-  if (carriedTasks.length >= 5) {
-    return carriedTasks.slice(0, 5);
+  // If 4 incomplete tasks carried forward, they fill all 4 available slots
+  if (carriedTasks.length >= 4) {
+    return carriedTasks.slice(0, 4);
   }
 
   // Otherwise, fill remaining slots with new scheduled tasks for dayKey
   const baseScheduled = getBaseScheduledTasks(dayKey);
-  const availableSlots = 5 - carriedTasks.length;
-  const carriedSourceIds = new Set(carriedTasks.map((t) => `${t.trackKey}-${t.originalItemId}`));
+  const availableSlots = 4 - carriedTasks.length;
+  const carriedKeys = new Set(carriedTasks.map((t) => `${t.trackKey}-${t.originalItemId}`));
   const newTasks: TodayTask[] = [];
 
   for (const t of baseScheduled) {
     const key = `${t.trackKey}-${t.originalItemId}`;
-    if (!carriedSourceIds.has(key)) {
+    if (!carriedKeys.has(key)) {
       newTasks.push({
         ...t,
         carriedForward: false,
@@ -268,7 +366,7 @@ export function getTodayPlanForDate(dayKey: string, state: AppState): TodayTask[
     }
   }
 
-  return [...carriedTasks, ...newTasks].slice(0, 5);
+  return [...carriedTasks, ...newTasks].slice(0, 4);
 }
 
 /** Total target hours for the day: 5.0h on weekdays, 8.0h on weekends */
@@ -291,11 +389,10 @@ export function revisionQueue(state: AppState): { track: Track; item: TrackItem 
 export type HourSlot = { key: string; label: string; weekday: number; weekend: number };
 
 export const DEFAULT_SLOTS: HourSlot[] = [
-  { key: "dsa", label: "DSA (Striver A2Z)", weekday: 90, weekend: 120 },
-  { key: "dev", label: "Development (BigBinary)", weekday: 90, weekend: 120 },
-  { key: "cs", label: "Core CS Fundamentals", weekday: 60, weekend: 90 },
-  { key: "aptitude", label: "Aptitude (3-Day Rotation)", weekday: 45, weekend: 60 },
-  { key: "project", label: "Project / Interview", weekday: 45, weekend: 90 },
+  { key: "dsa", label: "DSA (Striver A2Z / CP)", weekday: 90, weekend: 150 },
+  { key: "java", label: "Java (Daily Mandatory)", weekday: 60, weekend: 90 },
+  { key: "core_cs", label: "Core CS (OOP / OS / CN / DBMS)", weekday: 75, weekend: 120 },
+  { key: "dev_sql", label: "Development / SQL / Interview", weekday: 75, weekend: 120 },
 ];
 
 export function slotMinutes(slot: HourSlot, dayKey: string): number {

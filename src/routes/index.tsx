@@ -171,18 +171,18 @@ export function Dashboard() {
         </div>
       </div>
 
-      {/* ─── 2. TODAY'S QUICK FOCUS WIDGET (5-TASK PREVIEW) ─── */}
+      {/* ─── 2. TODAY'S QUICK FOCUS WIDGET (3-4 TASK PREVIEW) ─── */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3 dark:border-zinc-800">
           <div>
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
               <h2 className="text-base font-bold text-gray-900 dark:text-white">
-                Today's Fixed 5-Task Focus
+                Today's Fixed Daily Focus ({todayTasks.length} Tasks)
               </h2>
             </div>
             <p className="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
-              Interactive checklist for today ({completedTodayCount}/5 done · {completedTodayHours}/{targetHours}h). Mark tasks directly here!
+              Interactive checklist for today ({completedTodayCount}/{todayTasks.length} done · {completedTodayHours}/{targetHours}h). Mark tasks directly here!
             </p>
           </div>
 
