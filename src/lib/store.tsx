@@ -182,7 +182,7 @@ type Ctx = {
 };
 
 // Keep one context instance across hot reloads so provider and consumers always match.
-const g = globalThis as unknown as { __sdeStoreCtx?: React.Context<Ctx | null> };
+const g = globalThis as unknown as { __sdeStoreCtx?: import("react").Context<Ctx | null> };
 const StoreContext = (g.__sdeStoreCtx ??= createContext<Ctx | null>(null));
 
 export function StoreProvider({ children }: { children: ReactNode }) {
