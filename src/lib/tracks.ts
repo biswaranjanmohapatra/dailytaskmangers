@@ -1,5 +1,6 @@
 import { A2Z_PROBLEMS } from "@/data/striverA2z";
-import { BB_JS, BB_REACT, BB_SQL } from "@/data/bigbinary";
+import { BB_CSS, BB_HTML, BB_JS, BB_REACT, BB_SQL } from "@/data/bigbinary";
+import { QUANT_TOPICS, LOGICAL_TOPICS, VERBAL_TOPICS, TUF_LINKS } from "@/data/aptitude";
 import { CF_PROBLEMS } from "@/data/codeforces";
 import { LC_PROBLEMS } from "@/data/leetcode";
 import { CP_PROBLEMS } from "@/data/striverCp";
@@ -137,6 +138,31 @@ const interviewItems: TrackItem[] = Object.entries(INTERVIEW_QUESTIONS).flatMap(
 );
 
 export const TRACKS: Track[] = [
+  {
+    key: "html", label: "HTML", short: "HTML", accent: "coral", kind: "learn", badge: "HT", unit: "chapters",
+    description: "BigBinary Academy — Learn HTML, chapter by chapter.",
+    link: "https://courses.bigbinaryacademy.com/learn-html/", items: chapterItems(BB_HTML),
+  },
+  {
+    key: "css", label: "CSS", short: "CSS", accent: "grape", kind: "learn", badge: "CS", unit: "chapters",
+    description: "BigBinary Academy — Learn CSS, chapter by chapter.",
+    link: "https://courses.bigbinaryacademy.com/learn-css/", items: chapterItems(BB_CSS),
+  },
+  {
+    key: "quant", label: "Quantitative", short: "Quant", accent: "sun", kind: "learn", badge: "QA", unit: "topics",
+    description: "TakeUForward Quantitative Aptitude — topic-level tracking, every 3rd day.",
+    link: TUF_LINKS.quant, items: fromTopics("quant", "Quantitative", QUANT_TOPICS, TUF_LINKS.quant),
+  },
+  {
+    key: "logical", label: "Logical Reasoning", short: "Logic", accent: "mint", kind: "learn", badge: "LR", unit: "topics",
+    description: "TakeUForward Logical Reasoning — topic-level tracking, every 3rd day.",
+    link: TUF_LINKS.logical, items: fromTopics("logical", "Logical Reasoning", LOGICAL_TOPICS, TUF_LINKS.logical),
+  },
+  {
+    key: "verbal", label: "Verbal Ability", short: "Verbal", accent: "pink", kind: "learn", badge: "VA", unit: "topics",
+    description: "TakeUForward Verbal Ability — topic-level tracking, every 3rd day.",
+    link: TUF_LINKS.verbal, items: fromTopics("verbal", "Verbal Ability", VERBAL_TOPICS, TUF_LINKS.verbal),
+  },
   {
     key: "striver-a2z",
     label: "Striver A2Z",

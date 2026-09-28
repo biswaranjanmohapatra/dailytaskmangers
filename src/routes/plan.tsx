@@ -14,7 +14,7 @@ import {
   todayKey,
   weekdayName,
 } from "@/lib/date";
-import { DAILY_TRACK_KEYS, baseSlice, dayTargetMinutes, fmtHours } from "@/lib/plan";
+import { DAILY_TRACK_KEYS, aptitudeTrackFor, baseSlice, dayTargetMinutes, fmtHours } from "@/lib/plan";
 import { countOn } from "@/lib/stats";
 import { useStore } from "@/lib/store";
 import { TRACKS } from "@/lib/tracks";
@@ -109,6 +109,16 @@ function PlanPage() {
                     </div>
                   );
                 })}
+                {(() => {
+                  const apt = TRACKS.find((t) => t.key === aptitudeTrackFor(day))!;
+                  const item = apt.items[Math.floor((dayNumber(day) - 1) / 3) % apt.items.length]!;
+                  return (
+                    <div className="panel-flat p-2">
+                      <Chip accent={apt.accent}>{apt.label}</Chip>
+                      <p className="mt-1 font-mono text-[0.7rem]">#{item.index} {item.name}</p>
+                    </div>
+                  );
+                })()}
               </div>
               <Bar className="mt-2.5 h-2" percent={(dayNumber(day) / TOTAL_DAYS) * 100} accent="grape" />
             </Panel>
