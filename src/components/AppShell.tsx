@@ -36,7 +36,12 @@ const NAV: { group: string; links: NavLink[] }[] = [
       { to: "/bigbinary", label: "Overview" },
       { to: "/tracks/$trackId", params: { trackId: "javascript" }, label: "JavaScript" },
       { to: "/tracks/$trackId", params: { trackId: "react" }, label: "React" },
+      { to: "/tracks/$trackId", params: { trackId: "html" }, label: "HTML" },
+      { to: "/tracks/$trackId", params: { trackId: "css" }, label: "CSS" },
       { to: "/tracks/$trackId", params: { trackId: "sql" }, label: "SQL" },
+      { to: "/tracks/$trackId", params: { trackId: "quant" }, label: "Quantitative" },
+      { to: "/tracks/$trackId", params: { trackId: "logical" }, label: "Logical Reasoning" },
+      { to: "/tracks/$trackId", params: { trackId: "verbal" }, label: "Verbal Ability" },
     ],
   },
   {
