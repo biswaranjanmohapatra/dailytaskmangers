@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 
 import { addDays, isInPlan, isWeekend, prettyDate, todayKey, weekdayName } from "@/lib/date";
-import { getFixedTodayTasks, getDailyTargetHours, fmtHours, type TodayTask } from "@/lib/plan";
+import { getTodayPlanForDate, getDailyTargetHours, type TodayTask } from "@/lib/plan";
 import { dashboardSummary } from "@/lib/stats";
 import { useStore } from "@/lib/store";
 import { StatusButton, DifficultyBadge, BigBinaryLogoIcon, TufLogoIcon, DocumentSourceIcon, LeetCodeLogoIcon, YouTubeLogoIcon } from "@/components/UnifiedTrackerTable";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/today")({
       {
         name: "description",
         content:
-          "Daily focused 5-task plan: Striver A2Z DSA, BigBinary Academy Development, Core CS, Aptitude, and Projects.",
+          "Daily focused 5-task plan with carry-forward support: Striver A2Z DSA, BigBinary Academy Development, Core CS, Aptitude, and Projects.",
       },
     ],
   }),
@@ -28,13 +28,13 @@ export function TodayPage() {
   const [day, setDay] = useState(todayKey());
   const [noteTarget, setNoteTarget] = useState<TodayTask | null>(null);
 
-  // Deterministic, fixed 5-task list for the day
-  const tasks = useMemo(() => getFixedTodayTasks(day), [day]);
+  // Deterministic, fixed 5-task list with carry-forward lifecycle for the date
+  const tasks = useMemo(() => getTodayPlanForDate(day, state), [day, state]);
   const targetHours = getDailyTargetHours(day);
   const summary = dashboardSummary(state, day);
   const log = state.days[day] ?? {};
 
-  // Calculate completed tasks for today
+  // Calculate completed tasks for this day's plan
   const completedCount = useMemo(() => {
     let count = 0;
     tasks.forEach((t) => {
@@ -46,7 +46,7 @@ export function TodayPage() {
     return count;
   }, [tasks, state.items]);
 
-  // Calculate completed minutes from logged or finished tasks
+  // Calculate completed study hours from logged or finished tasks
   const totalCompletedMinutes = useMemo(() => {
     let mins = 0;
     tasks.forEach((t) => {
@@ -59,7 +59,7 @@ export function TodayPage() {
   }, [tasks, state.items]);
 
   const completedHoursDecimal = (totalCompletedMinutes / 60).toFixed(1);
-  const allCompleted = completedCount === 5;
+  const allCompleted = completedCount === tasks.length && tasks.length > 0;
 
   return (
     <div className="space-y-5 text-gray-900 dark:text-zinc-100">
@@ -75,7 +75,7 @@ export function TodayPage() {
               {weekdayName(day)}, {prettyDate(day)}
             </h1>
             <p className="mt-0.5 text-xs text-gray-500 dark:text-zinc-400">
-              Daily focused list of exactly <strong>5 tasks</strong>.
+              Fixed daily plan of exactly <strong>{tasks.length} tasks</strong>. Unfinished tasks carry forward automatically on new days.
             </p>
           </div>
 
@@ -126,7 +126,7 @@ export function TodayPage() {
         <div className="rounded-2xl border border-blue-500/20 bg-blue-50/30 p-4 shadow-xs dark:border-blue-950 dark:bg-blue-950/20">
           <div className="text-[11px] font-bold text-blue-700 dark:text-blue-400 uppercase tracking-wider">Tasks Done</div>
           <div className="text-xl font-bold text-blue-700 dark:text-blue-400 mt-1">
-            {completedCount} / 5 Completed
+            {completedCount} / {tasks.length} Completed
           </div>
         </div>
 
@@ -138,23 +138,23 @@ export function TodayPage() {
         </div>
       </div>
 
-      {/* ─── Celebratory Banner When 5/5 Completed ─────────── */}
+      {/* ─── Celebratory Banner When All Tasks Completed ──── */}
       {allCompleted && (
         <div className="rounded-2xl border border-emerald-500/40 bg-emerald-50 p-4 text-center dark:bg-emerald-950/30 dark:border-emerald-800">
           <div className="text-base font-bold text-emerald-800 dark:text-emerald-300">
             🎉 Today's Plan Completed!
           </div>
           <div className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
-            All 5 / 5 tasks finished ({targetHours} / {targetHours} Hours logged). Great job!
+            All {tasks.length} / {tasks.length} tasks finished ({targetHours} / {targetHours} Hours logged). Great work!
           </div>
         </div>
       )}
 
-      {/* ─── Fixed 5-Row Today Task Table ─────────────────── */}
+      {/* ─── Fixed Today Task Table (Max 5 Rows) ──────────── */}
       <div className="space-y-2">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-sm font-bold uppercase tracking-wider text-gray-800 dark:text-zinc-200">
-            Fixed Today Plan ({tasks.length} Tasks)
+            Today's Tasks ({tasks.length} / 5 Slots)
           </h2>
           <span className="text-xs font-mono text-gray-500">
             {completedCount} of {tasks.length} solved
@@ -169,7 +169,7 @@ export function TodayPage() {
                 <th className="w-12 px-3 py-3 text-center">#</th>
                 <th className="px-4 py-3">TASK</th>
                 <th className="w-36 px-3 py-3">CATEGORY</th>
-                <th className="w-24 px-3 py-3">DIFFICULTY</th>
+                <th className="w-32 px-3 py-3">TYPE</th>
                 <th className="w-24 px-3 py-3 text-center">TIME</th>
                 <th className="w-20 px-2 py-3 text-center">SOURCE</th>
                 <th className="w-24 px-2 py-3 text-center">LINKS</th>
@@ -228,9 +228,19 @@ export function TodayPage() {
                       </span>
                     </td>
 
-                    {/* DIFFICULTY */}
+                    {/* TYPE: [Carried Forward] vs [New] */}
                     <td className="px-3 py-3">
-                      <DifficultyBadge difficulty={task.difficulty} />
+                      {task.carriedForward ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-950/50 dark:text-amber-300">
+                          <span>↻</span>
+                          <span>Carried Forward</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">
+                          <span>●</span>
+                          <span>New</span>
+                        </span>
+                      )}
                     </td>
 
                     {/* TIME */}

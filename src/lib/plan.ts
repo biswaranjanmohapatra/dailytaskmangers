@@ -1,4 +1,4 @@
-import { ALL_DAYS, TOTAL_DAYS, dayNumber, isWeekend, todayKey } from "./date";
+import { ALL_DAYS, TOTAL_DAYS, dayNumber, isWeekend, todayKey, addDays } from "./date";
 import { TRACKS, type Track, type TrackItem, isDoneStatus, needsRevision } from "./tracks";
 import { A2Z_PROBLEMS } from "@/data/striverA2z";
 import { BB_HTML, BB_CSS, BB_JS, BB_REACT, BB_SQL } from "@/data/bigbinary";
@@ -8,6 +8,7 @@ import type { AppState } from "./store";
 
 export type TodayTask = {
   id: string;
+  sourceId: string;
   originalItemId: string;
   trackKey: string;
   category: "DSA" | "Development" | "Core CS" | "Aptitude" | "Project" | "Interview";
@@ -20,7 +21,9 @@ export type TodayTask = {
   tufArticle?: string | null;
   lcUrl?: string | null;
   ytUrl?: string | null;
-  sourceType: "tuf" | "bigbinary" | "leetcode" | "doc";
+  sourceType: "tuf" | "bigbinary" | "doc";
+  carriedForward: boolean;
+  originalDate: string;
 };
 
 /** Strict 3-day rotation: Day 1 Quant, Day 2 Logical, Day 3 Verbal, repeat. */
@@ -31,13 +34,11 @@ export function aptitudeTrackFor(dayKey: string): "quant" | "logical" | "verbal"
 }
 
 /**
- * Generates the EXACT, FIXED 5-task plan for a specific date.
- * - Max 5 tasks per day.
- * - LeetCode, Codeforces, SDE Notes, System Design are FORBIDDEN from Today Plan.
- * - Interview ONLY allowed starting from 28 November 2026 (2026-11-28).
- * - Completing a task never replaces or adds extra tasks.
+ * Base scheduled 5 tasks for a specific date (prior to carry-forward calculation).
+ * - LeetCode, Codeforces, SDE Notes, System Design are FORBIDDEN.
+ * - Interview is FORBIDDEN before 28 November 2026 (2026-11-28).
  */
-export function getFixedTodayTasks(dayKey: string): TodayTask[] {
+export function getBaseScheduledTasks(dayKey: string): TodayTask[] {
   const d = dayNumber(dayKey);
   const weekend = isWeekend(dayKey);
 
@@ -45,7 +46,8 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
   const dsaIndex = (d - 1) % A2Z_PROBLEMS.length;
   const dsaProb = A2Z_PROBLEMS[dsaIndex] || A2Z_PROBLEMS[0];
   const dsaTask: TodayTask = {
-    id: `today-${dayKey}-dsa`,
+    id: `task-dsa-${dsaProb.id}`,
+    sourceId: dsaProb.id,
     originalItemId: dsaProb.id,
     trackKey: "striver-a2z",
     category: "DSA",
@@ -59,9 +61,11 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
     lcUrl: dsaProb.lcUrl,
     ytUrl: dsaProb.ytUrl,
     sourceType: "tuf",
+    carriedForward: false,
+    originalDate: dayKey,
   };
 
-  // 2. Task 2: Development (BigBinary Academy in sequential progression: HTML -> CSS -> JS -> React -> SQL)
+  // 2. Task 2: Development (BigBinary Academy: HTML -> CSS -> JS -> React -> SQL)
   let devCourse = "HTML";
   let devTrackKey = "html";
   let devCh = BB_HTML[0];
@@ -89,7 +93,8 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
   }
 
   const devTask: TodayTask = {
-    id: `today-${dayKey}-dev`,
+    id: `task-dev-${devTrackKey}-${devCh.id}`,
+    sourceId: devCh.id,
     originalItemId: devCh.id,
     trackKey: devTrackKey,
     category: "Development",
@@ -98,6 +103,8 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
     minutes: weekend ? 120 : 90,
     directUrl: devCh.link,
     sourceType: "bigbinary",
+    carriedForward: false,
+    originalDate: dayKey,
   };
 
   // 3. Task 3: Core CS (Java / DBMS / OS / CN / OOP rotating)
@@ -114,7 +121,8 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
   const csTopicName = selectedCs.list[csTopicIdx] || selectedCs.list[0];
 
   const csTask: TodayTask = {
-    id: `today-${dayKey}-core-cs`,
+    id: `task-cs-${selectedCs.key}-${csTopicIdx + 1}`,
+    sourceId: `${selectedCs.key}-${csTopicIdx + 1}`,
     originalItemId: `${selectedCs.key}-${csTopicIdx + 1}`,
     trackKey: selectedCs.key,
     category: "Core CS",
@@ -122,6 +130,8 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
     subtopic: selectedCs.label,
     minutes: weekend ? 90 : 60,
     sourceType: "doc",
+    carriedForward: false,
+    originalDate: dayKey,
   };
 
   // 4. Task 4: Aptitude (Strict 3-Day Rotation: Quant -> Logical -> Verbal)
@@ -146,7 +156,8 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
   }
 
   const aptTask: TodayTask = {
-    id: `today-${dayKey}-aptitude`,
+    id: `task-apt-${aptKey}-${(aptOccurrence % 10) + 1}`,
+    sourceId: `${aptKey}-${(aptOccurrence % 10) + 1}`,
     originalItemId: `${aptKey}-${(aptOccurrence % 10) + 1}`,
     trackKey: aptKey,
     category: "Aptitude",
@@ -155,6 +166,8 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
     minutes: weekend ? 60 : 45,
     directUrl: aptUrl,
     sourceType: "tuf",
+    carriedForward: false,
+    originalDate: dayKey,
   };
 
   // 5. Task 5: Project or Interview (Interview ONLY from 28 November 2026 onward)
@@ -162,7 +175,6 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
   let fifthTask: TodayTask;
 
   if (isAfterInterviewDate && d % 2 === 0) {
-    // Scheduled Interview Task
     const ivQuestions = INTERVIEW_QUESTIONS["technical-core"] || [
       "Tell me about yourself",
       "Explain your project architecture",
@@ -172,7 +184,8 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
     const ivName = ivQuestions[ivIdx] || "Technical Interview Practice";
 
     fifthTask = {
-      id: `today-${dayKey}-interview`,
+      id: `task-interview-${ivIdx + 1}`,
+      sourceId: `iv-technical-core-${ivIdx + 1}`,
       originalItemId: `iv-technical-core-${ivIdx + 1}`,
       trackKey: "interview",
       category: "Interview",
@@ -180,11 +193,13 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
       subtopic: "Technical Interview",
       minutes: weekend ? 90 : 45,
       sourceType: "doc",
+      carriedForward: false,
+      originalDate: dayKey,
     };
   } else {
-    // Project Development Task
     fifthTask = {
-      id: `today-${dayKey}-project`,
+      id: `task-project-${((d - 1) % 6) + 1}`,
+      sourceId: `proj-${((d - 1) % 6) + 1}`,
       originalItemId: `proj-${((d - 1) % 6) + 1}`,
       trackKey: "projects",
       category: "Project",
@@ -192,11 +207,68 @@ export function getFixedTodayTasks(dayKey: string): TodayTask[] {
       subtopic: "Portfolio Projects",
       minutes: weekend ? 90 : 45,
       sourceType: "doc",
+      carriedForward: false,
+      originalDate: dayKey,
     };
   }
 
-  // Exactly 5 tasks
   return [dsaTask, devTask, csTask, aptTask, fifthTask];
+}
+
+/**
+ * Generates the FINAL FIXED Today Plan for a given date incorporating:
+ * 1. Current Day: Fixed task list (max 5). Completing a task keeps it visible as ✓. Never replaces it.
+ * 2. Next Day / Midnight Rollover: Incomplete tasks from yesterday are carried forward first (marked [Carried Forward]).
+ *    Remaining slots are filled with new scheduled tasks (marked [New]).
+ * 3. Never exceeds 5 tasks.
+ */
+export function getTodayPlanForDate(dayKey: string, state: AppState): TodayTask[] {
+  // Base case: Start date (2026-09-28)
+  if (dayKey <= "2026-09-28") {
+    return getBaseScheduledTasks(dayKey);
+  }
+
+  // Check previous date's plan for unfinished tasks
+  const prevDate = addDays(dayKey, -1);
+  const prevPlan = getTodayPlanForDate(prevDate, state);
+
+  const carriedTasks: TodayTask[] = [];
+  for (const t of prevPlan) {
+    const rec = state.items[t.trackKey]?.[t.originalItemId];
+    const isCompleted = rec?.status === "Solved" || rec?.status === "Completed" || rec?.status === "Strong";
+    if (!isCompleted) {
+      carriedTasks.push({
+        ...t,
+        carriedForward: true,
+        originalDate: t.originalDate || prevDate,
+      });
+    }
+  }
+
+  // If already 5 unfinished tasks carried forward, they fill the entire day
+  if (carriedTasks.length >= 5) {
+    return carriedTasks.slice(0, 5);
+  }
+
+  // Otherwise, fill remaining slots with new scheduled tasks for dayKey
+  const baseScheduled = getBaseScheduledTasks(dayKey);
+  const availableSlots = 5 - carriedTasks.length;
+  const carriedSourceIds = new Set(carriedTasks.map((t) => `${t.trackKey}-${t.originalItemId}`));
+  const newTasks: TodayTask[] = [];
+
+  for (const t of baseScheduled) {
+    const key = `${t.trackKey}-${t.originalItemId}`;
+    if (!carriedSourceIds.has(key)) {
+      newTasks.push({
+        ...t,
+        carriedForward: false,
+        originalDate: dayKey,
+      });
+      if (newTasks.length >= availableSlots) break;
+    }
+  }
+
+  return [...carriedTasks, ...newTasks].slice(0, 5);
 }
 
 /** Total target hours for the day: 5.0h on weekdays, 8.0h on weekends */
