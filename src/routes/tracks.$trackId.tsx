@@ -8,6 +8,8 @@ import { trackStats } from "@/lib/stats";
 import { useStore } from "@/lib/store";
 import { getTrack, isDoneStatus, needsRevision, statusesFor, trackGroups } from "@/lib/tracks";
 
+import { StriverA2ZQuestionsPage } from "@/routes/questions";
+
 export const Route = createFileRoute("/tracks/$trackId")({
   loader: ({ params }) => {
     const track = getTrack(params.trackId);
@@ -35,6 +37,10 @@ const PAGE = 40;
 
 function TrackPage() {
   const { trackId } = Route.useParams();
+  if (trackId === "striver-a2z") {
+    return <StriverA2ZQuestionsPage />;
+  }
+
   const { state } = useStore();
   const track = getTrack(trackId)!;
   const stats = trackStats(track, state);
