@@ -5,7 +5,7 @@ import { addDays, isInPlan, isWeekend, prettyDate, todayKey, weekdayName } from 
 import { getTodayPlanForDate, getDailyTargetHours, type TodayTask } from "@/lib/plan";
 import { dashboardSummary } from "@/lib/stats";
 import { useStore } from "@/lib/store";
-import { StatusButton, DifficultyBadge, BigBinaryLogoIcon, TufLogoIcon, DocumentSourceIcon, LeetCodeLogoIcon, YouTubeLogoIcon } from "@/components/UnifiedTrackerTable";
+import { StatusButton, DifficultyBadge, BigBinaryLogoIcon, TufLogoIcon, DocumentSourceIcon, LeetCodeLogoIcon, YouTubeLogoIcon, ExternalLinkIcon } from "@/components/UnifiedTrackerTable";
 import { NoteModal } from "@/components/NoteModal";
 import { cn } from "@/lib/utils";
 
@@ -209,10 +209,15 @@ export function TodayPage() {
                         <a
                           href={task.directUrl}
                           target="_blank"
-                          rel="noreferrer"
-                          className="text-xs sm:text-sm font-bold text-gray-900 hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400 transition-colors"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-gray-900 hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400 transition-colors"
                         >
-                          {task.title}
+                          <span>{task.title}</span>
+                          {task.ytUrl || task.directUrl.includes("youtu") ? (
+                            <YouTubeLogoIcon className="h-3.5 w-3.5 shrink-0 text-red-600" />
+                          ) : (
+                            <ExternalLinkIcon className="h-3.5 w-3.5 shrink-0 text-blue-500" />
+                          )}
                         </a>
                       ) : (
                         <span className="text-xs sm:text-sm font-bold text-gray-900 dark:text-zinc-100">

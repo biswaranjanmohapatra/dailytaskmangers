@@ -77,14 +77,16 @@ export function askPrepBot(question: string, state: AppState): BotReply {
     };
   }
 
-  if (has(q, "bigbinary", "chapter", "javascript", "react", "sql")) {
+  if (has(q, "bigbinary", "chapter", "javascript", "react", "sql", "python")) {
     const keys = has(q, "react")
       ? ["react"]
       : has(q, "sql")
         ? ["sql"]
-        : has(q, "javascript")
-          ? ["javascript"]
-          : ["javascript", "react", "sql"];
+        : has(q, "python")
+          ? ["python"]
+          : has(q, "javascript")
+            ? ["javascript"]
+            : ["javascript", "react", "sql", "python"];
     const picked = stats.filter((t) => keys.includes(t.track.key));
     return {
       text: "BigBinary progress and today's chapters:",

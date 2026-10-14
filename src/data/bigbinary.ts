@@ -10,7 +10,7 @@ export type Chapter = {
   index: number;
   number: number;
   title: string;
-  course: "HTML" | "CSS" | "JavaScript" | "React" | "SQL";
+  course: "HTML" | "CSS" | "JavaScript" | "React" | "SQL" | "Python";
   link: string;
 };
 
@@ -260,6 +260,42 @@ export const BB_CSS: Chapter[] = [
   { id: "css-52", index: 52, number: 52, title: "CSS Best Practices", course: "CSS", link: "https://courses.bigbinaryacademy.com/learn-css/css-best-practices/avoid-inline-styles/" },
 ];
 
+export const BB_PYTHON: Chapter[] = [
+  { id: "python-1", index: 1, number: 1, title: "Getting started", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-2", index: 2, number: 2, title: "Data Types", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-3", index: 3, number: 3, title: "Operators", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-4", index: 4, number: 4, title: "Variables", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-5", index: 5, number: 5, title: "If Else statements", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-6", index: 6, number: 6, title: "Comprehensive Challenges I", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-7", index: 7, number: 7, title: "String formatting", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-8", index: 8, number: 8, title: "Lists and Tuples", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-9", index: 9, number: 9, title: "Iterating over lists", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-10", index: 10, number: 10, title: "Sets", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-11", index: 11, number: 11, title: "Dictionaries", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-12", index: 12, number: 12, title: "While Loop", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-13", index: 13, number: 13, title: "Comprehensive Challenges II", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-14", index: 14, number: 14, title: "Comments", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-15", index: 15, number: 15, title: "Functions", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-16", index: 16, number: 16, title: "Function arguments", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-17", index: 17, number: 17, title: "Lambdas", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-18", index: 18, number: 18, title: "Working with Strings", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-19", index: 19, number: 19, title: "More about Lists", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-20", index: 20, number: 20, title: "Handling Exceptions", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-21", index: 21, number: 21, title: "Working with Collections", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-22", index: 22, number: 22, title: "Working with the datetime module", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-23", index: 23, number: 23, title: "Decorators", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-24", index: 24, number: 24, title: "Classes and Objects", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-25", index: 25, number: 25, title: "Inheritance", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-26", index: 26, number: 26, title: "Overloading operators in Python", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-27", index: 27, number: 27, title: "Generators", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-28", index: 28, number: 28, title: "More about decorators", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-29", index: 29, number: 29, title: "Bitwise Operators", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-30", index: 30, number: 30, title: "Creating and raising Exceptions", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-31", index: 31, number: 31, title: "Iterators", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-32", index: 32, number: 32, title: "Modifying iterables with Itertools", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+  { id: "python-33", index: 33, number: 33, title: "Measuring code performance", course: "Python", link: "https://courses.bigbinaryacademy.com/learn-python/" },
+];
+
 export const BB_COURSES = [
   { key: "html", label: "Learn HTML", link: "https://courses.bigbinaryacademy.com/learn-html/", chapters: BB_HTML },
   { key: "css", label: "Learn CSS", link: "https://courses.bigbinaryacademy.com/learn-css/", chapters: BB_CSS },
@@ -280,6 +316,12 @@ export const BB_COURSES = [
     label: "Learn SQL",
     link: "https://courses.bigbinaryacademy.com/learn-sql/",
     chapters: BB_SQL,
+  },
+  {
+    key: "python",
+    label: "Learn Python",
+    link: "https://courses.bigbinaryacademy.com/learn-python/",
+    chapters: BB_PYTHON,
   },
 ];
 

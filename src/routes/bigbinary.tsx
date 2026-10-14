@@ -13,7 +13,7 @@ export const Route = createFileRoute("/bigbinary")({
       {
         name: "description",
         content:
-          "Complete BigBinary Academy course tracking for HTML, CSS, JavaScript, React, and SQL with direct lesson links.",
+          "Complete BigBinary Academy course tracking for HTML, CSS, JavaScript, React, SQL, and Python with direct lesson links.",
       },
     ],
   }),
@@ -75,6 +75,17 @@ const COURSES_INFO = [
     prerequisites: "None",
     url: "https://courses.bigbinaryacademy.com/learn-sql/",
     accent: "border-teal-200 bg-teal-50/50 dark:border-teal-950 dark:bg-teal-950/20 text-teal-700 dark:text-teal-400",
+  },
+  {
+    key: "python",
+    label: "Python",
+    fullTitle: "Learn Python",
+    chaptersCount: 33,
+    projectsCount: 0,
+    hours: 35,
+    prerequisites: "None",
+    url: "https://courses.bigbinaryacademy.com/learn-python/",
+    accent: "border-emerald-200 bg-emerald-50/50 dark:border-emerald-950 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400",
   },
 ];
 
@@ -172,7 +183,7 @@ export function BigBinaryPage() {
                 BigBinary Academy
               </h1>
               <p className="text-xs text-gray-500 dark:text-zinc-400">
-                Track all 5 courses (HTML, CSS, JavaScript, React, SQL) with verified lesson URLs.
+                Track all 6 courses (HTML, CSS, JavaScript, React, SQL, Python) with verified lesson URLs.
               </p>
             </div>
           </div>
@@ -199,8 +210,8 @@ export function BigBinaryPage() {
         </div>
       </div>
 
-      {/* ─── 5 Course Cards Grid ──────────────────────────── */}
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+      {/* ─── Course Cards Grid ──────────────────────────── */}
+      <div className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
         {courseStats.map((c) => {
           const isSelected = selectedCourse === c.key;
           return (
@@ -262,6 +273,34 @@ export function BigBinaryPage() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* ─── React Video Resource Section (if React selected) ─── */}
+      {selectedCourse === "react" && (
+        <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-2.5 dark:border-zinc-800">
+            <div>
+              <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+                ▶ Video Tutorial (Independent Resource)
+              </span>
+              <h3 className="mt-1 text-sm font-bold text-gray-900 dark:text-white">
+                React.js Video Learning Resource
+              </h3>
+            </div>
+            <a
+              href="https://youtu.be/3LRZRSIh_KE"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300 transition-colors"
+            >
+              <span>React.js — Video Tutorial</span>
+              <YouTubeLogoIcon className="h-4 w-4 shrink-0 text-red-600 group-hover:scale-110 transition-transform" />
+            </a>
+          </div>
+          <p className="mt-2 text-xs text-gray-500 dark:text-zinc-400">
+            Tracked independently. All 22 BigBinary React chapters in the curriculum tracker below remain completely intact.
+          </p>
         </div>
       )}
 

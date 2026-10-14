@@ -72,6 +72,14 @@ export function DocumentSourceIcon({ className }: { className?: string }) {
   );
 }
 
+export function ExternalLinkIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4M14 4h6m0 0v6m0-6L10 14" />
+    </svg>
+  );
+}
+
 // ─── Status Radio / Check Button Component ────────────────────
 export function StatusButton({
   status,
@@ -351,7 +359,7 @@ export function UnifiedTrackerTable({
     });
   }, [items, records, query, selectedCategory, selectedDifficulty, activeTab]);
 
-  const isBigBinaryTrack = trackKey.includes("html") || trackKey.includes("css") || trackKey.includes("javascript") || trackKey.includes("react") || trackKey.includes("sql");
+  const isBigBinaryTrack = trackKey.includes("html") || trackKey.includes("css") || trackKey.includes("javascript") || trackKey.includes("react") || trackKey.includes("sql") || trackKey.includes("python");
   const isAptitudeTrack = trackKey === "quant" || trackKey === "logical" || trackKey === "verbal";
 
   return (
@@ -627,10 +635,15 @@ export function UnifiedTrackerTable({
                       <a
                         href={directLink}
                         target="_blank"
-                        rel="noreferrer"
-                        className="text-xs sm:text-sm font-bold text-gray-900 hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400 transition-colors"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-gray-900 hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400 transition-colors"
                       >
-                        {item.name}
+                        <span>{item.name}</span>
+                        {(item as any).type === "Video Tutorial" || item.ytUrl || directLink.includes("youtu") ? (
+                          <YouTubeLogoIcon className="h-3.5 w-3.5 text-red-600 shrink-0" />
+                        ) : (
+                          <ExternalLinkIcon className="h-3.5 w-3.5 text-blue-500 shrink-0" />
+                        )}
                       </a>
                     ) : (
                       <span className="text-xs sm:text-sm font-bold text-gray-900 dark:text-zinc-100">

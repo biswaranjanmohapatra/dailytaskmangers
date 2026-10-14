@@ -261,6 +261,56 @@ export function getBaseScheduledTasks(dayKey: string): TodayTask[] {
         carriedForward: false,
         originalDate: dayKey,
       };
+    } else if (d === 34) {
+      // Resource 1: Tailwind CSS — Official Documentation (scheduled after HTML/CSS fundamentals)
+      fourthTask = {
+        id: "task-dev-tailwind-docs",
+        sourceId: "dev-tailwind-docs",
+        originalItemId: "dev-tailwind-docs",
+        trackKey: "development",
+        category: "Development",
+        title: "Tailwind CSS — Official Documentation",
+        subtopic: "Tailwind CSS",
+        minutes: fourthMins,
+        directUrl: "https://tailwindcss.com/docs/",
+        sourceType: "doc",
+        carriedForward: false,
+        originalDate: dayKey,
+      };
+    } else if (d === 35) {
+      // Resource 2: Tailwind CSS — Video Tutorial (scheduled after Tailwind docs)
+      fourthTask = {
+        id: "task-dev-tailwind-video",
+        sourceId: "dev-tailwind-video",
+        originalItemId: "dev-tailwind-video",
+        trackKey: "development",
+        category: "Development",
+        title: "Tailwind CSS — Video Tutorial",
+        subtopic: "Tailwind CSS",
+        minutes: fourthMins,
+        directUrl: "https://youtu.be/6a8CNTk9yo4",
+        ytUrl: "https://youtu.be/6a8CNTk9yo4",
+        sourceType: "doc",
+        carriedForward: false,
+        originalDate: dayKey,
+      };
+    } else if (d === 58) {
+      // Resource 3: React.js — Video Tutorial (scheduled after JavaScript fundamentals)
+      fourthTask = {
+        id: "task-dev-react-video",
+        sourceId: "dev-react-video",
+        originalItemId: "dev-react-video",
+        trackKey: "development",
+        category: "Development",
+        title: "React.js — Video Tutorial",
+        subtopic: "React",
+        minutes: fourthMins,
+        directUrl: "https://youtu.be/3LRZRSIh_KE",
+        ytUrl: "https://youtu.be/3LRZRSIh_KE",
+        sourceType: "doc",
+        carriedForward: false,
+        originalDate: dayKey,
+      };
     } else {
       // JavaScript progression
       const jsIdx = (d - 31) % BB_JS.length;
@@ -280,6 +330,23 @@ export function getBaseScheduledTasks(dayKey: string): TodayTask[] {
         originalDate: dayKey,
       };
     }
+  } else if (d === 64) {
+    // Resource 4: Node.js — Video Tutorial (scheduled when backend development phase begins)
+    fourthTask = {
+      id: "task-dev-node-video",
+      sourceId: "dev-node-video",
+      originalItemId: "dev-node-video",
+      trackKey: "development",
+      category: "Development",
+      title: "Node.js — Video Tutorial",
+      subtopic: "Node.js",
+      minutes: fourthMins,
+      directUrl: "https://youtu.be/0IciwnJ6PJI",
+      ytUrl: "https://youtu.be/0IciwnJ6PJI",
+      sourceType: "doc",
+      carriedForward: false,
+      originalDate: dayKey,
+    };
   } else {
     // Phase 3 (Days 61+): HTML / CSS / JS / React or Interview
     const jsIdx = (d - 1) % BB_JS.length;
@@ -410,3 +477,54 @@ export function fmtHours(minutes: number): string {
   if (m === 0) return `${h}h`;
   return `${h}h ${m}m`;
 }
+
+export const DAILY_TRACK_KEYS = [
+  "striver-a2z",
+  "html",
+  "css",
+  "javascript",
+  "react",
+  "sql",
+  "python",
+  "java",
+  "dbms",
+  "os",
+  "cn",
+  "oop",
+] as const;
+
+export const APTITUDE_ROTATION = ["quant", "logical", "verbal"] as const;
+
+export function aptitudeTrackFor(dayKey: string): "quant" | "logical" | "verbal" {
+  return APTITUDE_ROTATION[(dayNumber(dayKey) - 1) % 3]!;
+}
+
+export function baseSlice(track: Track, dayKey: string): TrackItem[] {
+  const d = dayNumber(dayKey);
+  const idx = (d - 1) % Math.max(1, track.items.length);
+  return track.items[idx] ? [track.items[idx]] : [];
+}
+
+export function weekTargetMinutes(slots: HourSlot[], startDayKey: string): number {
+  let sum = 0;
+  for (let i = 0; i < 7; i++) {
+    sum += dayTargetMinutes(slots, addDays(startDayKey, i));
+  }
+  return sum;
+}
+
+export type PlanEntry = { track: Track; items: TrackItem[]; adjusted: boolean };
+
+export function planForDay(dayKey: string, state?: AppState): PlanEntry[] {
+  const entries: PlanEntry[] = [];
+  for (const key of DAILY_TRACK_KEYS) {
+    const track = TRACKS.find((t) => t.key === key);
+    if (!track) continue;
+    const items = baseSlice(track, dayKey);
+    if (items.length > 0) {
+      entries.push({ track, items, adjusted: false });
+    }
+  }
+  return entries;
+}
+

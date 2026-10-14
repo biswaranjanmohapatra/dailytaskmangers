@@ -38,6 +38,8 @@ const NAV: { group: string; links: NavLink[] }[] = [
       { to: "/tracks/$trackId", params: { trackId: "javascript" }, label: "JavaScript (76 Ch)" },
       { to: "/tracks/$trackId", params: { trackId: "react" }, label: "React (22 Ch)" },
       { to: "/tracks/$trackId", params: { trackId: "sql" }, label: "SQL (65 Ch)" },
+      { to: "/tracks/$trackId", params: { trackId: "python" }, label: "Python (33 Ch)" },
+      { to: "/tracks/$trackId", params: { trackId: "development" }, label: "Dev Resources (Tailwind, React, Node)" },
     ],
   },
   {

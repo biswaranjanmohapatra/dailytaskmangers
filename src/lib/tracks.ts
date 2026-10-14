@@ -1,10 +1,11 @@
 import { A2Z_PROBLEMS } from "@/data/striverA2z";
-import { BB_CSS, BB_HTML, BB_JS, BB_REACT, BB_SQL } from "@/data/bigbinary";
+import { BB_CSS, BB_HTML, BB_JS, BB_REACT, BB_SQL, BB_PYTHON } from "@/data/bigbinary";
 import { QUANT_TOPICS, LOGICAL_TOPICS, VERBAL_TOPICS, TUF_LINKS } from "@/data/aptitude";
 import { CF_PROBLEMS } from "@/data/codeforces";
 import { LC_PROBLEMS } from "@/data/leetcode";
 import { CP_PROBLEMS } from "@/data/striverCp";
 import { SUBJECT_TOPICS, INTERVIEW_QUESTIONS } from "@/data/subjects";
+import { DEV_RESOURCES } from "@/data/development";
 
 export type StatusKind = "code" | "learn" | "interview";
 
@@ -57,6 +58,8 @@ export type TrackItem = {
   tufArticle?: string | null | undefined;
   lcUrl?: string | null | undefined;
   ytUrl?: string | null | undefined;
+  type?: "Documentation" | "Video Tutorial" | string | undefined;
+  plannedDate?: string | undefined;
 };
 
 export type Track = {
@@ -144,6 +147,25 @@ const interviewItems: TrackItem[] = Object.entries(INTERVIEW_QUESTIONS).flatMap(
     group: area.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase()),
   })),
 );
+
+const devResourceItems: TrackItem[] = DEV_RESOURCES.map((r, i) => ({
+  id: r.id,
+  index: i + 1,
+  name: r.title,
+  group: r.category,
+  link: r.url,
+  ytUrl: r.isYouTube ? r.url : undefined,
+  type: r.type,
+  plannedDate: r.plannedDate,
+}));
+
+const devItems: TrackItem[] = [
+  ...devResourceItems,
+  ...fromTopics("dev", "Web Fundamentals & Tooling", SUBJECT_TOPICS["development"] ?? []).map((item, idx) => ({
+    ...item,
+    index: devResourceItems.length + idx + 1,
+  })),
+];
 
 export const TRACKS: Track[] = [
   {
@@ -255,6 +277,18 @@ export const TRACKS: Track[] = [
     items: chapterItems(BB_SQL),
   },
   {
+    key: "python",
+    label: "Python",
+    short: "Py",
+    accent: "sky",
+    kind: "learn",
+    badge: "PY",
+    unit: "chapters",
+    description: "BigBinary Academy — Learn Python, chapter by chapter.",
+    link: "https://courses.bigbinaryacademy.com/learn-python/",
+    items: chapterItems(BB_PYTHON),
+  },
+  {
     key: "java",
     label: "Java",
     short: "Java",
@@ -339,8 +373,8 @@ export const TRACKS: Track[] = [
     kind: "learn",
     badge: "DEV",
     unit: "topics",
-    description: "Web development and tooling skills.",
-    items: fromTopics("dev", "Development", SUBJECT_TOPICS["development"] ?? []),
+    description: "Tailwind CSS, React, Node.js resources and core development skills.",
+    items: devItems,
   },
   {
     key: "interview",
