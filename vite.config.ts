@@ -18,5 +18,10 @@ export default defineConfig({
   },
   nitro: {
     ...(isVercel ? { preset: "vercel" } : {}),
+    vercel: {
+      functions: {
+        runtime: "nodejs22.x",
+      },
+    },
   },
 });
