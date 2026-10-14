@@ -5,7 +5,16 @@ import { addDays, isInPlan, isWeekend, prettyDate, todayKey, weekdayName } from 
 import { getTodayPlanForDate, getDailyTargetHours, type TodayTask } from "@/lib/plan";
 import { dashboardSummary } from "@/lib/stats";
 import { useStore } from "@/lib/store";
-import { StatusButton, DifficultyBadge, BigBinaryLogoIcon, TufLogoIcon, DocumentSourceIcon, LeetCodeLogoIcon, YouTubeLogoIcon, ExternalLinkIcon } from "@/components/UnifiedTrackerTable";
+import {
+  StatusButton,
+  DifficultyBadge,
+  BigBinaryLogoIcon,
+  TufLogoIcon,
+  DocumentSourceIcon,
+  LeetCodeLogoIcon,
+  YouTubeLogoIcon,
+  ExternalLinkIcon,
+} from "@/components/UnifiedTrackerTable";
 import { NoteModal } from "@/components/NoteModal";
 import { cn } from "@/lib/utils";
 
@@ -69,13 +78,16 @@ export function TodayPage() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950/40 dark:text-blue-400">
               <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-              <span>{isWeekend(day) ? "WEEKEND FOCUS PLAN (8 HOURS)" : "WEEKDAY SDE PLAN (5 HOURS)"}</span>
+              <span>
+                {isWeekend(day) ? "WEEKEND FOCUS PLAN (8 HOURS)" : "WEEKDAY SDE PLAN (5 HOURS)"}
+              </span>
             </div>
             <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
               {weekdayName(day)}, {prettyDate(day)}
             </h1>
             <p className="mt-0.5 text-xs text-gray-500 dark:text-zinc-400">
-              Fixed daily plan of exactly <strong>{tasks.length} tasks</strong>. Unfinished tasks carry forward automatically on new days.
+              Fixed daily plan of exactly <strong>{tasks.length} tasks</strong>. Unfinished tasks
+              carry forward automatically on new days.
             </p>
           </div>
 
@@ -117,21 +129,27 @@ export function TodayPage() {
         </div>
 
         <div className="rounded-2xl border border-emerald-500/20 bg-emerald-50/30 p-4 shadow-xs dark:border-emerald-950 dark:bg-emerald-950/20">
-          <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Progress</div>
+          <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+            Progress
+          </div>
           <div className="text-xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">
             {completedHoursDecimal} / {targetHours} Hours
           </div>
         </div>
 
         <div className="rounded-2xl border border-blue-500/20 bg-blue-50/30 p-4 shadow-xs dark:border-blue-950 dark:bg-blue-950/20">
-          <div className="text-[11px] font-bold text-blue-700 dark:text-blue-400 uppercase tracking-wider">Tasks Done</div>
+          <div className="text-[11px] font-bold text-blue-700 dark:text-blue-400 uppercase tracking-wider">
+            Tasks Done
+          </div>
           <div className="text-xl font-bold text-blue-700 dark:text-blue-400 mt-1">
             {completedCount} / {tasks.length} Completed
           </div>
         </div>
 
         <div className="rounded-2xl border border-purple-500/20 bg-purple-50/30 p-4 shadow-xs dark:border-purple-950 dark:bg-purple-950/20">
-          <div className="text-[11px] font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider">Streak</div>
+          <div className="text-[11px] font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider">
+            Streak
+          </div>
           <div className="text-xl font-bold text-purple-700 dark:text-purple-400 mt-1">
             🔥 {summary.current} Days
           </div>
@@ -145,7 +163,8 @@ export function TodayPage() {
             🎉 Today's Plan Completed!
           </div>
           <div className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
-            All {tasks.length} / {tasks.length} tasks finished ({targetHours} / {targetHours} Hours logged). Great work!
+            All {tasks.length} / {tasks.length} tasks finished ({targetHours} / {targetHours} Hours
+            logged). Great work!
           </div>
         </div>
       )}
@@ -180,14 +199,17 @@ export function TodayPage() {
               {tasks.map((task, idx) => {
                 const rec = state.items[task.trackKey]?.[task.originalItemId];
                 const currentStatus = rec?.status;
-                const isSolved = currentStatus === "Solved" || currentStatus === "Completed" || currentStatus === "Strong";
+                const isSolved =
+                  currentStatus === "Solved" ||
+                  currentStatus === "Completed" ||
+                  currentStatus === "Strong";
 
                 return (
                   <tr
                     key={task.id}
                     className={cn(
                       "transition-colors hover:bg-blue-50/30 dark:hover:bg-zinc-800/50",
-                      isSolved && "bg-emerald-50/20 dark:bg-emerald-950/10"
+                      isSolved && "bg-emerald-50/20 dark:bg-emerald-950/10",
                     )}
                   >
                     {/* STATUS BUTTON */}
@@ -317,7 +339,7 @@ export function TodayPage() {
                           "inline-flex h-7 w-7 items-center justify-center rounded-lg transition-colors cursor-pointer",
                           rec?.notes
                             ? "text-blue-600 bg-blue-50 dark:bg-blue-950/40 dark:text-blue-400"
-                            : "text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:text-zinc-500 dark:hover:bg-zinc-800"
+                            : "text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:text-zinc-500 dark:hover:bg-zinc-800",
                         )}
                       >
                         📝
@@ -345,7 +367,9 @@ export function TodayPage() {
             className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-medium text-gray-800 placeholder-gray-400 outline-none focus:border-blue-500 focus:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
             placeholder="Today's Self Marks (out of 100)"
             value={log.marks ?? ""}
-            onChange={(e) => patchDay(day, { marks: e.target.value === "" ? undefined : Number(e.target.value) })}
+            onChange={(e) =>
+              patchDay(day, { marks: e.target.value === "" ? undefined : Number(e.target.value) })
+            }
           />
           <input
             className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-medium text-gray-800 placeholder-gray-400 outline-none focus:border-blue-500 focus:bg-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"

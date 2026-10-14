@@ -2,7 +2,7 @@
 // Hand-curated realistic interview-prep content, not sourced from a single external site.
 
 export const SUBJECT_TOPICS: Record<string, string[]> = {
-  "java": [
+  java: [
     "Introduction to Java and JVM architecture",
     "JDK, JRE and JVM differences",
     "Data types and variables",
@@ -53,9 +53,9 @@ export const SUBJECT_TOPICS: Record<string, string[]> = {
     "Annotations",
     "Design patterns in Java (Singleton, Factory, Builder)",
     "JVM tuning and performance basics",
-    "Unit testing with JUnit"
+    "Unit testing with JUnit",
   ],
-  "dbms": [
+  dbms: [
     "Introduction to DBMS",
     "DBMS vs File System",
     "Database Architecture",
@@ -85,9 +85,9 @@ export const SUBJECT_TOPICS: Record<string, string[]> = {
     "B-Tree / B+ Tree",
     "Views and Procedures",
     "DBMS Revision",
-    "DBMS Full Revision"
+    "DBMS Full Revision",
   ],
-  "os": [
+  os: [
     "Introduction to operating systems",
     "Types of OS: batch, time-sharing, distributed, real-time",
     "Process vs thread",
@@ -127,9 +127,9 @@ export const SUBJECT_TOPICS: Record<string, string[]> = {
     "Inter-process communication (IPC)",
     "Pipes, message queues, shared memory",
     "Deadlock vs livelock vs starvation",
-    "Operating system security basics"
+    "Operating system security basics",
   ],
-  "cn": [
+  cn: [
     "Introduction to computer networks",
     "OSI model layers",
     "TCP/IP model",
@@ -164,9 +164,9 @@ export const SUBJECT_TOPICS: Record<string, string[]> = {
     "Collision domain vs broadcast domain",
     "ARP and RARP",
     "Ports and well-known port numbers",
-    "Load balancing basics"
+    "Load balancing basics",
   ],
-  "oop": [
+  oop: [
     "OOP Introduction, Classes and Objects",
     "Constructors",
     "this and super",
@@ -196,7 +196,7 @@ export const SUBJECT_TOPICS: Record<string, string[]> = {
     "OOP Coding Practice",
     "OOP Design Examples",
     "OOP Interview Questions",
-    "Complete OOP Revision"
+    "Complete OOP Revision",
   ],
   "system-design": [
     "What is system design and why it matters",
@@ -238,7 +238,7 @@ export const SUBJECT_TOPICS: Record<string, string[]> = {
     "API design best practices (REST/GraphQL)",
     "Data replication strategies (leader-follower, multi-leader)",
     "Zookeeper and distributed coordination",
-    "Trade-offs in distributed systems"
+    "Trade-offs in distributed systems",
   ],
   "sde-notes": [
     "Big-O notation cheat sheet",
@@ -280,9 +280,9 @@ export const SUBJECT_TOPICS: Record<string, string[]> = {
     "Common interview mistakes checklist",
     "Resume bullet point checklist",
     "Behavioral interview STAR method notes",
-    "Last-minute revision checklist before interview"
+    "Last-minute revision checklist before interview",
   ],
-  "development": [
+  development: [
     "HTML semantic elements",
     "HTML forms and validation",
     "CSS box model",
@@ -312,9 +312,9 @@ export const SUBJECT_TOPICS: Record<string, string[]> = {
     "CI/CD pipeline basics",
     "Docker basics and containerization",
     "Deployment strategies (blue-green, canary)",
-    "Environment variables and configuration management"
+    "Environment variables and configuration management",
   ],
-  "resume": [
+  resume: [
     "Choose a clean, ATS-friendly resume format",
     "Write a strong professional summary",
     "Quantify achievements with metrics",
@@ -329,12 +329,12 @@ export const SUBJECT_TOPICS: Record<string, string[]> = {
     "Prepare a concise elevator pitch",
     "Get resume reviewed by a peer or mentor",
     "Export resume as a well-named PDF",
-    "Prepare version tailored per company/role"
-  ]
+    "Prepare version tailored per company/role",
+  ],
 };
 
 export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
-  "dsa": [
+  dsa: [
     "Explain time and space complexity with examples",
     "Reverse a linked list (iterative and recursive)",
     "Detect a cycle in a linked list",
@@ -357,9 +357,9 @@ export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
     "Explain union-find/disjoint set with path compression",
     "Design an LRU cache",
     "Find the lowest common ancestor in a binary tree",
-    "Explain difference between BFS and DFS use cases"
+    "Explain difference between BFS and DFS use cases",
   ],
-  "java": [
+  java: [
     "What is the difference between JDK, JRE and JVM?",
     "Explain the difference between abstract class and interface",
     "What is method overloading vs overriding?",
@@ -379,9 +379,9 @@ export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
     "Explain the Streams API with an example",
     "What is the diamond problem and how does Java solve it?",
     "Explain static vs instance methods/variables",
-    "What are design patterns commonly used in Java applications?"
+    "What are design patterns commonly used in Java applications?",
   ],
-  "javascript": [
+  javascript: [
     "Explain var, let and const differences",
     "What is closure and give an example",
     "Explain hoisting in JavaScript",
@@ -401,9 +401,9 @@ export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
     "Explain destructuring and spread/rest operators",
     "What is currying in JavaScript?",
     "Explain the module system (CommonJS vs ES modules)",
-    "What are Map and Set, and how do they differ from objects/arrays?"
+    "What are Map and Set, and how do they differ from objects/arrays?",
   ],
-  "react": [
+  react: [
     "What is the virtual DOM and how does reconciliation work?",
     "Explain the difference between props and state",
     "What are React hooks and why were they introduced?",
@@ -423,9 +423,9 @@ export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
     "What is the difference between React.memo and PureComponent?",
     "Explain how forms are handled in React (Formik/controlled inputs)",
     "What is lazy loading and code splitting in React?",
-    "Explain the difference between state management libraries (Redux, Zustand, Context)"
+    "Explain the difference between state management libraries (Redux, Zustand, Context)",
   ],
-  "sql": [
+  sql: [
     "What is the difference between WHERE and HAVING?",
     "Explain different types of joins with examples",
     "What is the difference between DELETE, TRUNCATE and DROP?",
@@ -443,9 +443,9 @@ export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
     "What is a self join and when would you use it?",
     "Explain the difference between IN and EXISTS",
     "What is denormalization and when is it useful?",
-    "Explain how to find duplicate rows in a table"
+    "Explain how to find duplicate rows in a table",
   ],
-  "dbms": [
+  dbms: [
     "Explain ACID properties with examples",
     "What is normalization and why is it needed?",
     "Explain the difference between 2NF and 3NF",
@@ -460,9 +460,9 @@ export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
     "What is a materialized view?",
     "Explain multiversion concurrency control (MVCC)",
     "What is database replication and its types?",
-    "Explain the concept of a schedule and serializability"
+    "Explain the concept of a schedule and serializability",
   ],
-  "os": [
+  os: [
     "Explain the difference between a process and a thread",
     "What is a deadlock and what are its necessary conditions?",
     "Explain the banker's algorithm",
@@ -477,9 +477,9 @@ export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
     "What is a race condition and how do you prevent it?",
     "Explain the difference between kernel mode and user mode",
     "What are system calls and how do they work?",
-    "Explain inter-process communication mechanisms"
+    "Explain inter-process communication mechanisms",
   ],
-  "cn": [
+  cn: [
     "Explain the OSI model layers",
     "What is the difference between TCP and UDP?",
     "Explain the TCP three-way handshake",
@@ -494,9 +494,9 @@ export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
     "What are the differences between distance vector and link state routing?",
     "Explain what happens when you type a URL in a browser",
     "What is a firewall and how does it work?",
-    "Explain the client-server model vs peer-to-peer model"
+    "Explain the client-server model vs peer-to-peer model",
   ],
-  "oop": [
+  oop: [
     "Explain the four pillars of OOP",
     "What is the difference between abstraction and encapsulation?",
     "Explain method overloading vs overriding with examples",
@@ -511,7 +511,7 @@ export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
     "What is the difference between association, aggregation and composition?",
     "Explain the Factory design pattern",
     "What is method hiding vs method overriding?",
-    "Explain real-world examples of applying OOP principles"
+    "Explain real-world examples of applying OOP principles",
   ],
   "system-design": [
     "How would you design a URL shortener like bit.ly?",
@@ -528,9 +528,9 @@ export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
     "Explain the trade-offs between SQL and NoSQL for a given use case",
     "How do you handle cache invalidation in a distributed system?",
     "Explain load balancing strategies and algorithms",
-    "How would you design a ride-sharing app like Uber?"
+    "How would you design a ride-sharing app like Uber?",
   ],
-  "projects": [
+  projects: [
     "Walk me through the architecture of your most complex project",
     "What was the most challenging bug you fixed and how did you debug it?",
     "How did you decide on the tech stack for your project?",
@@ -545,6 +545,6 @@ export const INTERVIEW_QUESTIONS: Record<string, string[]> = {
     "How did you collaborate with your team using Git?",
     "What performance optimizations did you implement?",
     "How did you gather and incorporate user feedback?",
-    "What was your role versus your team's role in this project?"
-  ]
+    "What was your role versus your team's role in this project?",
+  ],
 };

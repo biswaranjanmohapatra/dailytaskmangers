@@ -31,7 +31,7 @@ export function CompletedPage() {
   const filtered = all.filter(
     (c) =>
       (selectedTrack === "All" || c.trackKey === selectedTrack) &&
-      (query.trim() === "" || c.name.toLowerCase().includes(query.trim().toLowerCase()))
+      (query.trim() === "" || c.name.toLowerCase().includes(query.trim().toLowerCase())),
   );
 
   return (
@@ -63,19 +63,33 @@ export function CompletedPage() {
       {/* ─── Stats ────────────────────────────────────────── */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Done Today</div>
-          <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{countOn(state, today)}</div>
+          <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+            Done Today
+          </div>
+          <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+            {countOn(state, today)}
+          </div>
         </div>
         <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Done This Week</div>
-          <div className="text-xl font-bold text-blue-600 dark:text-blue-400 mt-1">{countIn(state, weekDays(today))}</div>
+          <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+            Done This Week
+          </div>
+          <div className="text-xl font-bold text-blue-600 dark:text-blue-400 mt-1">
+            {countIn(state, weekDays(today))}
+          </div>
         </div>
         <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Done This Month</div>
-          <div className="text-xl font-bold text-purple-600 dark:text-purple-400 mt-1">{countIn(state, monthDays(today))}</div>
+          <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+            Done This Month
+          </div>
+          <div className="text-xl font-bold text-purple-600 dark:text-purple-400 mt-1">
+            {countIn(state, monthDays(today))}
+          </div>
         </div>
         <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">All Time Solved</div>
+          <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+            All Time Solved
+          </div>
           <div className="text-xl font-bold text-gray-900 dark:text-white mt-1">{all.length}</div>
         </div>
       </div>
@@ -151,7 +165,10 @@ export function CompletedPage() {
 
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-12 text-center text-sm font-medium text-gray-400 dark:text-zinc-500">
+                <td
+                  colSpan={4}
+                  className="px-4 py-12 text-center text-sm font-medium text-gray-400 dark:text-zinc-500"
+                >
                   No completed items in this view.
                 </td>
               </tr>

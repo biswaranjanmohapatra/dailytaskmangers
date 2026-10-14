@@ -14,7 +14,13 @@ import {
   todayKey,
   weekdayName,
 } from "@/lib/date";
-import { DAILY_TRACK_KEYS, aptitudeTrackFor, baseSlice, dayTargetMinutes, fmtHours } from "@/lib/plan";
+import {
+  DAILY_TRACK_KEYS,
+  aptitudeTrackFor,
+  baseSlice,
+  dayTargetMinutes,
+  fmtHours,
+} from "@/lib/plan";
 import { countOn } from "@/lib/stats";
 import { useStore } from "@/lib/store";
 import { TRACKS } from "@/lib/tracks";
@@ -29,7 +35,10 @@ export const Route = createFileRoute("/plan")({
           "The full day-by-day plan from 28 September 2026 to 28 March 2027, with every sheet question, chapter and topic distributed in order.",
       },
       { property: "og:title", content: "6-Month Plan — SDE Prep OS" },
-      { property: "og:description", content: "Every day of the six-month preparation plan, laid out in order." },
+      {
+        property: "og:description",
+        content: "Every day of the six-month preparation plan, laid out in order.",
+      },
     ],
   }),
   component: PlanPage,
@@ -50,8 +59,9 @@ function PlanPage() {
         <p className="eyebrow">28 Sep 2026 → 28 Mar 2027</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">The 6-month plan</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {TOTAL_DAYS} days · {TOTAL_WEEKS} weeks · {PLAN_MONTHS.length} months. Curriculum is divided in
-          prerequisite order, so each day continues exactly where the previous day stopped.
+          {TOTAL_DAYS} days · {TOTAL_WEEKS} weeks · {PLAN_MONTHS.length} months. Curriculum is
+          divided in prerequisite order, so each day continues exactly where the previous day
+          stopped.
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {PLAN_MONTHS.map((m) => (
@@ -67,7 +77,10 @@ function PlanPage() {
         </div>
       </Panel>
 
-      <SectionHead title={monthLabel(`${month}-01`)} sub="Scheduled work for each day of the month." />
+      <SectionHead
+        title={monthLabel(`${month}-01`)}
+        sub="Scheduled work for each day of the month."
+      />
       <div className="space-y-3">
         {days.map((day) => {
           const target = dayTargetMinutes(state.settings.slots, day);
@@ -115,12 +128,18 @@ function PlanPage() {
                   return (
                     <div className="panel-flat p-2">
                       <Chip accent={apt.accent}>{apt.label}</Chip>
-                      <p className="mt-1 font-mono text-[0.7rem]">#{item.index} {item.name}</p>
+                      <p className="mt-1 font-mono text-[0.7rem]">
+                        #{item.index} {item.name}
+                      </p>
                     </div>
                   );
                 })()}
               </div>
-              <Bar className="mt-2.5 h-2" percent={(dayNumber(day) / TOTAL_DAYS) * 100} accent="grape" />
+              <Bar
+                className="mt-2.5 h-2"
+                percent={(dayNumber(day) / TOTAL_DAYS) * 100}
+                accent="grape"
+              />
             </Panel>
           );
         })}

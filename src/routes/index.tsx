@@ -1,7 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 
-import { END_DATE, TOTAL_DAYS, TOTAL_WEEKS, dayNumber, diffDays, monthLabel, prettyDate, todayKey, weekNumber, weekdayName, isWeekend } from "@/lib/date";
+import {
+  END_DATE,
+  TOTAL_DAYS,
+  TOTAL_WEEKS,
+  dayNumber,
+  diffDays,
+  monthLabel,
+  prettyDate,
+  todayKey,
+  weekNumber,
+  weekdayName,
+  isWeekend,
+} from "@/lib/date";
 import { fmtHours, getDailyTargetHours, getTodayPlanForDate, type TodayTask } from "@/lib/plan";
 import { allTrackStats, dashboardSummary, weakestTracks } from "@/lib/stats";
 import { useStore } from "@/lib/store";
@@ -47,7 +59,9 @@ export function Dashboard() {
   const targetHours = getDailyTargetHours(today);
 
   const [noteTarget, setNoteTarget] = useState<TodayTask | null>(null);
-  const [activeTab, setActiveTab] = useState<"all" | "dsa" | "dev" | "aptitude" | "core" | "career">("all");
+  const [activeTab, setActiveTab] = useState<
+    "all" | "dsa" | "dev" | "aptitude" | "core" | "career"
+  >("all");
 
   // Today's 5 fixed tasks with carry-forward lifecycle
   const todayTasks = useMemo(() => getTodayPlanForDate(today, state), [today, state]);
@@ -108,11 +122,13 @@ export function Dashboard() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-              Day {dayNumber(today)} <span className="text-gray-400 font-normal">/ {TOTAL_DAYS}</span>
+              Day {dayNumber(today)}{" "}
+              <span className="text-gray-400 font-normal">/ {TOTAL_DAYS}</span>
             </h1>
 
             <p className="text-xs sm:text-sm text-gray-600 dark:text-zinc-400">
-              {weekdayName(today)}, {prettyDate(today)} · Week {weekNumber(today)} of {TOTAL_WEEKS} · {monthLabel(today)} ·{" "}
+              {weekdayName(today)}, {prettyDate(today)} · Week {weekNumber(today)} of {TOTAL_WEEKS}{" "}
+              · {monthLabel(today)} ·{" "}
               <span className="font-semibold text-blue-600 dark:text-blue-400">
                 {isWeekend(today) ? "Weekend 8h Session" : "Weekday 5h Session"}
               </span>
@@ -183,7 +199,8 @@ export function Dashboard() {
               </h2>
             </div>
             <p className="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
-              Interactive checklist for today ({completedTodayCount}/{todayTasks.length} done · {completedTodayHours}/{targetHours}h). Mark tasks directly here!
+              Interactive checklist for today ({completedTodayCount}/{todayTasks.length} done ·{" "}
+              {completedTodayHours}/{targetHours}h). Mark tasks directly here!
             </p>
           </div>
 
@@ -222,7 +239,7 @@ export function Dashboard() {
                     key={task.id}
                     className={cn(
                       "transition-colors hover:bg-blue-50/30 dark:hover:bg-zinc-800/50",
-                      isSolved && "bg-emerald-50/20 dark:bg-emerald-950/10"
+                      isSolved && "bg-emerald-50/20 dark:bg-emerald-950/10",
                     )}
                   >
                     {/* Status Button */}
@@ -352,7 +369,7 @@ export function Dashboard() {
                           "inline-flex h-6 w-6 items-center justify-center rounded transition-colors cursor-pointer",
                           rec?.notes
                             ? "text-blue-600 bg-blue-50 dark:bg-blue-950/40 dark:text-blue-400"
-                            : "text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:text-zinc-500 dark:hover:bg-zinc-800"
+                            : "text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:text-zinc-500 dark:hover:bg-zinc-800",
                         )}
                       >
                         📝
@@ -379,7 +396,8 @@ export function Dashboard() {
             </span>
           </div>
           <div className="mt-2 text-2xl font-extrabold font-mono text-gray-900 dark:text-white">
-            {completedTodayHours} <span className="text-sm font-normal text-gray-500">/ {targetHours}h</span>
+            {completedTodayHours}{" "}
+            <span className="text-sm font-normal text-gray-500">/ {targetHours}h</span>
           </div>
           <p className="mt-1 text-xs text-gray-500 dark:text-zinc-400">
             {completedTodayCount} of {todayTasks.length} daily tasks finished
@@ -447,7 +465,8 @@ export function Dashboard() {
               Subject Mastery Tracks
             </h2>
             <p className="text-xs text-gray-500 dark:text-zinc-400">
-              Live tracking across DSA sheets, BigBinary Academy courses, Aptitude rotation, and Core CS.
+              Live tracking across DSA sheets, BigBinary Academy courses, Aptitude rotation, and
+              Core CS.
             </p>
           </div>
 
@@ -471,7 +490,7 @@ export function Dashboard() {
                   "rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer",
                   activeTab === tab.id
                     ? "bg-blue-600 text-white shadow-xs"
-                    : "text-gray-600 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                    : "text-gray-600 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-zinc-200",
                 )}
               >
                 {tab.label}
@@ -489,7 +508,7 @@ export function Dashboard() {
             return (
               <Link
                 key={t.track.key}
-                to={targetLink as any}
+                to={targetLink as "/questions"}
                 className="group flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4.5 shadow-xs hover:border-blue-500 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-blue-500 transition-all"
               >
                 <div>
@@ -532,9 +551,7 @@ export function Dashboard() {
                   <span className="text-amber-600 dark:text-amber-400 font-semibold">
                     ◐ {t.attempted} in-prog
                   </span>
-                  <span className="text-gray-400 dark:text-zinc-500">
-                    ○ {t.remaining} left
-                  </span>
+                  <span className="text-gray-400 dark:text-zinc-500">○ {t.remaining} left</span>
                 </div>
               </Link>
             );
@@ -570,7 +587,7 @@ export function Dashboard() {
             return (
               <Link
                 key={t.track.key}
-                to={targetLink as any}
+                to={targetLink as "/questions"}
                 className="rounded-xl border border-gray-200 bg-gray-50/50 p-3.5 hover:border-blue-500 hover:bg-white dark:border-zinc-800 dark:bg-zinc-800/40 dark:hover:bg-zinc-800 transition-all"
               >
                 <div className="flex items-center justify-between">
@@ -582,7 +599,10 @@ export function Dashboard() {
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-gray-500 dark:text-zinc-400">
-                  <strong className="text-gray-800 dark:text-zinc-200 font-mono">{t.remaining}</strong> {t.track.unit} still pending
+                  <strong className="text-gray-800 dark:text-zinc-200 font-mono">
+                    {t.remaining}
+                  </strong>{" "}
+                  {t.track.unit} still pending
                 </p>
               </Link>
             );

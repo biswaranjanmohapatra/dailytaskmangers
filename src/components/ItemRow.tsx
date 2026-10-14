@@ -116,7 +116,9 @@ export function ItemRow({ track, item }: { track: Track; item: TrackItem }) {
             placeholder="Time taken (e.g. 25m)"
             value={rec?.minutes ? String(rec.minutes) : ""}
             onChange={(e) =>
-              patchItem(track.key, item.id, { minutes: Number(e.target.value.replace(/\D/g, "")) || 0 })
+              patchItem(track.key, item.id, {
+                minutes: Number(e.target.value.replace(/\D/g, "")) || 0,
+              })
             }
           />
           <input

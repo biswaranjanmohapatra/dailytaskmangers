@@ -39,7 +39,8 @@ export type Task = {
   done: boolean;
 };
 
-export type ProjectStage = "Idea" | "Planning" | "Building" | "Testing" | "Deployed" | "Resume Ready";
+export type ProjectStage =
+  "Idea" | "Planning" | "Building" | "Testing" | "Deployed" | "Resume Ready";
 
 export const PROJECT_STAGES: ProjectStage[] = [
   "Idea",
@@ -121,7 +122,8 @@ export function normalize(raw: unknown): AppState {
       const ids = new Set(TRACKS.find((t) => t.key === trackKey)!.items.map((i) => i.id));
       const clean: Record<string, ItemRecord> = {};
       for (const [id, rec] of Object.entries(records as Record<string, ItemRecord>)) {
-        if (!ids.has(id) || !rec || typeof rec !== "object" || typeof rec.status !== "string") continue;
+        if (!ids.has(id) || !rec || typeof rec !== "object" || typeof rec.status !== "string")
+          continue;
         clean[id] = rec;
       }
       items[trackKey] = clean;
@@ -142,9 +144,10 @@ export function normalize(raw: unknown): AppState {
     .filter((t) => (seenTaskIds.has(t.id) ? false : (seenTaskIds.add(t.id), true)))
     .map((t) => ({ ...t, done: Boolean(t.done) }));
 
-  const projects = Array.isArray(input.projects) && input.projects.length
-    ? input.projects.filter((p): p is Project => !!p && typeof p.name === "string")
-    : base.projects;
+  const projects =
+    Array.isArray(input.projects) && input.projects.length
+      ? input.projects.filter((p): p is Project => !!p && typeof p.name === "string")
+      : base.projects;
 
   const settings: Settings = {
     slots:
@@ -152,7 +155,8 @@ export function normalize(raw: unknown): AppState {
         ? input.settings!.slots.filter((s): s is HourSlot => !!s && typeof s.key === "string")
         : base.settings.slots,
     weeklyTargetMinutes:
-      typeof input.settings?.weeklyTargetMinutes === "number" && input.settings.weeklyTargetMinutes > 0
+      typeof input.settings?.weeklyTargetMinutes === "number" &&
+      input.settings.weeklyTargetMinutes > 0
         ? input.settings.weeklyTargetMinutes
         : base.settings.weeklyTargetMinutes,
     theme: input.settings?.theme === "dark" ? "dark" : "light",
@@ -287,7 +291,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const moveTask = useCallback((id: string, date: string) => {
-    setState((prev) => ({ ...prev, tasks: prev.tasks.map((t) => (t.id === id ? { ...t, date } : t)) }));
+    setState((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((t) => (t.id === id ? { ...t, date } : t)),
+    }));
   }, []);
 
   const patchProject = useCallback((id: string, patch: Partial<Project>) => {

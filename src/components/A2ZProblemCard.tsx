@@ -52,7 +52,15 @@ export function YouTubeLogoIcon({ className }: { className?: string }) {
 
 export function DocumentNoteIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="#2563EB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="#2563EB"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
       <polyline points="14 2 14 8 20 8" />
       <line x1="16" y1="13" x2="8" y2="13" />
@@ -64,7 +72,15 @@ export function DocumentNoteIcon({ className }: { className?: string }) {
 
 export function BookIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
     </svg>
@@ -120,10 +136,11 @@ export function A2ZProblemCard({ problem }: { problem: A2ZProblem }) {
     problem.difficulty === "Easy"
       ? "bg-emerald-100 text-emerald-800"
       : problem.difficulty === "Medium"
-      ? "bg-amber-400 text-amber-950"
-      : "bg-red-500 text-white";
+        ? "bg-amber-400 text-amber-950"
+        : "bg-red-500 text-white";
 
-  const directLink = problem.tufUrl || problem.link || `https://takeuforward.org/practice/dsa/${problem.slug}`;
+  const directLink =
+    problem.tufUrl || problem.link || `https://takeuforward.org/practice/dsa/${problem.slug}`;
 
   return (
     <div className="group rounded-2xl border border-gray-200/90 bg-white p-4 sm:p-5 shadow-sm transition-all hover:border-gray-300 hover:shadow-md">
@@ -139,7 +156,7 @@ export function A2ZProblemCard({ problem }: { problem: A2ZProblem }) {
               "flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 transition-all cursor-pointer mt-0.5 sm:mt-0",
               isSolved
                 ? "bg-emerald-500 border-emerald-500 text-white shadow-sm"
-                : "border-gray-400 bg-white hover:border-emerald-500 hover:bg-emerald-50"
+                : "border-gray-400 bg-white hover:border-emerald-500 hover:bg-emerald-50",
             )}
           >
             {isSolved ? (
@@ -154,9 +171,7 @@ export function A2ZProblemCard({ problem }: { problem: A2ZProblem }) {
             <span className="rounded bg-purple-600 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase shadow-xs">
               A2Z
             </span>
-            <span className="mt-0.5 text-sm font-extrabold text-purple-700">
-              #{problem.index}
-            </span>
+            <span className="mt-0.5 text-sm font-extrabold text-purple-700">#{problem.index}</span>
           </div>
 
           {/* Problem Details */}
@@ -166,7 +181,7 @@ export function A2ZProblemCard({ problem }: { problem: A2ZProblem }) {
               <span
                 className={cn(
                   "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider uppercase",
-                  difficultyColor
+                  difficultyColor,
                 )}
               >
                 {problem.difficulty === "Easy" && "● "}
@@ -242,7 +257,8 @@ export function A2ZProblemCard({ problem }: { problem: A2ZProblem }) {
             <div className="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
               <BookIcon className="h-3.5 w-3.5 text-gray-400" />
               <span>
-                {problem.section} &gt; Learn the basics &gt; Step {Math.max(1, Math.min(18, Math.ceil(problem.index / 28)))}
+                {problem.section} &gt; Learn the basics &gt; Step{" "}
+                {Math.max(1, Math.min(18, Math.ceil(problem.index / 28)))}
               </span>
             </div>
 
@@ -259,7 +275,7 @@ export function A2ZProblemCard({ problem }: { problem: A2ZProblem }) {
                       "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-all cursor-pointer border",
                       isCurrent
                         ? sp.activeClass
-                        : "border-transparent bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                        : "border-transparent bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-gray-700",
                     )}
                   >
                     <span>{sp.icon}</span>
@@ -298,7 +314,9 @@ export function A2ZProblemCard({ problem }: { problem: A2ZProblem }) {
         <div className="mt-4 border-t border-dashed border-gray-200 pt-4 space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-[11px] font-bold text-gray-600 mb-1">Time Spent (minutes)</label>
+              <label className="block text-[11px] font-bold text-gray-600 mb-1">
+                Time Spent (minutes)
+              </label>
               <input
                 type="number"
                 placeholder="e.g. 25"
@@ -310,7 +328,9 @@ export function A2ZProblemCard({ problem }: { problem: A2ZProblem }) {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-gray-600 mb-1">Approach / Algorithm</label>
+              <label className="block text-[11px] font-bold text-gray-600 mb-1">
+                Approach / Algorithm
+              </label>
               <input
                 type="text"
                 placeholder="e.g. Kadane's Algorithm / Two Pointers"
@@ -322,7 +342,9 @@ export function A2ZProblemCard({ problem }: { problem: A2ZProblem }) {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-gray-600 mb-1">Personal Notes & Takeaways</label>
+            <label className="block text-[11px] font-bold text-gray-600 mb-1">
+              Personal Notes & Takeaways
+            </label>
             <textarea
               rows={2}
               placeholder="Write your notes, edge cases, formulas, or key observations here..."

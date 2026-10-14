@@ -14,10 +14,14 @@ export const Route = createFileRoute("/calendar")({
       { title: "Calendar — SDE Prep OS" },
       {
         name: "description",
-        content: "Month calendar of study history: hours logged, items completed and missed days across the plan.",
+        content:
+          "Month calendar of study history: hours logged, items completed and missed days across the plan.",
       },
       { property: "og:title", content: "Calendar — SDE Prep OS" },
-      { property: "og:description", content: "Study history month by month, with hours and completions." },
+      {
+        property: "og:description",
+        content: "Study history month by month, with hours and completions.",
+      },
     ],
   }),
   component: CalendarPage,
@@ -44,7 +48,12 @@ function CalendarPage() {
         <h1 className="mt-1 text-3xl font-bold tracking-tight">Calendar</h1>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {PLAN_MONTHS.map((m) => (
-            <Btn key={m} size="sm" variant={m === month ? "accent" : "outline"} onClick={() => setMonth(m)}>
+            <Btn
+              key={m}
+              size="sm"
+              variant={m === month ? "accent" : "outline"}
+              onClick={() => setMonth(m)}
+            >
               {monthLabel(`${m}-01`)}
             </Btn>
           ))}
@@ -101,7 +110,9 @@ function CalendarPage() {
         <div className="mt-2 flex flex-wrap gap-1.5">
           <Chip accent="mint">✓ {byDay[selected] ?? 0} completed</Chip>
           <Chip accent="sky">{fmtHours(loggedMinutes(state, selected))} logged</Chip>
-          <Chip accent="coral">target {fmtHours(dayTargetMinutes(state.settings.slots, selected))}</Chip>
+          <Chip accent="coral">
+            target {fmtHours(dayTargetMinutes(state.settings.slots, selected))}
+          </Chip>
           {log.marks !== undefined ? <Chip accent="grape">{log.marks} marks</Chip> : null}
         </div>
         {log.note ? <p className="mt-2 text-sm">{log.note}</p> : null}

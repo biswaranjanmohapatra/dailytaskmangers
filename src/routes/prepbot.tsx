@@ -15,7 +15,10 @@ export const Route = createFileRoute("/prepbot")({
           "Offline assistant that answers questions about today's plan, progress percentages, streaks and the revision queue using your saved data only.",
       },
       { property: "og:title", content: "PrepBot — SDE Prep OS" },
-      { property: "og:description", content: "Ask about your plan and progress — answered from your own saved data." },
+      {
+        property: "og:description",
+        content: "Ask about your plan and progress — answered from your own saved data.",
+      },
     ],
   }),
   component: PrepBotPage,

@@ -1,6 +1,13 @@
 import { monthDays, prettyDate, todayKey, weekDays } from "./date";
 import { fmtHours, planForDay, revisionQueue } from "./plan";
-import { allTrackStats, countIn, countOn, dashboardSummary, loggedMinutes, weakestTracks } from "./stats";
+import {
+  allTrackStats,
+  countIn,
+  countOn,
+  dashboardSummary,
+  loggedMinutes,
+  weakestTracks,
+} from "./stats";
 import type { AppState } from "./store";
 import { TRACKS } from "./tracks";
 
@@ -21,7 +28,8 @@ export function askPrepBot(question: string, state: AppState): BotReply {
       .filter((p) => keys.includes(p.track.key))
       .flatMap((p) => p.items.map((i) => `${p.track.badge} #${i.index} — ${i.name}`));
 
-  if (q === "") return { text: "Ask me about today's plan, your progress, or your revision queue." };
+  if (q === "")
+    return { text: "Ask me about today's plan, your progress, or your revision queue." };
 
   if (has(q, "revision", "revise", "review queue")) {
     const queue = revisionQueue(state);

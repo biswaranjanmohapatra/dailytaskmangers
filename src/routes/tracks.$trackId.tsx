@@ -1,6 +1,10 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getTrack, type ItemStatus } from "@/lib/tracks";
-import { UnifiedTrackerTable, StatusButton, YouTubeLogoIcon } from "@/components/UnifiedTrackerTable";
+import {
+  UnifiedTrackerTable,
+  StatusButton,
+  YouTubeLogoIcon,
+} from "@/components/UnifiedTrackerTable";
 import { DevelopmentResourceTracker } from "@/components/DevelopmentResourceTracker";
 import { useStore } from "@/lib/store";
 
@@ -12,7 +16,9 @@ export const Route = createFileRoute("/tracks/$trackId")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
-      return { meta: [{ title: "Unavailable — SDE Prep OS" }, { name: "robots", content: "noindex" }] };
+      return {
+        meta: [{ title: "Unavailable — SDE Prep OS" }, { name: "robots", content: "noindex" }],
+      };
     }
     const title = `${loaderData.label} Tracker — SDE Prep OS`;
     return {
@@ -74,11 +80,17 @@ function TrackPage() {
     ytUrl: item.ytUrl,
   }));
 
-  const sourceLabel = track.key.includes("html") || track.key.includes("css") || track.key.includes("javascript") || track.key.includes("react") || track.key.includes("sql") || track.key.includes("python")
-    ? `Open BigBinary ${track.label} ↗`
-    : track.key === "quant" || track.key === "logical" || track.key === "verbal"
-    ? `Open TUF ${track.label} ↗`
-    : `Open ${track.label} ↗`;
+  const sourceLabel =
+    track.key.includes("html") ||
+    track.key.includes("css") ||
+    track.key.includes("javascript") ||
+    track.key.includes("react") ||
+    track.key.includes("sql") ||
+    track.key.includes("python")
+      ? `Open BigBinary ${track.label} ↗`
+      : track.key === "quant" || track.key === "logical" || track.key === "verbal"
+        ? `Open TUF ${track.label} ↗`
+        : `Open ${track.label} ↗`;
 
   const reactVideoRec = state.items["development"]?.["dev-react-video"];
   const isReactVideoSolved =
@@ -100,7 +112,8 @@ function TrackPage() {
                 React.js Video Learning Resource
               </h2>
               <p className="text-xs text-gray-500 dark:text-zinc-400">
-                Tracked independently. The 22 BigBinary React chapters below remain completely intact.
+                Tracked independently. The 22 BigBinary React chapters below remain completely
+                intact.
               </p>
             </div>
 
@@ -113,9 +126,7 @@ function TrackPage() {
               </div>
               <StatusButton
                 status={reactVideoRec?.status}
-                onChange={(ns: ItemStatus) =>
-                  setItemStatus("development", "dev-react-video", ns)
-                }
+                onChange={(ns: ItemStatus) => setItemStatus("development", "dev-react-video", ns)}
               />
             </div>
           </div>

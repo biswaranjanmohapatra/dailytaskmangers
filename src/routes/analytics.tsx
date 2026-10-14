@@ -20,7 +20,8 @@ export const Route = createFileRoute("/analytics")({
       { title: "Analytics — SDE Prep OS" },
       {
         name: "description",
-        content: "Weekly and monthly analytics: items completed, hours studied, strongest and weakest subjects.",
+        content:
+          "Weekly and monthly analytics: items completed, hours studied, strongest and weakest subjects.",
       },
       { property: "og:title", content: "Analytics — SDE Prep OS" },
       { property: "og:description", content: "Weekly and monthly trends across your preparation." },
@@ -63,8 +64,17 @@ function AnalyticsPage() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Current streak" value={`${streak.current}d`} accent="mint" />
         <Stat label="Longest streak" value={`${streak.longest}d`} accent="sun" />
-        <Stat label="This week" value={countIn(state, thisWeek)} accent="grape" sub={fmtHours(loggedMinutesIn(state, thisWeek))} />
-        <Stat label="Total hours logged" value={fmtHours(loggedMinutesIn(state, ALL_DAYS))} accent="sky" />
+        <Stat
+          label="This week"
+          value={countIn(state, thisWeek)}
+          accent="grape"
+          sub={fmtHours(loggedMinutesIn(state, thisWeek))}
+        />
+        <Stat
+          label="Total hours logged"
+          value={fmtHours(loggedMinutesIn(state, ALL_DAYS))}
+          accent="sky"
+        />
       </div>
 
       <SectionHead title="Weekly output" sub="Items completed per week of the plan." />

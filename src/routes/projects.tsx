@@ -10,7 +10,8 @@ export const Route = createFileRoute("/projects")({
       { title: "Project Tracker — SDE Prep OS" },
       {
         name: "description",
-        content: "Track each portfolio project from idea to resume-ready, with stack, repository and demo links.",
+        content:
+          "Track each portfolio project from idea to resume-ready, with stack, repository and demo links.",
       },
       { property: "og:title", content: "Project Tracker — SDE Prep OS" },
       { property: "og:description", content: "Portfolio projects from idea to resume-ready." },
@@ -23,14 +24,20 @@ function ProjectsPage() {
   const { state, patchProject } = useStore();
   const projects = state.projects;
   const ready = projects.filter((p) => p.stage === "Resume Ready").length;
-  const shipped = projects.filter((p) => p.stage === "Deployed" || p.stage === "Resume Ready").length;
+  const shipped = projects.filter(
+    (p) => p.stage === "Deployed" || p.stage === "Resume Ready",
+  ).length;
 
   return (
     <div className="space-y-5">
       <Panel className="p-5">
         <p className="eyebrow">Portfolio</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">Project tracker</h1>
-        <Bar className="mt-4" percent={(ready / Math.max(1, projects.length)) * 100} accent="lime" />
+        <Bar
+          className="mt-4"
+          percent={(ready / Math.max(1, projects.length)) * 100}
+          accent="lime"
+        />
       </Panel>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -59,7 +66,9 @@ function ProjectsPage() {
                   onClick={() => patchProject(p.id, { stage })}
                   className={cn(
                     "press rounded-md border-2 border-border px-2 py-0.5 font-mono text-[0.65rem] font-bold uppercase",
-                    p.stage === stage ? "bg-lime text-lime-foreground shadow-hard-sm" : "bg-card text-muted-foreground",
+                    p.stage === stage
+                      ? "bg-lime text-lime-foreground shadow-hard-sm"
+                      : "bg-card text-muted-foreground",
                   )}
                 >
                   {stage}

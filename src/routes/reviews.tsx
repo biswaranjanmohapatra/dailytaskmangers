@@ -13,7 +13,8 @@ export const Route = createFileRoute("/reviews")({
       { title: "Revision Queue — SDE Prep OS" },
       {
         name: "description",
-        content: "Everything flagged as Revision Needed or Revisit, ready for spaced repetition in the unified table layout.",
+        content:
+          "Everything flagged as Revision Needed or Revisit, ready for spaced repetition in the unified table layout.",
       },
     ],
   }),
@@ -40,7 +41,8 @@ export function ReviewsPage() {
               Revision Queue
             </h1>
             <p className="mt-0.5 text-xs text-gray-500 dark:text-zinc-400">
-              Topics and problems flagged as <strong>Revision Needed</strong> or <strong>Revisit</strong>.
+              Topics and problems flagged as <strong>Revision Needed</strong> or{" "}
+              <strong>Revisit</strong>.
             </p>
           </div>
 
@@ -58,7 +60,8 @@ export function ReviewsPage() {
       {/* ─── Grouped Tables ───────────────────────────────── */}
       {queue.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-12 text-center text-sm font-medium text-gray-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-500">
-          🎉 Revision queue is empty! Mark any problem as <strong>Revision Needed</strong> or <strong>Revisit</strong> to queue it here.
+          🎉 Revision queue is empty! Mark any problem as <strong>Revision Needed</strong> or{" "}
+          <strong>Revisit</strong> to queue it here.
         </div>
       ) : (
         groups.map((key) => {

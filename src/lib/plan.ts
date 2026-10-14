@@ -95,7 +95,8 @@ export function getBaseScheduledTasks(dayKey: string): TodayTask[] {
       subtopic: a2zProb.section,
       difficulty: a2zProb.difficulty,
       minutes: dsaMins,
-      directUrl: a2zProb.tufUrl || a2zProb.link || `https://takeuforward.org/practice/dsa/${a2zProb.slug}`,
+      directUrl:
+        a2zProb.tufUrl || a2zProb.link || `https://takeuforward.org/practice/dsa/${a2zProb.slug}`,
       tufUrl: a2zProb.tufUrl,
       tufArticle: a2zProb.tufArticle,
       lcUrl: a2zProb.lcUrl,
@@ -527,4 +528,3 @@ export function planForDay(dayKey: string, state?: AppState): PlanEntry[] {
   }
   return entries;
 }
-

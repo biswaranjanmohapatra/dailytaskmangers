@@ -12,7 +12,8 @@ export const Route = createFileRoute("/tasks")({
       { title: "Tasks — SDE Prep OS" },
       {
         name: "description",
-        content: "Custom study tasks with date, subject, category and priority in the unified compact tracker format.",
+        content:
+          "Custom study tasks with date, subject, category and priority in the unified compact tracker format.",
       },
     ],
   }),
@@ -33,7 +34,9 @@ export function TasksPage() {
 
   const tasks = [...state.tasks]
     .filter((t) => (filter === "all" ? true : filter === "open" ? !t.done : t.done))
-    .sort((a, b) => (a.date === b.date ? a.title.localeCompare(b.title) : a.date < b.date ? -1 : 1));
+    .sort((a, b) =>
+      a.date === b.date ? a.title.localeCompare(b.title) : a.date < b.date ? -1 : 1,
+    );
 
   const submit = () => {
     if (!title.trim()) return;
@@ -128,23 +131,30 @@ export function TasksPage() {
       {/* ─── Task Filter Tags ─────────────────────────────── */}
       <div className="flex items-center gap-2">
         {[
-          { key: "open", label: "Open Tasks", count: openCount },
-          { key: "done", label: "Completed", count: doneCount },
-          { key: "all", label: "All Tasks", count: state.tasks.length },
+          { key: "open" as const, label: "Open Tasks", count: openCount },
+          { key: "done" as const, label: "Completed", count: doneCount },
+          { key: "all" as const, label: "All Tasks", count: state.tasks.length },
         ].map((f) => (
           <button
             key={f.key}
             type="button"
-            onClick={() => setFilter(f.key as any)}
+            onClick={() => setFilter(f.key)}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-all cursor-pointer shadow-xs",
               filter === f.key
                 ? "bg-blue-600 text-white shadow-xs"
-                : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300",
             )}
           >
             <span>{f.label}</span>
-            <span className={cn("ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-extrabold", filter === f.key ? "bg-blue-800 text-white" : "bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-zinc-400")}>
+            <span
+              className={cn(
+                "ml-1 rounded-full px-1.5 py-0.2 text-[10px] font-extrabold",
+                filter === f.key
+                  ? "bg-blue-800 text-white"
+                  : "bg-gray-100 text-gray-600 dark:bg-zinc-800 dark:text-zinc-400",
+              )}
+            >
               {f.count}
             </span>
           </button>
@@ -171,7 +181,7 @@ export function TasksPage() {
                 key={task.id}
                 className={cn(
                   "transition-colors hover:bg-blue-50/30 dark:hover:bg-zinc-800/50",
-                  task.done && "bg-emerald-50/20 dark:bg-emerald-950/10"
+                  task.done && "bg-emerald-50/20 dark:bg-emerald-950/10",
                 )}
               >
                 {/* STATUS CHECK */}
@@ -183,7 +193,7 @@ export function TasksPage() {
                       "flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all cursor-pointer mx-auto",
                       task.done
                         ? "border-emerald-500 bg-emerald-500 text-white shadow-xs"
-                        : "border-gray-300 bg-white hover:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-800"
+                        : "border-gray-300 bg-white hover:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-800",
                     )}
                   >
                     {task.done && (
@@ -199,7 +209,9 @@ export function TasksPage() {
                   <span
                     className={cn(
                       "text-xs sm:text-sm font-bold",
-                      task.done ? "text-gray-400 line-through dark:text-zinc-500" : "text-gray-900 dark:text-zinc-100"
+                      task.done
+                        ? "text-gray-400 line-through dark:text-zinc-500"
+                        : "text-gray-900 dark:text-zinc-100",
                     )}
                   >
                     {task.title}
@@ -228,8 +240,8 @@ export function TasksPage() {
                       task.priority === "High"
                         ? "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300"
                         : task.priority === "Medium"
-                        ? "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300"
-                        : "bg-gray-100 text-gray-700 dark:bg-zinc-800 dark:text-zinc-300"
+                          ? "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300"
+                          : "bg-gray-100 text-gray-700 dark:bg-zinc-800 dark:text-zinc-300",
                     )}
                   >
                     {task.priority}
@@ -257,7 +269,10 @@ export function TasksPage() {
 
             {tasks.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-12 text-center text-sm font-medium text-gray-400 dark:text-zinc-500">
+                <td
+                  colSpan={7}
+                  className="px-4 py-12 text-center text-sm font-medium text-gray-400 dark:text-zinc-500"
+                >
                   No tasks in this view. Add one above!
                 </td>
               </tr>

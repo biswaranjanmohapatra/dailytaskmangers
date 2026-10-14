@@ -16,7 +16,10 @@ export const Route = createFileRoute("/dsa")({
           "Combined DSA view across Striver A2Z, Striver CP, LeetCode and Codeforces with solved counts by difficulty.",
       },
       { property: "og:title", content: "DSA Hub — SDE Prep OS" },
-      { property: "og:description", content: "Striver A2Z, Striver CP, LeetCode and Codeforces in one view." },
+      {
+        property: "og:description",
+        content: "Striver A2Z, Striver CP, LeetCode and Codeforces in one view.",
+      },
     ],
   }),
   component: DsaPage,
@@ -69,7 +72,10 @@ function DsaPage() {
             <Bar className="mt-2.5" percent={t.percent} accent={t.track.accent} />
             <div className="mt-2.5 grid grid-cols-2 gap-2 font-mono text-[0.7rem] sm:grid-cols-4">
               {t.byDifficulty.map((d) => (
-                <span key={d.label} className="rounded-md border-2 border-border bg-muted px-1.5 py-1 text-center">
+                <span
+                  key={d.label}
+                  className="rounded-md border-2 border-border bg-muted px-1.5 py-1 text-center"
+                >
                   {d.label} {d.done}/{d.total}
                 </span>
               ))}

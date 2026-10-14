@@ -35,7 +35,11 @@ export function Chip({
   accent?: AccentKey;
   className?: string;
 }) {
-  return <span className={cn("chip border-2 border-border", accentBg[accent], className)}>{children}</span>;
+  return (
+    <span className={cn("chip border-2 border-border", accentBg[accent], className)}>
+      {children}
+    </span>
+  );
 }
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
@@ -54,7 +58,10 @@ export function Bar({
   const value = Math.max(0, Math.min(100, Math.round(percent)));
   return (
     <div
-      className={cn("h-3 w-full overflow-hidden rounded-full border-2 border-border bg-muted", className)}
+      className={cn(
+        "h-3 w-full overflow-hidden rounded-full border-2 border-border bg-muted",
+        className,
+      )}
       role="progressbar"
       aria-valuenow={value}
       aria-valuemin={0}
@@ -85,7 +92,9 @@ export function Stat({
     <Panel className="relative overflow-hidden p-4">
       <span className={cn("absolute inset-x-0 top-0 h-1.5", accentBg[accent])} />
       <Eyebrow className="text-[0.625rem]">{label}</Eyebrow>
-      <p className={cn("mt-1.5 text-3xl leading-none font-bold", mono && "font-mono tracking-tight")}>
+      <p
+        className={cn("mt-1.5 text-3xl leading-none font-bold", mono && "font-mono tracking-tight")}
+      >
         {value}
       </p>
       {sub ? <p className="mt-1 text-xs text-muted-foreground">{sub}</p> : null}

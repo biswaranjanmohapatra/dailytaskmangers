@@ -2082,4 +2082,3 @@ export const LC_PROBLEMS: LcProblem[] = [
     pattern: "Math",
   },
 ];
-

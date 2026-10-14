@@ -11,7 +11,8 @@ export const Route = createFileRoute("/settings")({
       { title: "Settings — SDE Prep OS" },
       {
         name: "description",
-        content: "Configure daily hour allocations, weekly target, theme, and export, import or reset your saved data.",
+        content:
+          "Configure daily hour allocations, weekly target, theme, and export, import or reset your saved data.",
       },
       { property: "og:title", content: "Settings — SDE Prep OS" },
       { property: "og:description", content: "Hour allocations, theme and data export or import." },
@@ -72,7 +73,10 @@ function SettingsPage() {
         <SectionHead title="Hour allocation" sub="Minutes per slot, for weekdays and weekends." />
         <div className="mt-3 space-y-2">
           {slots.map((slot) => (
-            <div key={slot.key} className="panel-flat grid gap-2 p-3 sm:grid-cols-3 sm:items-center">
+            <div
+              key={slot.key}
+              className="panel-flat grid gap-2 p-3 sm:grid-cols-3 sm:items-center"
+            >
               <input
                 className={inputClass}
                 value={slot.label}
@@ -86,7 +90,9 @@ function SettingsPage() {
                   min={0}
                   className={inputClass}
                   value={slot.weekday}
-                  onChange={(e) => setSlot(slot.key, { weekday: Math.max(0, Number(e.target.value)) })}
+                  onChange={(e) =>
+                    setSlot(slot.key, { weekday: Math.max(0, Number(e.target.value)) })
+                  }
                 />
               </label>
               <label className="flex items-center gap-2">
@@ -96,7 +102,9 @@ function SettingsPage() {
                   min={0}
                   className={inputClass}
                   value={slot.weekend}
-                  onChange={(e) => setSlot(slot.key, { weekend: Math.max(0, Number(e.target.value)) })}
+                  onChange={(e) =>
+                    setSlot(slot.key, { weekend: Math.max(0, Number(e.target.value)) })
+                  }
                 />
               </label>
             </div>
@@ -110,14 +118,18 @@ function SettingsPage() {
               min={60}
               className={inputClass}
               value={state.settings.weeklyTargetMinutes}
-              onChange={(e) => patchSettings({ weeklyTargetMinutes: Math.max(60, Number(e.target.value)) })}
+              onChange={(e) =>
+                patchSettings({ weeklyTargetMinutes: Math.max(60, Number(e.target.value)) })
+              }
             />
           </label>
           <div className="flex items-center gap-2">
             <span className="w-40 font-mono text-xs">Theme</span>
             <Btn
               variant="outline"
-              onClick={() => patchSettings({ theme: state.settings.theme === "dark" ? "light" : "dark" })}
+              onClick={() =>
+                patchSettings({ theme: state.settings.theme === "dark" ? "light" : "dark" })
+              }
             >
               {state.settings.theme === "dark" ? "☀ Switch to light" : "☾ Switch to dark"}
             </Btn>

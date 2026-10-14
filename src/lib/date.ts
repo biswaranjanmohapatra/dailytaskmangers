@@ -31,7 +31,9 @@ export function diffDays(from: string, to: string): number {
 export const TOTAL_DAYS = diffDays(START_DATE, END_DATE) + 1;
 
 /** All plan day keys, Day 1 = 28 September 2026. */
-export const ALL_DAYS: string[] = Array.from({ length: TOTAL_DAYS }, (_, i) => addDays(START_DATE, i));
+export const ALL_DAYS: string[] = Array.from({ length: TOTAL_DAYS }, (_, i) =>
+  addDays(START_DATE, i),
+);
 
 /** 1-based day number inside the plan, clamped to the plan window. */
 export function dayNumber(key: string): number {

@@ -64,7 +64,13 @@ export function overallProgress(state: AppState): { done: number; total: number;
   return { done, total, percent: total === 0 ? 0 : Math.round((done / total) * 100) };
 }
 
-export type Completion = { trackKey: string; trackLabel: string; itemId: string; name: string; date: string };
+export type Completion = {
+  trackKey: string;
+  trackLabel: string;
+  itemId: string;
+  name: string;
+  date: string;
+};
 
 /** Every finished item with the date it was finished on. */
 export function completions(state: AppState): Completion[] {

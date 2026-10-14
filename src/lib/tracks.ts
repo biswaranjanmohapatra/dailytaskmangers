@@ -9,9 +9,26 @@ import { DEV_RESOURCES } from "@/data/development";
 
 export type StatusKind = "code" | "learn" | "interview";
 
-export const CODE_STATUSES = ["Not Started", "Attempted", "Solved", "Revisit", "Revision Needed"] as const;
-export const LEARN_STATUSES = ["Not Started", "Learning", "Practicing", "Completed", "Revision Needed"] as const;
-export const INTERVIEW_STATUSES = ["Not Practiced", "Practiced", "Strong", "Revision Needed"] as const;
+export const CODE_STATUSES = [
+  "Not Started",
+  "Attempted",
+  "Solved",
+  "Revisit",
+  "Revision Needed",
+] as const;
+export const LEARN_STATUSES = [
+  "Not Started",
+  "Learning",
+  "Practicing",
+  "Completed",
+  "Revision Needed",
+] as const;
+export const INTERVIEW_STATUSES = [
+  "Not Practiced",
+  "Practiced",
+  "Strong",
+  "Revision Needed",
+] as const;
 
 export type ItemStatus =
   | (typeof CODE_STATUSES)[number]
@@ -75,7 +92,8 @@ export type Track = {
   items: TrackItem[];
 };
 
-const difficultyFallback = (i: number): string => (i % 3 === 0 ? "Hard" : i % 2 === 0 ? "Medium" : "Easy");
+const difficultyFallback = (i: number): string =>
+  i % 3 === 0 ? "Hard" : i % 2 === 0 ? "Medium" : "Easy";
 
 function fromTopics(prefix: string, group: string, topics: string[], link?: string): TrackItem[] {
   return topics.map((name, i) => ({
@@ -96,7 +114,7 @@ const a2zItems: TrackItem[] = A2Z_PROBLEMS.map((p) => ({
   meta: p.section,
   link: p.tufUrl,
   tufUrl: p.tufUrl,
-  tufArticle: (p as any).tufArticle || null,
+  tufArticle: "tufArticle" in p ? ((p as { tufArticle?: string | null }).tufArticle ?? null) : null,
   lcUrl: p.lcUrl,
   ytUrl: p.ytUrl,
 }));
@@ -139,13 +157,14 @@ const chapterItems = (chapters: typeof BB_JS): TrackItem[] =>
     link: c.link,
   }));
 
-const interviewItems: TrackItem[] = Object.entries(INTERVIEW_QUESTIONS).flatMap(([area, questions], gi) =>
-  questions.map((q, i) => ({
-    id: `iv-${area}-${i + 1}`,
-    index: gi * 100 + i + 1,
-    name: q,
-    group: area.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase()),
-  })),
+const interviewItems: TrackItem[] = Object.entries(INTERVIEW_QUESTIONS).flatMap(
+  ([area, questions], gi) =>
+    questions.map((q, i) => ({
+      id: `iv-${area}-${i + 1}`,
+      index: gi * 100 + i + 1,
+      name: q,
+      group: area.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase()),
+    })),
 );
 
 const devResourceItems: TrackItem[] = DEV_RESOURCES.map((r, i) => ({
@@ -161,37 +180,74 @@ const devResourceItems: TrackItem[] = DEV_RESOURCES.map((r, i) => ({
 
 const devItems: TrackItem[] = [
   ...devResourceItems,
-  ...fromTopics("dev", "Web Fundamentals & Tooling", SUBJECT_TOPICS["development"] ?? []).map((item, idx) => ({
-    ...item,
-    index: devResourceItems.length + idx + 1,
-  })),
+  ...fromTopics("dev", "Web Fundamentals & Tooling", SUBJECT_TOPICS["development"] ?? []).map(
+    (item, idx) => ({
+      ...item,
+      index: devResourceItems.length + idx + 1,
+    }),
+  ),
 ];
 
 export const TRACKS: Track[] = [
   {
-    key: "html", label: "HTML", short: "HTML", accent: "coral", kind: "learn", badge: "HT", unit: "chapters",
+    key: "html",
+    label: "HTML",
+    short: "HTML",
+    accent: "coral",
+    kind: "learn",
+    badge: "HT",
+    unit: "chapters",
     description: "BigBinary Academy — Learn HTML, chapter by chapter.",
-    link: "https://courses.bigbinaryacademy.com/learn-html/", items: chapterItems(BB_HTML),
+    link: "https://courses.bigbinaryacademy.com/learn-html/",
+    items: chapterItems(BB_HTML),
   },
   {
-    key: "css", label: "CSS", short: "CSS", accent: "grape", kind: "learn", badge: "CS", unit: "chapters",
+    key: "css",
+    label: "CSS",
+    short: "CSS",
+    accent: "grape",
+    kind: "learn",
+    badge: "CS",
+    unit: "chapters",
     description: "BigBinary Academy — Learn CSS, chapter by chapter.",
-    link: "https://courses.bigbinaryacademy.com/learn-css/", items: chapterItems(BB_CSS),
+    link: "https://courses.bigbinaryacademy.com/learn-css/",
+    items: chapterItems(BB_CSS),
   },
   {
-    key: "quant", label: "Quantitative", short: "Quant", accent: "sun", kind: "learn", badge: "QA", unit: "topics",
+    key: "quant",
+    label: "Quantitative",
+    short: "Quant",
+    accent: "sun",
+    kind: "learn",
+    badge: "QA",
+    unit: "topics",
     description: "TakeUForward Quantitative Aptitude — topic-level tracking, every 3rd day.",
-    link: TUF_LINKS.quant, items: fromTopics("quant", "Quantitative", QUANT_TOPICS, TUF_LINKS.quant),
+    link: TUF_LINKS.quant,
+    items: fromTopics("quant", "Quantitative", QUANT_TOPICS, TUF_LINKS.quant),
   },
   {
-    key: "logical", label: "Logical Reasoning", short: "Logic", accent: "mint", kind: "learn", badge: "LR", unit: "topics",
+    key: "logical",
+    label: "Logical Reasoning",
+    short: "Logic",
+    accent: "mint",
+    kind: "learn",
+    badge: "LR",
+    unit: "topics",
     description: "TakeUForward Logical Reasoning — topic-level tracking, every 3rd day.",
-    link: TUF_LINKS.logical, items: fromTopics("logical", "Logical Reasoning", LOGICAL_TOPICS, TUF_LINKS.logical),
+    link: TUF_LINKS.logical,
+    items: fromTopics("logical", "Logical Reasoning", LOGICAL_TOPICS, TUF_LINKS.logical),
   },
   {
-    key: "verbal", label: "Verbal Ability", short: "Verbal", accent: "pink", kind: "learn", badge: "VA", unit: "topics",
+    key: "verbal",
+    label: "Verbal Ability",
+    short: "Verbal",
+    accent: "pink",
+    kind: "learn",
+    badge: "VA",
+    unit: "topics",
     description: "TakeUForward Verbal Ability — topic-level tracking, every 3rd day.",
-    link: TUF_LINKS.verbal, items: fromTopics("verbal", "Verbal Ability", VERBAL_TOPICS, TUF_LINKS.verbal),
+    link: TUF_LINKS.verbal,
+    items: fromTopics("verbal", "Verbal Ability", VERBAL_TOPICS, TUF_LINKS.verbal),
   },
   {
     key: "striver-a2z",
@@ -236,7 +292,8 @@ export const TRACKS: Track[] = [
     kind: "code",
     badge: "CF",
     unit: "questions",
-    description: "Codeforces practice derived from real problems in the CP sheet. No fabricated ratings.",
+    description:
+      "Codeforces practice derived from real problems in the CP sheet. No fabricated ratings.",
     link: "https://codeforces.com/problemset",
     items: cfItems,
   },

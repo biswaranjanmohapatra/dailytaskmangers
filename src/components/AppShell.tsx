@@ -2,7 +2,15 @@ import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 
 import { Btn, Chip } from "@/components/ui/primitives";
-import { END_DATE, START_DATE, TOTAL_DAYS, dayNumber, diffDays, prettyDate, todayKey } from "@/lib/date";
+import {
+  END_DATE,
+  START_DATE,
+  TOTAL_DAYS,
+  dayNumber,
+  diffDays,
+  prettyDate,
+  todayKey,
+} from "@/lib/date";
 import { useStore } from "@/lib/store";
 import { overallProgress } from "@/lib/stats";
 import { cn } from "@/lib/utils";
@@ -39,7 +47,11 @@ const NAV: { group: string; links: NavLink[] }[] = [
       { to: "/tracks/$trackId", params: { trackId: "react" }, label: "React (22 Ch)" },
       { to: "/tracks/$trackId", params: { trackId: "sql" }, label: "SQL (65 Ch)" },
       { to: "/tracks/$trackId", params: { trackId: "python" }, label: "Python (33 Ch)" },
-      { to: "/tracks/$trackId", params: { trackId: "development" }, label: "Dev Resources (Tailwind, React, Node)" },
+      {
+        to: "/tracks/$trackId",
+        params: { trackId: "development" },
+        label: "Dev Resources (Tailwind, React, Node)",
+      },
     ],
   },
   {
@@ -127,7 +139,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const dark = state.settings.theme === "dark";
 
   return (
-    <div className={cn("min-h-screen bg-gray-50/50 text-gray-900 dark:bg-zinc-950 dark:text-zinc-100", dark && "dark")}>
+    <div
+      className={cn(
+        "min-h-screen bg-gray-50/50 text-gray-900 dark:bg-zinc-950 dark:text-zinc-100",
+        dark && "dark",
+      )}
+    >
       <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95 shadow-xs">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 py-2.5">
           <Btn variant="outline" size="sm" className="lg:hidden" onClick={() => setMenu((v) => !v)}>

@@ -1,6 +1,11 @@
-const fs = require('fs');
+const fs = require("fs");
 
-const finalData = JSON.parse(fs.readFileSync('C:/Users/biswa/.gemini/antigravity/brain/c12076f7-46e1-444d-bc39-b63cd0f4cd86/scratch/final_a2z_495.json', 'utf8'));
+const finalData = JSON.parse(
+  fs.readFileSync(
+    "C:/Users/biswa/.gemini/antigravity/brain/c12076f7-46e1-444d-bc39-b63cd0f4cd86/scratch/final_a2z_495.json",
+    "utf8",
+  ),
+);
 
 // Topic ranges mapping to clean standard DSA topics
 function getTopic(idx, name, origCategory) {
@@ -33,7 +38,7 @@ function getTopic(idx, name, origCategory) {
   return origCategory || "DSA";
 }
 
-const formattedProblems = finalData.map(item => {
+const formattedProblems = finalData.map((item) => {
   const topic = getTopic(item.index, item.name, item.category);
   const tufArticle = item.blogUrl ? `https://takeuforward.org${item.blogUrl}` : null;
 
@@ -54,7 +59,10 @@ const formattedProblems = finalData.map(item => {
 
 console.log("Total problems:", formattedProblems.length);
 console.log("Sample problem 1 (Breaking The Myth):", formattedProblems[0]);
-console.log("Sample problem with article & LC:", formattedProblems.find(p => p.tufArticle && p.lcUrl));
+console.log(
+  "Sample problem with article & LC:",
+  formattedProblems.find((p) => p.tufArticle && p.lcUrl),
+);
 
 // Generate the TypeScript file content
 const tsContent = `// Official Striver A2Z DSA Sheet Dataset (495 problems & topics)
@@ -79,5 +87,5 @@ export type A2ZProblem = {
 export const A2Z_PROBLEMS: A2ZProblem[] = ${JSON.stringify(formattedProblems, null, 2)};
 `;
 
-fs.writeFileSync('src/data/striverA2z.ts', tsContent, 'utf8');
+fs.writeFileSync("src/data/striverA2z.ts", tsContent, "utf8");
 console.log("Successfully wrote src/data/striverA2z.ts!");

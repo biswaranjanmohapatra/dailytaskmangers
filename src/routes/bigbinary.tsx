@@ -30,7 +30,8 @@ const COURSES_INFO = [
     hours: 6,
     prerequisites: "None",
     url: "https://courses.bigbinaryacademy.com/learn-html/",
-    accent: "border-orange-200 bg-orange-50/50 dark:border-orange-950 dark:bg-orange-950/20 text-orange-700 dark:text-orange-400",
+    accent:
+      "border-orange-200 bg-orange-50/50 dark:border-orange-950 dark:bg-orange-950/20 text-orange-700 dark:text-orange-400",
   },
   {
     key: "css",
@@ -41,7 +42,8 @@ const COURSES_INFO = [
     hours: 40,
     prerequisites: "HTML",
     url: "https://courses.bigbinaryacademy.com/learn-css/",
-    accent: "border-blue-200 bg-blue-50/50 dark:border-blue-950 dark:bg-blue-950/20 text-blue-700 dark:text-blue-400",
+    accent:
+      "border-blue-200 bg-blue-50/50 dark:border-blue-950 dark:bg-blue-950/20 text-blue-700 dark:text-blue-400",
   },
   {
     key: "javascript",
@@ -52,7 +54,8 @@ const COURSES_INFO = [
     hours: 160,
     prerequisites: "HTML, CSS",
     url: "https://courses.bigbinaryacademy.com/learn-javascript/",
-    accent: "border-amber-200 bg-amber-50/50 dark:border-amber-950 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400",
+    accent:
+      "border-amber-200 bg-amber-50/50 dark:border-amber-950 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400",
   },
   {
     key: "react",
@@ -63,7 +66,8 @@ const COURSES_INFO = [
     hours: 120,
     prerequisites: "HTML, CSS, JavaScript",
     url: "https://courses.bigbinaryacademy.com/learn-react/",
-    accent: "border-cyan-200 bg-cyan-50/50 dark:border-cyan-950 dark:bg-cyan-950/20 text-cyan-700 dark:text-cyan-400",
+    accent:
+      "border-cyan-200 bg-cyan-50/50 dark:border-cyan-950 dark:bg-cyan-950/20 text-cyan-700 dark:text-cyan-400",
   },
   {
     key: "sql",
@@ -74,7 +78,8 @@ const COURSES_INFO = [
     hours: 50,
     prerequisites: "None",
     url: "https://courses.bigbinaryacademy.com/learn-sql/",
-    accent: "border-teal-200 bg-teal-50/50 dark:border-teal-950 dark:bg-teal-950/20 text-teal-700 dark:text-teal-400",
+    accent:
+      "border-teal-200 bg-teal-50/50 dark:border-teal-950 dark:bg-teal-950/20 text-teal-700 dark:text-teal-400",
   },
   {
     key: "python",
@@ -85,7 +90,8 @@ const COURSES_INFO = [
     hours: 35,
     prerequisites: "None",
     url: "https://courses.bigbinaryacademy.com/learn-python/",
-    accent: "border-emerald-200 bg-emerald-50/50 dark:border-emerald-950 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400",
+    accent:
+      "border-emerald-200 bg-emerald-50/50 dark:border-emerald-950 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400",
   },
 ];
 
@@ -139,7 +145,11 @@ export function BigBinaryPage() {
         remaining,
         pct,
         lastCompleted: lastCompleted || "None",
-        nextChapter: nextChapter || (total > 0 && completed === total ? "Course Completed! 🎉" : "Chapter 1: Getting Started"),
+        nextChapter:
+          nextChapter ||
+          (total > 0 && completed === total
+            ? "Course Completed! 🎉"
+            : "Chapter 1: Getting Started"),
       };
     });
   }, [state]);
@@ -183,14 +193,17 @@ export function BigBinaryPage() {
                 BigBinary Academy
               </h1>
               <p className="text-xs text-gray-500 dark:text-zinc-400">
-                Track all 6 courses (HTML, CSS, JavaScript, React, SQL, Python) with verified lesson URLs.
+                Track all 6 courses (HTML, CSS, JavaScript, React, SQL, Python) with verified lesson
+                URLs.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-4 text-right">
             <div>
-              <div className="text-xs font-bold text-gray-500 dark:text-zinc-400">Total Progress</div>
+              <div className="text-xs font-bold text-gray-500 dark:text-zinc-400">
+                Total Progress
+              </div>
               <div className="text-base font-extrabold text-gray-900 dark:text-white">
                 {overallDone} / {overallTotal} Chapters
               </div>
@@ -223,11 +236,13 @@ export function BigBinaryPage() {
                 "rounded-2xl border p-4 text-left transition-all cursor-pointer shadow-xs",
                 isSelected
                   ? "border-blue-500 bg-blue-50/40 ring-2 ring-blue-500/20 dark:bg-zinc-800/80"
-                  : "border-gray-200 bg-white hover:border-gray-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+                  : "border-gray-200 bg-white hover:border-gray-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700",
               )}
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-gray-800 dark:text-zinc-200">{c.label}</span>
+                <span className="text-xs font-bold text-gray-800 dark:text-zinc-200">
+                  {c.label}
+                </span>
                 <span className="font-mono text-xs font-extrabold text-blue-600 dark:text-blue-400">
                   {c.pct}%
                 </span>
@@ -238,8 +253,12 @@ export function BigBinaryPage() {
               </div>
 
               <div className="mt-2 text-[10px] text-gray-500 dark:text-zinc-400 space-y-0.5">
-                <div>Projects: <strong>{c.projectsCount}</strong></div>
-                <div>Hours: ~<strong>{c.hours}h</strong></div>
+                <div>
+                  Projects: <strong>{c.projectsCount}</strong>
+                </div>
+                <div>
+                  Hours: ~<strong>{c.hours}h</strong>
+                </div>
               </div>
 
               <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-zinc-800">
@@ -268,8 +287,12 @@ export function BigBinaryPage() {
                 key={proj}
                 className="rounded-xl border border-gray-100 bg-gray-50 p-2.5 dark:border-zinc-800 dark:bg-zinc-800/60"
               >
-                <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400">Project #{idx + 1}</div>
-                <div className="text-xs font-bold text-gray-900 dark:text-zinc-100 mt-0.5">{proj}</div>
+                <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400">
+                  Project #{idx + 1}
+                </div>
+                <div className="text-xs font-bold text-gray-900 dark:text-zinc-100 mt-0.5">
+                  {proj}
+                </div>
               </div>
             ))}
           </div>
@@ -299,7 +322,8 @@ export function BigBinaryPage() {
             </a>
           </div>
           <p className="mt-2 text-xs text-gray-500 dark:text-zinc-400">
-            Tracked independently. All 22 BigBinary React chapters in the curriculum tracker below remain completely intact.
+            Tracked independently. All 22 BigBinary React chapters in the curriculum tracker below
+            remain completely intact.
           </p>
         </div>
       )}
