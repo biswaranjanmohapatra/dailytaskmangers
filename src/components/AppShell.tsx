@@ -1,10 +1,12 @@
-import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Onboarding } from "@/components/Onboarding";
 import { StorageBanner, StorageRecovery } from "@/components/StorageNotices";
 import { Btn } from "@/components/ui/primitives";
+import { useAuth } from "@/lib/auth";
 import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
+import { useCloudSync, type SyncStatus } from "@/lib/cloud";
 import {
   END_DATE,
   START_DATE,
@@ -135,14 +137,17 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function LoadingScreen() {
+/** Pages reachable without an account. */
+const AUTH_PATHS = new Set(["/login", "/signup", "/forgot-password", "/reset-password"]);
+
+function LoadingScreen({ label = "Loading your plan…" }: { label?: string }) {
   return (
     <div
       className="flex min-h-screen items-center justify-center bg-gray-50 text-sm text-gray-500 dark:bg-zinc-950 dark:text-zinc-400"
       role="status"
       aria-live="polite"
     >
-      Loading your plan…
+      {label}
     </div>
   );
 }
@@ -178,27 +183,97 @@ function RoadmapMissingBanner() {
   );
 }
 
+function SyncBlocked({ status, onRetry }: { status: SyncStatus; onRetry: () => void }) {
+  const { signOut } = useAuth();
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 dark:bg-zinc-950">
+      <div
+        role="alert"
+        className="max-w-md space-y-4 text-center text-sm text-gray-700 dark:text-zinc-300"
+      >
+        <p>{status.message}</p>
+        <div className="flex justify-center gap-2">
+          <Btn onClick={onRetry}>Try again</Btn>
+          <Btn variant="outline" onClick={() => void signOut()}>
+            Sign out
+          </Btn>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function syncLabel(status: SyncStatus): string | null {
+  switch (status.phase) {
+    case "saving":
+      return "Syncing…";
+    case "synced":
+      return "Synced to your account";
+    case "pending":
+      return "Saved on this device · sync pending";
+    default:
+      return null;
+  }
+}
+
 function saveLabel(
   hydrated: boolean,
   lastSaved: string | null,
   kind: ReturnType<typeof useStore>["storage"]["kind"],
   acknowledged: boolean,
+  sync: SyncStatus,
 ): string {
   if (!hydrated) return "Loading…";
   if (kind === "unavailable") return "Not saved";
   if (kind === "error" && acknowledged) return "Not saving";
   if (kind === "save-failed") return "Save failed";
+  const synced = syncLabel(sync);
+  if (synced) return synced;
   return lastSaved ? `Saved: ${lastSaved}` : "Saved on this device";
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, plan, hydrated, lastSaved, storage, patchSettings } = useStore();
+  const auth = useAuth();
+  const { status: sync, retry } = useCloudSync();
   const [menu, setMenu] = useState(false);
+  const navigate = useNavigate();
+  const location = useRouterState({ select: (s) => s.location });
+  const pathname = location.pathname;
+  const redirect = (location.search as { redirect?: string }).redirect;
 
-  // Gates: nothing but a status line renders until storage has been read; unreadable data is
-  // handled before anything else; a brand-new user picks a start date.
+  const authPage = AUTH_PATHS.has(pathname);
+  // Protected routes: with accounts enabled, every page except the auth pages needs a session.
+  const needsLogin = auth.enabled && !auth.loading && !auth.session && !authPage;
+  const leaveAuthPage =
+    auth.enabled && !!auth.session && (pathname === "/login" || pathname === "/signup");
+
+  useEffect(() => {
+    if (needsLogin) {
+      void navigate({
+        to: "/login",
+        search: pathname === "/" ? {} : { redirect: pathname },
+        replace: true,
+      });
+    }
+  }, [needsLogin, navigate, pathname]);
+
+  useEffect(() => {
+    if (leaveAuthPage) void navigate({ to: redirect ?? "/", replace: true });
+  }, [leaveAuthPage, navigate, redirect]);
+
+  if (authPage && !leaveAuthPage) return <>{children}</>;
+
+  // Gates: nothing but a status line renders until storage and the session have been read;
+  // unreadable data is handled before anything else; the account's data is pulled before the
+  // first screen (so a returning user never sees onboarding); a brand-new user picks a start date.
   if (!hydrated) return <LoadingScreen />;
+  if (auth.enabled && (auth.loading || !auth.session)) {
+    return <LoadingScreen label="Checking your session…" />;
+  }
   if (storage.kind === "error" && !storage.acknowledged) return <StorageRecovery />;
+  if (sync.phase === "pulling") return <LoadingScreen label="Syncing your account…" />;
+  if (sync.phase === "blocked") return <SyncBlocked status={sync} onRetry={retry} />;
   if (!plan) return <Onboarding />;
 
   const today = todayKey();
@@ -272,8 +347,19 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="hidden font-mono text-[0.65rem] text-gray-400 sm:inline dark:text-zinc-500"
               aria-live="polite"
             >
-              {saveLabel(hydrated, lastSaved, storage.kind, acknowledged)}
+              {saveLabel(hydrated, lastSaved, storage.kind, acknowledged, sync)}
             </span>
+
+            {auth.session ? (
+              <button
+                type="button"
+                onClick={() => void auth.signOut()}
+                title={auth.user?.email ? `Signed in as ${auth.user.email}` : "Sign out"}
+                className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-bold text-gray-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+              >
+                Sign out
+              </button>
+            ) : null}
 
             <button
               type="button"
@@ -319,6 +405,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main id="main-content" className="min-w-0 flex-1 space-y-5 pb-16">
           <StorageBanner />
+          {sync.phase === "pending" ? (
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+            >
+              <p>{sync.message}</p>
+              <Btn size="sm" variant="outline" onClick={retry}>
+                Retry now
+              </Btn>
+            </div>
+          ) : null}
           <RoadmapMissingBanner />
           {children}
         </main>

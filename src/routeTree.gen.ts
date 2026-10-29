@@ -15,13 +15,17 @@ import { Route as BigbinaryRouteImport } from './routes/bigbinary'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as CompletedRouteImport } from './routes/completed'
 import { Route as DsaRouteImport } from './routes/dsa'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LibraryRouteImport } from './routes/library'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PrepbotRouteImport } from './routes/prepbot'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as QuestionsRouteImport } from './routes/questions'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as TodayRouteImport } from './routes/today'
 import { Route as TracksTrackIdRouteImport } from './routes/tracks.$trackId'
@@ -56,9 +60,19 @@ const DsaRoute = DsaRouteImport.update({
   path: '/dsa',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LibraryRoute = LibraryRouteImport.update({
   id: '/library',
   path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanRoute = PlanRouteImport.update({
@@ -81,6 +95,11 @@ const QuestionsRoute = QuestionsRouteImport.update({
   path: '/questions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReviewsRoute = ReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
@@ -89,6 +108,11 @@ const ReviewsRoute = ReviewsRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TasksRoute = TasksRouteImport.update({
@@ -114,13 +138,17 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof CalendarRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/library': typeof LibraryRoute
+  '/login': typeof LoginRoute
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
   '/projects': typeof ProjectsRoute
   '/questions': typeof QuestionsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/reviews': typeof ReviewsRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
   '/tasks': typeof TasksRoute
   '/today': typeof TodayRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
@@ -132,13 +160,17 @@ export interface FileRoutesByTo {
   '/calendar': typeof CalendarRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/library': typeof LibraryRoute
+  '/login': typeof LoginRoute
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
   '/projects': typeof ProjectsRoute
   '/questions': typeof QuestionsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/reviews': typeof ReviewsRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
   '/tasks': typeof TasksRoute
   '/today': typeof TodayRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
@@ -151,13 +183,17 @@ export interface FileRoutesById {
   '/calendar': typeof CalendarRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/library': typeof LibraryRoute
+  '/login': typeof LoginRoute
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
   '/projects': typeof ProjectsRoute
   '/questions': typeof QuestionsRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/reviews': typeof ReviewsRoute
   '/settings': typeof SettingsRoute
+  '/signup': typeof SignupRoute
   '/tasks': typeof TasksRoute
   '/today': typeof TodayRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
@@ -171,13 +207,17 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/completed'
     | '/dsa'
+    | '/forgot-password'
     | '/library'
+    | '/login'
     | '/plan'
     | '/prepbot'
     | '/projects'
     | '/questions'
+    | '/reset-password'
     | '/reviews'
     | '/settings'
+    | '/signup'
     | '/tasks'
     | '/today'
     | '/tracks/$trackId'
@@ -189,13 +229,17 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/completed'
     | '/dsa'
+    | '/forgot-password'
     | '/library'
+    | '/login'
     | '/plan'
     | '/prepbot'
     | '/projects'
     | '/questions'
+    | '/reset-password'
     | '/reviews'
     | '/settings'
+    | '/signup'
     | '/tasks'
     | '/today'
     | '/tracks/$trackId'
@@ -207,13 +251,17 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/completed'
     | '/dsa'
+    | '/forgot-password'
     | '/library'
+    | '/login'
     | '/plan'
     | '/prepbot'
     | '/projects'
     | '/questions'
+    | '/reset-password'
     | '/reviews'
     | '/settings'
+    | '/signup'
     | '/tasks'
     | '/today'
     | '/tracks/$trackId'
@@ -226,13 +274,17 @@ export interface RootRouteChildren {
   CalendarRoute: typeof CalendarRoute
   CompletedRoute: typeof CompletedRoute
   DsaRoute: typeof DsaRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   LibraryRoute: typeof LibraryRoute
+  LoginRoute: typeof LoginRoute
   PlanRoute: typeof PlanRoute
   PrepbotRoute: typeof PrepbotRoute
   ProjectsRoute: typeof ProjectsRoute
   QuestionsRoute: typeof QuestionsRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ReviewsRoute: typeof ReviewsRoute
   SettingsRoute: typeof SettingsRoute
+  SignupRoute: typeof SignupRoute
   TasksRoute: typeof TasksRoute
   TodayRoute: typeof TodayRoute
   TracksTrackIdRoute: typeof TracksTrackIdRoute
@@ -282,11 +334,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DsaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/library': {
       id: '/library'
       path: '/library'
       fullPath: '/library'
       preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plan': {
@@ -317,6 +383,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reviews': {
       id: '/reviews'
       path: '/reviews'
@@ -329,6 +402,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tasks': {
@@ -362,13 +442,17 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarRoute: CalendarRoute,
   CompletedRoute: CompletedRoute,
   DsaRoute: DsaRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   LibraryRoute: LibraryRoute,
+  LoginRoute: LoginRoute,
   PlanRoute: PlanRoute,
   PrepbotRoute: PrepbotRoute,
   ProjectsRoute: ProjectsRoute,
   QuestionsRoute: QuestionsRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ReviewsRoute: ReviewsRoute,
   SettingsRoute: SettingsRoute,
+  SignupRoute: SignupRoute,
   TasksRoute: TasksRoute,
   TodayRoute: TodayRoute,
   TracksTrackIdRoute: TracksTrackIdRoute,

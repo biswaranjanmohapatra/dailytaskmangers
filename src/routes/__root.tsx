@@ -12,6 +12,8 @@ import type { ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE, APP_THEME_COLOR } from "@/lib/brand";
 import { AppShell } from "@/components/AppShell";
+import { AuthProvider } from "@/lib/auth";
+import { CloudSyncProvider } from "@/lib/cloud";
 import { StoreProvider } from "@/lib/store";
 
 function NotFoundComponent() {
@@ -121,12 +123,16 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <StoreProvider>
-        <AppShell>
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-        </AppShell>
-      </StoreProvider>
+      <AuthProvider>
+        <StoreProvider>
+          <CloudSyncProvider>
+            <AppShell>
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </AppShell>
+          </CloudSyncProvider>
+        </StoreProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

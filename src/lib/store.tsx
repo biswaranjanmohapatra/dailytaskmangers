@@ -291,6 +291,8 @@ type Ctx = {
   importData: (text: string) => ActionResult;
   /** Backs up first, then clears progress and returns to onboarding. */
   resetState: () => ActionResult;
+  /** Backs up the stored copy, then replaces everything with a state merged from the cloud. */
+  adoptState: (next: AppState) => ActionResult;
   /** First-run: pick a start date and daily hours, generate the 180-day roadmap. */
   completeOnboarding: (input: { startDate?: string; hours?: Partial<HoursProfile> }) => ActionResult;
   /** Regenerates the days after today for new hours; earlier days stay exactly as they were. */
@@ -630,6 +632,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   }, [update]);
 
+  const adoptState = useCallback(
+    (next: AppState): ActionResult => {
+      if (!backupBeforeChange(storeRef.current, stamp())) {
+        return {
+          ok: false,
+          error: "Could not back up the data on this device first, so it was not replaced.",
+        };
+      }
+      persistEnabled.current = true;
+      update(() => normalize(next, stamp()));
+      return { ok: true };
+    },
+    [update],
+  );
+
   const buildPlan = (
     prev: AppState,
     input: { startDate?: string; hours?: Partial<HoursProfile> },
@@ -771,6 +788,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setSlot,
       importData,
       resetState,
+      adoptState,
       completeOnboarding,
       updateRoadmapHours,
       startNewRoadmap,
@@ -796,6 +814,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setSlot,
       importData,
       resetState,
+      adoptState,
       completeOnboarding,
       updateRoadmapHours,
       startNewRoadmap,

@@ -31,3 +31,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files (Supabase URL / publishable key live here locally; never commit them)
+.env
+.env.*
+!.env.example
