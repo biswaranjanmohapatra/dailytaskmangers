@@ -7,10 +7,10 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE, APP_THEME_COLOR } from "@/lib/brand";
 import { AppShell } from "@/components/AppShell";
 import { StoreProvider } from "@/lib/store";
 
@@ -39,9 +39,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -79,19 +76,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SDE Prep OS — 6-Month Preparation Planner" },
-      {
-        name: "description",
-        content:
-          "Offline-first planner that tracks DSA, Striver A2Z, Striver CP, LeetCode, Codeforces, BigBinary courses, core CS, projects, interviews and resume across a 6-month SDE prep window.",
-      },
-      { property: "og:title", content: "SDE Prep OS — 6-Month Preparation Planner" },
-      {
-        property: "og:description",
-        content: "One planner for DSA, coding sheets, core CS, projects, interviews and resume.",
-      },
+      { title: `${APP_NAME} — ${APP_TAGLINE}` },
+      { name: "description", content: APP_DESCRIPTION },
+      { name: "theme-color", content: APP_THEME_COLOR },
+      { property: "og:site_name", content: APP_NAME },
+      { property: "og:title", content: `${APP_NAME} — ${APP_TAGLINE}` },
+      { property: "og:description", content: APP_DESCRIPTION },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

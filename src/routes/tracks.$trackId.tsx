@@ -7,6 +7,7 @@ import {
 } from "@/components/UnifiedTrackerTable";
 import { DevelopmentResourceTracker } from "@/components/DevelopmentResourceTracker";
 import { useStore } from "@/lib/store";
+import { devUrl, getDevResource } from "@/data/development";
 
 export const Route = createFileRoute("/tracks/$trackId")({
   loader: ({ params }) => {
@@ -134,7 +135,7 @@ function TrackPage() {
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <a
-                href="https://youtu.be/3LRZRSIh_KE"
+                href={devUrl("dev-react-video")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline"
@@ -149,7 +150,7 @@ function TrackPage() {
                 <span className="text-gray-500 dark:text-zinc-400">Planned: </span>
                 <input
                   type="date"
-                  value={reactVideoRec?.assigned || "2026-11-24"}
+                  value={reactVideoRec?.assigned || getDevResource("dev-react-video")?.legacyPlannedDate || ""}
                   onChange={(e) =>
                     patchItem("development", "dev-react-video", { assigned: e.target.value })
                   }

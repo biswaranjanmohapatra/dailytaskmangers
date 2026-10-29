@@ -1,16 +1,21 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 
-import { Btn, Chip } from "@/components/ui/primitives";
+import { Onboarding } from "@/components/Onboarding";
+import { StorageBanner, StorageRecovery } from "@/components/StorageNotices";
+import { Btn } from "@/components/ui/primitives";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 import {
   END_DATE,
   START_DATE,
   TOTAL_DAYS,
   dayNumber,
   diffDays,
+  localDateKey,
   prettyDate,
   todayKey,
 } from "@/lib/date";
+import { planMode } from "@/lib/plan";
 import { useStore } from "@/lib/store";
 import { overallProgress } from "@/lib/stats";
 import { cn } from "@/lib/utils";
@@ -23,7 +28,7 @@ const NAV: { group: string; links: NavLink[] }[] = [
     links: [
       { to: "/", label: "Dashboard" },
       { to: "/today", label: "Today" },
-      { to: "/plan", label: "6-Month Plan" },
+      { to: "/plan", label: "Roadmap" },
       { to: "/tasks", label: "Tasks" },
     ],
   },
@@ -50,7 +55,7 @@ const NAV: { group: string; links: NavLink[] }[] = [
       {
         to: "/tracks/$trackId",
         params: { trackId: "development" },
-        label: "Dev Resources (Tailwind, React, Node)",
+        label: "Dev Resources (React, Node, Java, Python, Tailwind)",
       },
     ],
   },
@@ -65,6 +70,7 @@ const NAV: { group: string; links: NavLink[] }[] = [
   {
     group: "Core CS",
     links: [
+      { to: "/library", label: "Resource Library" },
       { to: "/tracks/$trackId", params: { trackId: "java" }, label: "Java" },
       { to: "/tracks/$trackId", params: { trackId: "dbms" }, label: "DBMS" },
       { to: "/tracks/$trackId", params: { trackId: "os" }, label: "OS" },
@@ -98,7 +104,7 @@ const NAV: { group: string; links: NavLink[] }[] = [
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <nav className="space-y-4">
+    <nav aria-label="Main navigation" className="space-y-4">
       {NAV.map((section) => (
         <div key={section.group}>
           <p className="eyebrow px-2 text-[0.6rem] font-bold tracking-wider uppercase text-gray-400 dark:text-zinc-500">
@@ -129,14 +135,81 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+function LoadingScreen() {
+  return (
+    <div
+      className="flex min-h-screen items-center justify-center bg-gray-50 text-sm text-gray-500 dark:bg-zinc-950 dark:text-zinc-400"
+      role="status"
+      aria-live="polite"
+    >
+      Loading your plan…
+    </div>
+  );
+}
+
+function RoadmapMissingBanner() {
+  const { state, startNewRoadmap } = useStore();
+  const [error, setError] = useState<string | null>(null);
+  if (planMode(state) !== "roadmap-missing" || !state.plan) return null;
+  return (
+    <div
+      role="alert"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+    >
+      <p>
+        Your roadmap schedule is missing or unreadable. Your progress is untouched; you can rebuild
+        the schedule with the same start date.
+      </p>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          className="cursor-pointer rounded-lg bg-amber-600 px-3 py-1.5 font-bold text-white hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          onClick={() => {
+            const startDate = state.plan?.startDate;
+            const result = startNewRoadmap(startDate ? { startDate } : {});
+            if (!result.ok) setError(result.error);
+          }}
+        >
+          Rebuild schedule
+        </button>
+        {error && <span className="font-semibold text-red-700 dark:text-red-400">{error}</span>}
+      </div>
+    </div>
+  );
+}
+
+function saveLabel(
+  hydrated: boolean,
+  lastSaved: string | null,
+  kind: ReturnType<typeof useStore>["storage"]["kind"],
+  acknowledged: boolean,
+): string {
+  if (!hydrated) return "Loading…";
+  if (kind === "unavailable") return "Not saved";
+  if (kind === "error" && acknowledged) return "Not saving";
+  if (kind === "save-failed") return "Save failed";
+  return lastSaved ? `Saved: ${lastSaved}` : "Saved on this device";
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
-  const { state, hydrated, lastSaved, patchSettings } = useStore();
+  const { state, plan, hydrated, lastSaved, storage, patchSettings } = useStore();
   const [menu, setMenu] = useState(false);
+
+  // Gates: nothing but a status line renders until storage has been read; unreadable data is
+  // handled before anything else; a brand-new user picks a start date.
+  if (!hydrated) return <LoadingScreen />;
+  if (storage.kind === "error" && !storage.acknowledged) return <StorageRecovery />;
+  if (!plan) return <Onboarding />;
+
   const today = todayKey();
+  const realToday = localDateKey();
+  const notStarted = realToday < START_DATE;
+  const finished = realToday > END_DATE;
   const remaining = Math.max(0, diffDays(today, END_DATE));
   const day = dayNumber(today);
   const overall = overallProgress(state);
   const dark = state.settings.theme === "dark";
+  const acknowledged = storage.kind === "error" && storage.acknowledged;
 
   return (
     <div
@@ -145,43 +218,69 @@ export function AppShell({ children }: { children: ReactNode }) {
         dark && "dark",
       )}
     >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-lg focus:bg-blue-600 focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+      >
+        Skip to main content
+      </a>
       <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95 shadow-xs">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 py-2.5">
           <Btn variant="outline" size="sm" className="lg:hidden" onClick={() => setMenu((v) => !v)}>
             ☰ Menu
           </Btn>
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-coral font-mono text-xs font-extrabold text-white shadow-xs">
-              SD
+          <Link to="/" className="flex items-center gap-2.5" aria-label={`${APP_NAME} — dashboard`}>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 font-mono text-[11px] font-extrabold text-white shadow-xs"
+            >
+              {"</>"}
             </span>
             <span className="text-sm leading-tight font-bold text-gray-900 dark:text-white">
-              SDE Prep OS
+              {APP_NAME}
               <span className="block font-mono text-[0.65rem] font-normal text-gray-400 dark:text-zinc-500">
                 {prettyDate(START_DATE)} → {prettyDate(END_DATE)}
               </span>
             </span>
           </Link>
+          <span className="sr-only">{APP_TAGLINE}</span>
 
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700 dark:bg-red-950/40 dark:text-red-400">
-              {remaining} days remaining
-            </span>
-            <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950/40 dark:text-blue-400">
-              Day {day}/{TOTAL_DAYS}
-            </span>
+            {notStarted ? (
+              <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                Starts {prettyDate(START_DATE)}
+              </span>
+            ) : finished ? (
+              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                180-day plan finished
+              </span>
+            ) : (
+              <>
+                <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700 dark:bg-red-950/40 dark:text-red-400">
+                  {remaining} days remaining
+                </span>
+                <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950/40 dark:text-blue-400">
+                  Day {day}/{TOTAL_DAYS}
+                </span>
+              </>
+            )}
             <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
               {overall.percent}% overall
             </span>
 
-            <span className="hidden font-mono text-[0.65rem] text-gray-400 sm:inline dark:text-zinc-500">
-              {hydrated ? (lastSaved ? `Saved: ${lastSaved}` : "Saved locally") : "Loading…"}
+            <span
+              className="hidden font-mono text-[0.65rem] text-gray-400 sm:inline dark:text-zinc-500"
+              aria-live="polite"
+            >
+              {saveLabel(hydrated, lastSaved, storage.kind, acknowledged)}
             </span>
 
             <button
               type="button"
               onClick={() => patchSettings({ theme: dark ? "light" : "dark" })}
               title="Toggle theme"
-              className="flex h-7 w-7 items-center justify-center rounded-xl border border-gray-200 bg-white text-xs text-gray-600 hover:bg-gray-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+              aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+              className="flex h-7 w-7 items-center justify-center rounded-xl border border-gray-200 bg-white text-xs text-gray-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
             >
               {dark ? "☀" : "☾"}
             </button>
@@ -206,8 +305,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="font-bold text-sm">Navigation</span>
                 <button
                   type="button"
-                  className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 dark:hover:bg-zinc-800"
+                  className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-zinc-800"
                   onClick={() => setMenu(false)}
+                  aria-label="Close navigation"
                 >
                   ✕
                 </button>
@@ -217,7 +317,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         ) : null}
 
-        <main className="min-w-0 flex-1 space-y-5 pb-16">{children}</main>
+        <main id="main-content" className="min-w-0 flex-1 space-y-5 pb-16">
+          <StorageBanner />
+          <RoadmapMissingBanner />
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -1,5 +1,16 @@
-export const START_DATE = "2026-09-28";
-export const END_DATE = "2027-03-28";
+/**
+ * Plan calendar.
+ *
+ * The plan window is NOT hard-coded for new users: it is configured at runtime from the
+ * persisted plan (see `configurePlan`). The LEGACY_* constants only describe the fixed
+ * window that every pre-onboarding version of this app used, so existing users keep their
+ * original start date when their saved data is migrated.
+ */
+export const LEGACY_START_DATE = "2026-09-28";
+export const LEGACY_END_DATE = "2027-03-28";
+
+/** Length of the roadmap generated for new users: Day 1 .. Day 180 inclusive. */
+export const PLAN_LENGTH_DAYS = 180;
 
 export const DAY_MS = 86400000;
 
@@ -28,12 +39,82 @@ export function diffDays(from: string, to: string): number {
   return Math.round((b - a) / DAY_MS);
 }
 
-export const TOTAL_DAYS = diffDays(START_DATE, END_DATE) + 1;
+/** True for a real calendar date written as YYYY-MM-DD (rejects 2026-02-31 and the like). */
+export function isValidDateKey(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  return toKey(parseKey(value)) === value;
+}
 
-/** All plan day keys, Day 1 = 28 September 2026. */
-export const ALL_DAYS: string[] = Array.from({ length: TOTAL_DAYS }, (_, i) =>
-  addDays(START_DATE, i),
-);
+/** The user's local calendar date (device time zone), as YYYY-MM-DD. */
+export function localDateKey(now: Date = new Date()): string {
+  return toKey(now);
+}
+
+/** Last day of a plan that starts on `startDate` and runs for `totalDays` days inclusive. */
+export function planEndFor(startDate: string, totalDays: number = PLAN_LENGTH_DAYS): string {
+  return addDays(startDate, totalDays - 1);
+}
+
+// ─── Live plan window ─────────────────────────────────────────────────────────
+// These are `let` exports (ES live bindings). Every consumer reads them at render time, and
+// the app only renders plan screens after the store has configured the window.
+
+function buildWindow(start: string, end: string) {
+  const total = diffDays(start, end) + 1;
+  const days = Array.from({ length: total }, (_, i) => addDays(start, i));
+  return {
+    total,
+    days,
+    weeks: Math.ceil(total / 7),
+    months: Array.from(new Set(days.map((d) => d.slice(0, 7)))),
+  };
+}
+
+const initial = buildWindow(LEGACY_START_DATE, LEGACY_END_DATE);
+
+export let START_DATE: string = LEGACY_START_DATE;
+export let END_DATE: string = LEGACY_END_DATE;
+export let TOTAL_DAYS: number = initial.total;
+/** All plan day keys: Day 1 is START_DATE. */
+export let ALL_DAYS: string[] = initial.days;
+export let TOTAL_WEEKS: number = initial.weeks;
+export let PLAN_MONTHS: string[] = initial.months;
+
+let planConfigured = false;
+
+/**
+ * Point the calendar at a user's plan window. Idempotent and cheap when nothing changed.
+ * Returns false (and leaves the window untouched) when the dates are invalid.
+ */
+export function configurePlan(start: string, end: string): boolean {
+  if (!isValidDateKey(start) || !isValidDateKey(end) || end < start) return false;
+  if (planConfigured && start === START_DATE && end === END_DATE) return true;
+  const w = buildWindow(start, end);
+  START_DATE = start;
+  END_DATE = end;
+  TOTAL_DAYS = w.total;
+  ALL_DAYS = w.days;
+  TOTAL_WEEKS = w.weeks;
+  PLAN_MONTHS = w.months;
+  planConfigured = true;
+  return true;
+}
+
+export function isPlanConfigured(): boolean {
+  return planConfigured;
+}
+
+/** Test helper: forget the configured window. Not used by the app. */
+export function resetPlanWindowForTests(): void {
+  planConfigured = false;
+  START_DATE = LEGACY_START_DATE;
+  END_DATE = LEGACY_END_DATE;
+  const w = buildWindow(LEGACY_START_DATE, LEGACY_END_DATE);
+  TOTAL_DAYS = w.total;
+  ALL_DAYS = w.days;
+  TOTAL_WEEKS = w.weeks;
+  PLAN_MONTHS = w.months;
+}
 
 /** 1-based day number inside the plan, clamped to the plan window. */
 export function dayNumber(key: string): number {
@@ -62,8 +143,6 @@ export function weekNumber(key: string): number {
   return Math.floor((dayNumber(key) - 1) / 7) + 1;
 }
 
-export const TOTAL_WEEKS = Math.ceil(TOTAL_DAYS / 7);
-
 export function weekDays(key: string): string[] {
   const start = (weekNumber(key) - 1) * 7;
   return ALL_DAYS.slice(start, start + 7);
@@ -84,8 +163,6 @@ export function monthLabel(key: string): string {
     year: "numeric",
   });
 }
-
-export const PLAN_MONTHS: string[] = Array.from(new Set(ALL_DAYS.map(monthKey)));
 
 /** Today clamped into the plan window, so the app is usable before/after the window. */
 export function todayKey(now: Date = new Date()): string {

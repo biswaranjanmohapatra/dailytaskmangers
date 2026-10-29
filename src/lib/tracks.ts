@@ -175,7 +175,7 @@ const devResourceItems: TrackItem[] = DEV_RESOURCES.map((r, i) => ({
   link: r.url,
   ytUrl: r.isYouTube ? r.url : undefined,
   type: r.type,
-  plannedDate: r.plannedDate,
+  plannedDate: r.legacyPlannedDate,
 }));
 
 const devItems: TrackItem[] = [
@@ -430,7 +430,8 @@ export const TRACKS: Track[] = [
     kind: "learn",
     badge: "DEV",
     unit: "topics",
-    description: "Tailwind CSS, React, Node.js resources and core development skills.",
+    description:
+      "Video courses, Python course and Tailwind docs, plus core web development skills.",
     items: devItems,
   },
   {

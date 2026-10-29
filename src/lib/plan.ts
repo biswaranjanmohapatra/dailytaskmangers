@@ -1,9 +1,12 @@
-import { ALL_DAYS, TOTAL_DAYS, dayNumber, isWeekend, todayKey, addDays } from "./date";
+import { ALL_DAYS, TOTAL_DAYS, START_DATE, dayNumber, isWeekend, todayKey, addDays } from "./date";
 import { TRACKS, type Track, type TrackItem, isDoneStatus, needsRevision } from "./tracks";
 import { A2Z_PROBLEMS } from "@/data/striverA2z";
 import { CP_PROBLEMS } from "@/data/striverCp";
 import { BB_HTML, BB_CSS, BB_JS, BB_SQL } from "@/data/bigbinary";
 import { SUBJECT_TOPICS, INTERVIEW_QUESTIONS } from "@/data/subjects";
+import { getDevResource } from "@/data/development";
+import { roadmapTodayPlan } from "./roadmap";
+import type { TaskCategory } from "./plan-types";
 import type { AppState } from "./store";
 
 export type TodayTask = {
@@ -11,7 +14,7 @@ export type TodayTask = {
   sourceId: string;
   originalItemId: string;
   trackKey: string;
-  category: "DSA" | "Development" | "Programming" | "Core CS" | "Interview";
+  category: TaskCategory;
   title: string;
   subtopic?: string;
   difficulty?: string;
@@ -50,6 +53,46 @@ export type TodayTask = {
  * FORBIDDEN FROM TODAY PLAN:
  *   ❌ LeetCode, Codeforces, System Design, Aptitude, Reasoning, Verbal Ability, SDE Notes, Projects
  */
+
+/**
+ * Days (1-based, counted from the original 28-Sep-2026 start) on which the original fixed plan
+ * schedules a development resource in its fourth slot. Days 34, 35, 58 and 64 are unchanged from
+ * earlier versions; 37, 67 and 70 add the Tailwind install guide, Python course and Java video.
+ * None of them is a multiple of 3, so they never collide with the interview rotation.
+ */
+/** The original plan only started interview questions on 10 October 2026 (day 13). */
+const LEGACY_INTERVIEW_START = "2026-10-10";
+
+const LEGACY_DEV_SCHEDULE: Readonly<Record<number, string>> = {
+  34: "dev-tailwind-docs",
+  35: "dev-tailwind-video",
+  37: "dev-tailwind-install",
+  58: "dev-react-video",
+  64: "dev-node-video",
+  67: "dev-python-course",
+  70: "dev-java-video",
+};
+
+/** Builds a plan task for a development resource. URLs come from the single source of truth. */
+export function devResourceTask(resourceId: string, dayKey: string, minutes: number): TodayTask {
+  const resource = getDevResource(resourceId);
+  if (!resource) throw new Error(`Unknown development resource: ${resourceId}`);
+  return {
+    id: `task-${resource.id}`,
+    sourceId: resource.id,
+    originalItemId: resource.id,
+    trackKey: "development",
+    category: "Development",
+    title: resource.title,
+    subtopic: resource.techName,
+    minutes,
+    directUrl: resource.url,
+    ...(resource.isYouTube ? { ytUrl: resource.url } : {}),
+    sourceType: "doc",
+    carriedForward: false,
+    originalDate: dayKey,
+  };
+}
 
 export function getBaseScheduledTasks(dayKey: string): TodayTask[] {
   const d = dayNumber(dayKey);
@@ -192,7 +235,7 @@ export function getBaseScheduledTasks(dayKey: string): TodayTask[] {
 
   // ─── 4. FOURTH TASK: SQL / DEV / INTERVIEW ─────────────────────
   // Interview eligibility: strictly from 10 October 2026 (dayKey >= '2026-10-10')
-  const isInterviewEligible = dayKey >= "2026-10-10";
+  const isInterviewEligible = dayKey >= LEGACY_INTERVIEW_START;
   let fourthTask: TodayTask;
 
   if (d <= 30) {
@@ -262,56 +305,9 @@ export function getBaseScheduledTasks(dayKey: string): TodayTask[] {
         carriedForward: false,
         originalDate: dayKey,
       };
-    } else if (d === 34) {
-      // Resource 1: Tailwind CSS — Official Documentation (scheduled after HTML/CSS fundamentals)
-      fourthTask = {
-        id: "task-dev-tailwind-docs",
-        sourceId: "dev-tailwind-docs",
-        originalItemId: "dev-tailwind-docs",
-        trackKey: "development",
-        category: "Development",
-        title: "Tailwind CSS — Official Documentation",
-        subtopic: "Tailwind CSS",
-        minutes: fourthMins,
-        directUrl: "https://tailwindcss.com/docs/",
-        sourceType: "doc",
-        carriedForward: false,
-        originalDate: dayKey,
-      };
-    } else if (d === 35) {
-      // Resource 2: Tailwind CSS — Video Tutorial (scheduled after Tailwind docs)
-      fourthTask = {
-        id: "task-dev-tailwind-video",
-        sourceId: "dev-tailwind-video",
-        originalItemId: "dev-tailwind-video",
-        trackKey: "development",
-        category: "Development",
-        title: "Tailwind CSS — Video Tutorial",
-        subtopic: "Tailwind CSS",
-        minutes: fourthMins,
-        directUrl: "https://youtu.be/6a8CNTk9yo4",
-        ytUrl: "https://youtu.be/6a8CNTk9yo4",
-        sourceType: "doc",
-        carriedForward: false,
-        originalDate: dayKey,
-      };
-    } else if (d === 58) {
-      // Resource 3: React.js — Video Tutorial (scheduled after JavaScript fundamentals)
-      fourthTask = {
-        id: "task-dev-react-video",
-        sourceId: "dev-react-video",
-        originalItemId: "dev-react-video",
-        trackKey: "development",
-        category: "Development",
-        title: "React.js — Video Tutorial",
-        subtopic: "React",
-        minutes: fourthMins,
-        directUrl: "https://youtu.be/3LRZRSIh_KE",
-        ytUrl: "https://youtu.be/3LRZRSIh_KE",
-        sourceType: "doc",
-        carriedForward: false,
-        originalDate: dayKey,
-      };
+    } else if (LEGACY_DEV_SCHEDULE[d]) {
+      // Development resources scheduled on fixed days (ids -> src/data/development.ts)
+      fourthTask = devResourceTask(LEGACY_DEV_SCHEDULE[d]!, dayKey, fourthMins);
     } else {
       // JavaScript progression
       const jsIdx = (d - 31) % BB_JS.length;
@@ -331,23 +327,9 @@ export function getBaseScheduledTasks(dayKey: string): TodayTask[] {
         originalDate: dayKey,
       };
     }
-  } else if (d === 64) {
-    // Resource 4: Node.js — Video Tutorial (scheduled when backend development phase begins)
-    fourthTask = {
-      id: "task-dev-node-video",
-      sourceId: "dev-node-video",
-      originalItemId: "dev-node-video",
-      trackKey: "development",
-      category: "Development",
-      title: "Node.js — Video Tutorial",
-      subtopic: "Node.js",
-      minutes: fourthMins,
-      directUrl: "https://youtu.be/0IciwnJ6PJI",
-      ytUrl: "https://youtu.be/0IciwnJ6PJI",
-      sourceType: "doc",
-      carriedForward: false,
-      originalDate: dayKey,
-    };
+  } else if (LEGACY_DEV_SCHEDULE[d]) {
+    // Development resources scheduled on fixed days (ids -> src/data/development.ts)
+    fourthTask = devResourceTask(LEGACY_DEV_SCHEDULE[d]!, dayKey, fourthMins);
   } else {
     // Phase 3 (Days 61+): HTML / CSS / JS / React or Interview
     const jsIdx = (d - 1) % BB_JS.length;
@@ -388,15 +370,15 @@ export function getBaseScheduledTasks(dayKey: string): TodayTask[] {
  * - Fill remaining slots with new tasks for today up to maximum 4 (target 3-4).
  * - Java daily requirement is always preserved.
  */
-export function getTodayPlanForDate(dayKey: string, state: AppState): TodayTask[] {
-  // Base case: Start date (2026-09-28)
-  if (dayKey <= "2026-09-28") {
+function getLegacyTodayPlan(dayKey: string, state: AppState): TodayTask[] {
+  // Base case: first day of the plan window
+  if (dayKey <= START_DATE) {
     return getBaseScheduledTasks(dayKey).slice(0, 4);
   }
 
   // Check previous date's plan for incomplete tasks
   const prevDate = addDays(dayKey, -1);
-  const prevPlan = getTodayPlanForDate(prevDate, state);
+  const prevPlan = getLegacyTodayPlan(prevDate, state);
 
   const carriedTasks: TodayTask[] = [];
   for (const t of prevPlan) {
@@ -437,8 +419,42 @@ export function getTodayPlanForDate(dayKey: string, state: AppState): TodayTask[
   return [...carriedTasks, ...newTasks].slice(0, 4);
 }
 
-/** Total target hours for the day: 5.0h on weekdays, 8.0h on weekends */
-export function getDailyTargetHours(dayKey: string): number {
+/** Which engine drives the Today list for this saved state. */
+export function planMode(state: AppState): "roadmap" | "roadmap-missing" | "legacy" {
+  if (state.plan?.schedule) return "roadmap";
+  if (state.plan && state.plan.planVersion >= 2) return "roadmap-missing";
+  return "legacy";
+}
+
+export type TodayPlan = { tasks: TodayTask[]; overdueTotal: number; mode: ReturnType<typeof planMode> };
+
+/**
+ * The Today list for a date.
+ *  - 180-day roadmap users: the day's scheduled tasks plus unfinished earlier tasks.
+ *  - Everyone else (the original fixed plan): the original 4-slot plan with carry-forward.
+ */
+export function getTodayPlan(dayKey: string, state: AppState): TodayPlan {
+  const mode = planMode(state);
+  if (mode === "roadmap") {
+    const { tasks, overdueTotal } = roadmapTodayPlan(
+      state.plan!.schedule!,
+      dayKey,
+      (trackKey, itemId) => state.items[trackKey]?.[itemId]?.status,
+    );
+    return { tasks, overdueTotal, mode };
+  }
+  if (mode === "roadmap-missing") return { tasks: [], overdueTotal: 0, mode };
+  return { tasks: getLegacyTodayPlan(dayKey, state), overdueTotal: 0, mode };
+}
+
+export function getTodayPlanForDate(dayKey: string, state: AppState): TodayTask[] {
+  return getTodayPlan(dayKey, state).tasks;
+}
+
+/** Target study hours for a day: from the user's own hours profile on the roadmap. */
+export function getDailyTargetHours(dayKey: string, state?: AppState): number {
+  const hours = state?.plan?.schedule?.hours;
+  if (hours) return (isWeekend(dayKey) ? hours.weekendMinutes : hours.weekdayMinutes) / 60;
   return isWeekend(dayKey) ? 8.0 : 5.0;
 }
 

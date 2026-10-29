@@ -1,26 +1,23 @@
-# Pixel Perfect Replica
+# SDE Prep OS
 
-Implement exactly the screenshot and nothing else
+A 180-day SDE interview preparation platform: a dated roadmap, verified learning resources
+(Java, DSA, SQL, OS, DBMS, networking), weekly revision and progress analytics.
 
-This project was built with [Lovable](https://lovable.dev).
+Frontend-only (TanStack Start + React + Tailwind). All data lives in your browser's
+`localStorage` under `sde-planner-v1`; there is no account and no cross-device sync.
+Use **Settings -> Export backup** to keep a copy.
 
-**Live app**: https://dailytaskmangers.lovable.app
+## Develop
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/6a049b75-7fb4-499d-9c88-d55088e8034f).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+bun install
+bun run dev      # local dev server
+bun run build    # production build (Vercel)
+npx tsx --test tests/*.test.ts   # unit tests
 ```
+
+## Your data
+
+- Saved data is versioned and migrated without losing progress; a backup copy is written
+  before any upgrade or reset.
+- In development builds, `window.__sdeStorage.inspect()` prints a redacted storage report.

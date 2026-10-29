@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { useStore } from "@/lib/store";
+import { devUrl } from "@/data/development";
 import { getTrack } from "@/lib/tracks";
 import { UnifiedTrackerTable } from "@/components/UnifiedTrackerTable";
 import { BigBinaryLogoIcon } from "@/components/UnifiedTrackerTable";
@@ -312,7 +313,7 @@ export function BigBinaryPage() {
               </h3>
             </div>
             <a
-              href="https://youtu.be/3LRZRSIh_KE"
+              href={devUrl("dev-react-video")}
               target="_blank"
               rel="noopener noreferrer"
               className="group inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300 transition-colors"
