@@ -15,6 +15,7 @@ import { Route as BigbinaryRouteImport } from './routes/bigbinary'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as CompletedRouteImport } from './routes/completed'
 import { Route as DsaRouteImport } from './routes/dsa'
+import { Route as LibraryRouteImport } from './routes/library'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PrepbotRouteImport } from './routes/prepbot'
 import { Route as ProjectsRouteImport } from './routes/projects'
@@ -53,6 +54,11 @@ const CompletedRoute = CompletedRouteImport.update({
 const DsaRoute = DsaRouteImport.update({
   id: '/dsa',
   path: '/dsa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryRoute = LibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanRoute = PlanRouteImport.update({
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof CalendarRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
+  '/library': typeof LibraryRoute
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
   '/projects': typeof ProjectsRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/calendar': typeof CalendarRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
+  '/library': typeof LibraryRoute
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
   '/projects': typeof ProjectsRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/calendar': typeof CalendarRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
+  '/library': typeof LibraryRoute
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
   '/projects': typeof ProjectsRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/completed'
     | '/dsa'
+    | '/library'
     | '/plan'
     | '/prepbot'
     | '/projects'
@@ -179,6 +189,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/completed'
     | '/dsa'
+    | '/library'
     | '/plan'
     | '/prepbot'
     | '/projects'
@@ -196,6 +207,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/completed'
     | '/dsa'
+    | '/library'
     | '/plan'
     | '/prepbot'
     | '/projects'
@@ -214,6 +226,7 @@ export interface RootRouteChildren {
   CalendarRoute: typeof CalendarRoute
   CompletedRoute: typeof CompletedRoute
   DsaRoute: typeof DsaRoute
+  LibraryRoute: typeof LibraryRoute
   PlanRoute: typeof PlanRoute
   PrepbotRoute: typeof PrepbotRoute
   ProjectsRoute: typeof ProjectsRoute
@@ -267,6 +280,13 @@ declare module '@tanstack/react-router' {
       path: '/dsa'
       fullPath: '/dsa'
       preLoaderRoute: typeof DsaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library': {
+      id: '/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof LibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plan': {
@@ -342,6 +362,7 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarRoute: CalendarRoute,
   CompletedRoute: CompletedRoute,
   DsaRoute: DsaRoute,
+  LibraryRoute: LibraryRoute,
   PlanRoute: PlanRoute,
   PrepbotRoute: PrepbotRoute,
   ProjectsRoute: ProjectsRoute,
