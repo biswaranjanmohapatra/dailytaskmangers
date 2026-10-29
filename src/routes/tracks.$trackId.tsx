@@ -1,4 +1,5 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import type { LibrarySubject } from "@/data/library";
 import { getTrack, type ItemStatus } from "@/lib/tracks";
 import {
   UnifiedTrackerTable,
@@ -33,6 +34,14 @@ export const Route = createFileRoute("/tracks/$trackId")({
   },
   component: TrackPage,
 });
+
+/** Core CS trackers that have a matching section in the Resource Library. */
+const LIBRARY_SUBJECT: Partial<Record<string, LibrarySubject>> = {
+  java: "java",
+  dbms: "dbms",
+  os: "os",
+  cn: "cn",
+};
 
 function TrackPage() {
   const { trackId } = Route.useParams();
@@ -99,8 +108,23 @@ function TrackPage() {
     reactVideoRec?.status === "Completed" ||
     reactVideoRec?.status === "Strong";
 
+  const librarySubject = LIBRARY_SUBJECT[trackId];
+
   return (
     <div className="space-y-6">
+      {librarySubject ? (
+        <p className="text-xs text-gray-600 dark:text-zinc-400">
+          Topic-by-topic GeeksforGeeks links for {track.label} are in the{" "}
+          <Link
+            to="/library"
+            search={{ subject: librarySubject }}
+            className="font-bold text-blue-700 underline-offset-2 hover:underline dark:text-blue-400"
+          >
+            Resource Library
+          </Link>
+          .
+        </p>
+      ) : null}
       {/* ─── React Section: Featured Video Tutorial Resource ──── */}
       {trackId === "react" && (
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
@@ -150,7 +174,11 @@ function TrackPage() {
                 <span className="text-gray-500 dark:text-zinc-400">Planned: </span>
                 <input
                   type="date"
-                  value={reactVideoRec?.assigned || getDevResource("dev-react-video")?.legacyPlannedDate || ""}
+                  value={
+                    reactVideoRec?.assigned ||
+                    getDevResource("dev-react-video")?.legacyPlannedDate ||
+                    ""
+                  }
                   onChange={(e) =>
                     patchItem("development", "dev-react-video", { assigned: e.target.value })
                   }

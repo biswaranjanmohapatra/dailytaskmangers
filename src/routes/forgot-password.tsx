@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { AuthCard, AuthForm, AuthLink } from "@/components/AuthForm";
+import { AccountsUnavailable, AuthCard, AuthForm, AuthLink } from "@/components/AuthForm";
 import { useAuth } from "@/lib/auth";
 import { APP_NAME } from "@/lib/brand";
 
@@ -10,18 +10,23 @@ export const Route = createFileRoute("/forgot-password")({
 });
 
 function ForgotPasswordPage() {
-  const { sendPasswordReset } = useAuth();
+  const { enabled, sendPasswordReset } = useAuth();
   return (
     <AuthCard
       title="Reset your password"
       intro="Enter your account email and we'll send you a link to choose a new password."
       footer={<AuthLink to="/login">Back to sign in</AuthLink>}
     >
-      <AuthForm
-        fields={{ email: true }}
-        submitLabel="Send reset link"
-        onSubmit={({ email }) => sendPasswordReset(email)}
-      />
+      {enabled ? (
+        <AuthForm
+          fields={{ email: true }}
+          submitLabel="Send reset link"
+          busyLabel="Sending…"
+          onSubmit={({ email }) => sendPasswordReset(email)}
+        />
+      ) : (
+        <AccountsUnavailable />
+      )}
     </AuthCard>
   );
 }

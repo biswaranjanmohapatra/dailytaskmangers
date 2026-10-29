@@ -1,5 +1,13 @@
-import type { Session, User } from "@supabase/supabase-js";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { AuthError, Session, User } from "@supabase/supabase-js";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { getSupabase, supabaseConfigured } from "./supabase";
 
@@ -14,6 +22,8 @@ type AuthCtx = {
   user: User | null;
   /** Set after the user follows a password-reset email link. */
   recovering: boolean;
+  /** The session ended without the user signing out (expired or revoked). */
+  sessionExpired: boolean;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (email: string, password: string) => Promise<AuthResult>;
   signOut: () => Promise<AuthResult>;
@@ -24,16 +34,52 @@ type AuthCtx = {
 const AuthContext = createContext<AuthCtx | null>(null);
 
 const origin = () => (typeof window === "undefined" ? "" : window.location.origin);
-const fail = (error: unknown): AuthResult => ({
-  ok: false,
-  error: error instanceof Error ? error.message : String(error),
-});
 const offline = { ok: false, error: "Accounts are not configured for this site." } as const;
+const DUPLICATE_EMAIL =
+  "An account with this email already exists. Sign in instead, or reset your password if you forgot it.";
+
+/** Turns Supabase / network errors into messages a user can act on. */
+export function friendlyAuthError(error: unknown): string {
+  const e = error as Partial<AuthError> & { message?: string };
+  const code = typeof e?.code === "string" ? e.code : "";
+  const message = typeof e?.message === "string" ? e.message : String(error);
+  const m = message.toLowerCase();
+  if (code === "invalid_credentials" || m.includes("invalid login credentials")) {
+    return "Incorrect email or password.";
+  }
+  if (code === "email_not_confirmed" || m.includes("email not confirmed")) {
+    return "Your email isn't confirmed yet. Open the link in the confirmation email, then sign in.";
+  }
+  if (
+    code === "user_already_exists" ||
+    code === "email_exists" ||
+    m.includes("already registered")
+  ) {
+    return DUPLICATE_EMAIL;
+  }
+  if (code === "weak_password" || m.includes("password should")) {
+    return `That password is too weak. ${message}`;
+  }
+  if (code.startsWith("over_") || m.includes("rate limit") || e?.status === 429) {
+    return "Too many attempts. Please wait a minute and try again.";
+  }
+  if (code === "same_password") return "Choose a password different from your current one.";
+  if (m.includes("failed to fetch") || m.includes("network")) {
+    return "Can't reach the sign-in server. Check your internet connection and try again.";
+  }
+  return message || "Something went wrong. Please try again.";
+}
+
+const fail = (error: unknown): AuthResult => ({ ok: false, error: friendlyAuthError(error) });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(supabaseConfigured);
   const [recovering, setRecovering] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  /** True while the user's own sign-out is in progress, so it is not reported as "expired". */
+  const signingOut = useRef(false);
+  const hadSession = useRef(false);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -43,11 +89,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     supabase.auth
       .getSession()
-      .then(({ data }) => setSession(data.session))
+      .then(({ data }) => {
+        hadSession.current = !!data.session;
+        setSession(data.session);
+      })
       .finally(() => setLoading(false));
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       if (event === "PASSWORD_RECOVERY") setRecovering(true);
-      if (event === "SIGNED_OUT") setRecovering(false);
+      if (event === "SIGNED_IN") setSessionExpired(false);
+      if (event === "SIGNED_OUT") {
+        setRecovering(false);
+        if (hadSession.current && !signingOut.current) setSessionExpired(true);
+      }
+      hadSession.current = !!next;
       setSession(next);
     });
     return () => data.subscription.unsubscribe();
@@ -60,52 +114,86 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user: session?.user ?? null,
       recovering,
+      sessionExpired,
       signIn: async (email, password) => {
         const supabase = getSupabase();
         if (!supabase) return offline;
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        return error ? fail(error) : { ok: true };
+        try {
+          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          return error ? fail(error) : { ok: true };
+        } catch (e) {
+          return fail(e);
+        }
       },
       signUp: async (email, password) => {
         const supabase = getSupabase();
         if (!supabase) return offline;
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${origin()}/login` },
-        });
-        if (error) return fail(error);
-        return data.session
-          ? { ok: true }
-          : { ok: true, message: "Check your inbox to confirm your email, then sign in." };
+        try {
+          const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: `${origin()}/login` },
+          });
+          if (error) return fail(error);
+          // With email confirmation on, Supabase answers an existing address with a user that
+          // has no identities (instead of an error) so addresses can't be probed silently.
+          if (
+            data.user &&
+            Array.isArray(data.user.identities) &&
+            data.user.identities.length === 0
+          ) {
+            return { ok: false, error: DUPLICATE_EMAIL };
+          }
+          return data.session
+            ? { ok: true }
+            : {
+                ok: true,
+                message: `We sent a confirmation link to ${email}. Open it to activate your account, then sign in.`,
+              };
+        } catch (e) {
+          return fail(e);
+        }
       },
       signOut: async () => {
         const supabase = getSupabase();
         if (!supabase) return offline;
         // Local progress is kept on the device; it is tied to this account (see CloudSync).
-        const { error } = await supabase.auth.signOut();
-        return error ? fail(error) : { ok: true };
+        signingOut.current = true;
+        try {
+          const { error } = await supabase.auth.signOut();
+          return error ? fail(error) : { ok: true };
+        } finally {
+          signingOut.current = false;
+        }
       },
       sendPasswordReset: async (email) => {
         const supabase = getSupabase();
         if (!supabase) return offline;
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${origin()}/reset-password`,
-        });
-        return error
-          ? fail(error)
-          : { ok: true, message: "If that email has an account, a reset link is on its way." };
+        try {
+          const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: `${origin()}/reset-password`,
+          });
+          return error
+            ? fail(error)
+            : { ok: true, message: "If that email has an account, a reset link is on its way." };
+        } catch (e) {
+          return fail(e);
+        }
       },
       updatePassword: async (password) => {
         const supabase = getSupabase();
         if (!supabase) return offline;
-        const { error } = await supabase.auth.updateUser({ password });
-        if (error) return fail(error);
-        setRecovering(false);
-        return { ok: true, message: "Password updated." };
+        try {
+          const { error } = await supabase.auth.updateUser({ password });
+          if (error) return fail(error);
+          setRecovering(false);
+          return { ok: true, message: "Password updated. Taking you to your dashboard…" };
+        } catch (e) {
+          return fail(e);
+        }
       },
     }),
-    [loading, session, recovering],
+    [loading, session, recovering, sessionExpired],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -144,5 +144,14 @@ export const DBMS = defineSubject(
       g("/sql/sql-query-interview-questions/", "Interview"),
       g("/sql/sql-exercises/", "Practice"),
     ], "Interview"),
+
+    // ── Added 2026-10-29 (appended so existing topic order and ids stay unchanged) ──
+    t("relational-calculus", "Relational model and relational algebra", "Relational calculus (tuple and domain)", "A", 2, 35, ["dbms.relational-algebra"], "/dbms/tuple-relational-calculus-trc-in-dbms/", [
+      g("/dbms/domain-relational-calculus-in-dbms/"),
+    ]),
+    t("file-organization", "Indexing and file organization", "File organization", "I", 4, 30, ["dbms.dbms-intro"], "/dbms/file-organization-in-dbms-set-1/", [
+      g("/dbms/indexing-in-databases-set-1/"),
+    ]),
+    t("security", "Database security and integrity", "Database security", "I", 4, 25, ["dbms.sql-constraints"], "/dbms/challenges-of-database-security-in-dbms/"),
   ],
 );

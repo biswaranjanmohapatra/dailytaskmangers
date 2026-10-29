@@ -35,6 +35,7 @@ function ResetPasswordPage() {
       <AuthForm
         fields={{ password: "new", confirm: true }}
         submitLabel="Update password"
+        busyLabel="Updating…"
         onSubmit={async ({ password }) => {
           const result = await updatePassword(password);
           if (result.ok) setTimeout(() => void navigate({ to: "/" }), 1200);

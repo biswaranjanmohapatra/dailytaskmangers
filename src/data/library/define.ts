@@ -1,4 +1,11 @@
-import { GFG_VERIFIED, ORACLE_SUPPLIED, ORACLE_VERIFIED, VERIFIED_ON } from "./verified-links";
+import {
+  GFG_VERIFIED,
+  GFG_VERIFIED_2,
+  ORACLE_SUPPLIED,
+  ORACLE_VERIFIED,
+  VERIFIED_ON,
+  VERIFIED_ON_2,
+} from "./verified-links";
 import type {
   Difficulty,
   LibraryResource,
@@ -80,7 +87,10 @@ export type SubjectLanding = { url: string; label: string };
 export type DefinedSubject = { topics: LibraryTopic[]; resources: LibraryResource[] };
 
 export function cleanTitle(raw: string): string {
-  return raw.replace(/\s+/g, " ").replace(/\s*[-|–]\s*GeeksforGeeks.*$/i, "").trim();
+  return raw
+    .replace(/\s+/g, " ")
+    .replace(/\s*[-|–]\s*GeeksforGeeks.*$/i, "")
+    .trim();
 }
 
 const ORACLE_HOME = "https://docs.oracle.com/en/java/index.html";
@@ -126,12 +136,14 @@ export function defineSubject(
       let checkedOn: string | undefined;
 
       if (entry.provider === "GeeksforGeeks") {
-        const hit = entry.target === LANDING ? undefined : GFG_VERIFIED[entry.target];
+        const first = entry.target === LANDING ? undefined : GFG_VERIFIED[entry.target];
+        const second = entry.target === LANDING ? undefined : GFG_VERIFIED_2[entry.target];
+        const hit = first ?? second;
         if (hit) {
           url = `${GFG_ORIGIN}${entry.target}`;
           title = cleanTitle(hit);
           urlStatus = "verified";
-          checkedOn = VERIFIED_ON;
+          checkedOn = first ? VERIFIED_ON : VERIFIED_ON_2;
         } else {
           url = landing.url;
           title = `${landing.label} (topic page not verified)`;

@@ -7,17 +7,12 @@
  * migrations and backups as every other tracker.
  */
 
-export type LibrarySubject = "java" | "os" | "dbms" | "cn";
+export type LibrarySubject = "java" | "os" | "dbms" | "cn" | "cs";
 
 export type Difficulty = "Beginner" | "Intermediate" | "Advanced";
 
 export type ResourceType =
-  | "Article"
-  | "Documentation"
-  | "Practice"
-  | "Interview"
-  | "Quiz"
-  | "Tutorial index";
+  "Article" | "Documentation" | "Practice" | "Interview" | "Quiz" | "Tutorial index";
 
 export type Provider = "GeeksforGeeks" | "Oracle";
 
@@ -82,4 +77,6 @@ export type SubjectInfo = {
   /** Official reference (for Java: Oracle's documentation). */
   officialUrl?: string | undefined;
   officialLabel?: string | undefined;
+  /** One-line summary shown on the subject card. */
+  blurb: string;
 };

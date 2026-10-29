@@ -1,4 +1,4 @@
-import { LANDING, defineSubject, g, t } from "./define";
+import { defineSubject, g, t } from "./define";
 
 /**
  * Computer Networks topics, in dependency order. Every GeeksforGeeks path must be present in
@@ -103,7 +103,7 @@ export const CN = defineSubject(
       g("/computer-networks/what-is-pop3-post-office-protocol-version-3/"),
     ]),
     t("ftp-sftp", "SSH and FTP/SFTP fundamentals", "FTP", "I", 4, 25, ["cn.tcp"], "/computer-networks/file-transfer-protocol-ftp-in-application-layer/"),
-    t("ssh", "SSH and FTP/SFTP fundamentals", "SSH and SFTP", "I", 4, 25, ["cn.ftp-sftp"], LANDING),
+    t("ssh", "SSH and FTP/SFTP fundamentals", "SSH and SFTP", "I", 4, 25, ["cn.ftp-sftp"], "/computer-networks/introduction-to-ssh-secure-shell-keys/"),
     t("tls", "TLS, firewalls and VPNs", "SSL/TLS", "A", 4, 30, ["cn.https"], "/computer-networks/secure-socket-layer-ssl/"),
     t("firewalls", "TLS, firewalls and VPNs", "Firewalls", "I", 4, 25, ["cn.network-layer"], "/computer-networks/introduction-of-firewall-in-computer-network/"),
     t("vpn", "TLS, firewalls and VPNs", "VPNs", "I", 4, 25, ["cn.tls"], "/computer-networks/what-is-vpn-how-it-works-types-of-vpn/"),
@@ -111,7 +111,7 @@ export const CN = defineSubject(
     t("ping-traceroute", "Ping, traceroute and Wireshark", "ping and traceroute", "I", 4, 30, ["cn.icmp-nat"], "/linux-unix/ping-command-in-linux-with-examples/", [
       g("/linux-unix/traceroute-command-in-linux-with-examples/"),
     ], "Practice"),
-    t("wireshark", "Ping, traceroute and Wireshark", "Packet analysis with Wireshark", "I", 4, 30, ["cn.ping-traceroute"], LANDING, [], "Practice"),
+    t("wireshark", "Ping, traceroute and Wireshark", "Packet sniffing and analysis", "I", 4, 30, ["cn.ping-traceroute"], "/computer-networks/introduction-to-sniffers/", [], "Practice"),
 
     // ── Phase 5 · Interview preparation ────────────────────────────────────────
     t("interview-questions", "Common interview questions", "Computer networks interview questions", "I", 5, 45, ["cn.tcp-termination", "cn.dns", "cn.subnetting"], "/computer-networks/commonly-asked-computer-networks-interview-questions-set-1/", [

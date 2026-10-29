@@ -1,4 +1,5 @@
 import { CN } from "./cn";
+import { CS } from "./cs";
 import { DBMS } from "./dbms";
 import { JAVA } from "./java";
 import { OS } from "./os";
@@ -23,28 +24,44 @@ export const SUBJECTS: readonly SubjectInfo[] = [
   {
     id: "java",
     label: "Java",
-    landingUrl: "https://www.geeksforgeeks.org/java/java/",
+    blurb:
+      "Syntax, OOP, exceptions, collections, generics, concurrency, I/O, Java 8 streams and the JVM.",
+    landingUrl: "https://www.geeksforgeeks.org/java/java-tutorial/",
     landingLabel: "GeeksforGeeks Java Tutorial",
     officialUrl: "https://docs.oracle.com/en/java/index.html",
     officialLabel: "Oracle Java documentation",
   },
   {
+    id: "dbms",
+    label: "DBMS",
+    blurb:
+      "Data models, keys, ER design, normalization, transactions, concurrency, indexing and recovery.",
+    landingUrl: "https://www.geeksforgeeks.org/dbms/dbms/",
+    landingLabel: "GeeksforGeeks DBMS Tutorial",
+  },
+  {
     id: "os",
     label: "Operating Systems",
+    blurb:
+      "Processes, scheduling, synchronization, deadlocks, memory, file systems, disks and I/O.",
     landingUrl: "https://www.geeksforgeeks.org/operating-systems/operating-systems/",
     landingLabel: "GeeksforGeeks Operating System Tutorial",
   },
   {
-    id: "dbms",
-    label: "DBMS & SQL",
-    landingUrl: "https://www.geeksforgeeks.org/dbms/",
-    landingLabel: "GeeksforGeeks DBMS Tutorial",
-  },
-  {
     id: "cn",
     label: "Computer Networks",
+    blurb:
+      "OSI and TCP/IP, addressing and subnetting, routing, TCP/UDP, DNS, HTTP and network security.",
     landingUrl: "https://www.geeksforgeeks.org/computer-networks/computer-network-tutorials/",
     landingLabel: "GeeksforGeeks Computer Network Tutorial",
+  },
+  {
+    id: "cs",
+    label: "Computer Science",
+    blurb:
+      "Computer organization, number systems and logic, compilers, software engineering, discrete maths and complexity.",
+    landingUrl: "https://www.geeksforgeeks.org/tutorials/articles-on-computer-science-subjects-gq/",
+    landingLabel: "GeeksforGeeks Computer Science Core Subjects",
   },
 ];
 
@@ -53,6 +70,7 @@ export const LIBRARY_TOPICS: readonly LibraryTopic[] = [
   ...OS.topics,
   ...DBMS.topics,
   ...CN.topics,
+  ...CS.topics,
 ];
 
 export const LIBRARY_RESOURCES: readonly LibraryResource[] = [
@@ -60,6 +78,7 @@ export const LIBRARY_RESOURCES: readonly LibraryResource[] = [
   ...OS.resources,
   ...DBMS.resources,
   ...CN.resources,
+  ...CS.resources,
 ];
 
 const TOPIC_BY_ID = new Map(LIBRARY_TOPICS.map((topic) => [topic.id, topic]));

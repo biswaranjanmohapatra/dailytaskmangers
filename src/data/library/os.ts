@@ -110,5 +110,11 @@ export const OS = defineSubject(
       g("/operating-systems/memory-management-interview-questions/", "Interview"),
       g("/operating-systems/last-minute-notes-operating-systems/", "Documentation"),
     ], "Interview"),
+
+    // ── Added 2026-10-29 (appended so existing topic order and ids stay unchanged) ──
+    t("multiprocessor", "Multiprocessor and distributed systems", "Multiprocessor systems and scheduling", "A", 4, 30, ["os.threads", "os.scheduling-overview"], "/computer-organization-architecture/introduction-of-multiprocessor-and-multicomputer/", [
+      g("/operating-systems/multiple-processor-scheduling-in-operating-system/"),
+    ]),
+    t("distributed", "Multiprocessor and distributed systems", "Distributed systems", "A", 4, 25, ["os.multiprocessor"], "/computer-networks/what-is-a-distributed-system/"),
   ],
 );

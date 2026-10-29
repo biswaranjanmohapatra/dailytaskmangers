@@ -172,5 +172,12 @@ export const JAVA = defineSubject(
     // ── Phase 5 · Interview preparation ────────────────────────────────────────
     t("interview-questions", "Java coding interview questions", "Core Java interview questions", "I", 5, 45, ["java.collections-overview", "java.multithreading"], "/java/java-interview-questions/", [], "Interview"),
     t("exercises", "Java coding interview questions", "Java exercises", "I", 5, 45, ["java.coding-practice"], "/java/java-exercises/", [], "Practice"),
+
+    // ── Added 2026-10-29 (appended so existing topic order and ids stay unchanged) ──
+    t("queue", "Collections Framework", "Queue, Deque and PriorityQueue", "I", 2, 35, ["java.collections-overview"], "/java/queue-interface-java/", [
+      g("/java/deque-interface-java-example/"),
+      g("/java/arraydeque-in-java/"),
+      g("/java/priority-queue-in-java/"),
+    ]),
   ],
 );

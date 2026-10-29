@@ -240,6 +240,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const location = useRouterState({ select: (s) => s.location });
   const pathname = location.pathname;
+  /** Path plus query string, so a post-login return lands on exactly the same view. */
+  const here = `${location.pathname}${location.searchStr}`;
   const redirect = (location.search as { redirect?: string }).redirect;
 
   const authPage = AUTH_PATHS.has(pathname);
@@ -252,14 +254,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (needsLogin) {
       void navigate({
         to: "/login",
-        search: pathname === "/" ? {} : { redirect: pathname },
+        search: here === "/" ? {} : { redirect: here },
         replace: true,
       });
     }
-  }, [needsLogin, navigate, pathname]);
+  }, [needsLogin, navigate, here]);
 
   useEffect(() => {
-    if (leaveAuthPage) void navigate({ to: redirect ?? "/", replace: true });
+    if (leaveAuthPage) void navigate({ href: redirect ?? "/", replace: true });
   }, [leaveAuthPage, navigate, redirect]);
 
   if (authPage && !leaveAuthPage) return <>{children}</>;

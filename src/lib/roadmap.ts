@@ -200,6 +200,7 @@ const SUBJECT_CATEGORY: Record<LibrarySubject, TaskCategory> = {
   os: "Core CS",
   dbms: "Database",
   cn: "Core CS",
+  cs: "Core CS",
 };
 
 const libraryKey = (topicId: string) => `library:${topicId}`;
@@ -223,7 +224,7 @@ function coreTopicItem(topic: LibraryTopic): CatalogItem {
 /** Revision blocks: each covers ~3 checklist headings of one subject. Two full cycles. */
 function revisionItems(): CatalogItem[] {
   const out: CatalogItem[] = [];
-  const subjects: LibrarySubject[] = ["java", "dbms", "os", "cn"];
+  const subjects: LibrarySubject[] = ["java", "dbms", "os", "cn", "cs"];
   const cycles = [
     // Rank 5.5: after the phase-5 topics themselves, before anything in phase 6.
     { n: 1, minDay: phaseStartDay(5), phase: 5, rank: 5.5, label: "Subject revision" },
