@@ -522,12 +522,9 @@ export function baseSlice(track: Track, dayKey: string): TrackItem[] {
   return track.items[idx] ? [track.items[idx]] : [];
 }
 
-export function weekTargetMinutes(slots: HourSlot[], startDayKey: string): number {
-  let sum = 0;
-  for (let i = 0; i < 7; i++) {
-    sum += dayTargetMinutes(slots, addDays(startDayKey, i));
-  }
-  return sum;
+/** Planned minutes across the given days (callers pass a plan week from `weekDays`). */
+export function weekTargetMinutes(slots: HourSlot[], days: readonly string[]): number {
+  return days.reduce((sum, day) => sum + dayTargetMinutes(slots, day), 0);
 }
 
 export type PlanEntry = { track: Track; items: TrackItem[]; adjusted: boolean };
