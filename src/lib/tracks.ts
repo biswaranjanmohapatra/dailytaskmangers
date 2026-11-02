@@ -10,6 +10,7 @@ import { JAVA_ADVANCED_ROWS } from "@/data/java-advanced";
 import { SPRING_BOOT_ROWS } from "@/data/spring-boot";
 import { NODE_ROWS } from "@/data/nodejs";
 import { TAILWIND_ROWS } from "@/data/tailwind";
+import { NEXTJS_ROWS } from "@/data/nextjs";
 import { DEV_RESOURCES } from "@/data/development";
 import { INDIABIX_LINKS } from "@/data/indiabix";
 import { CN_LINKS, DBMS_LINKS, OS_LINKS, SYSTEM_DESIGN_LINKS } from "@/data/cs-tracker-links";
@@ -464,6 +465,19 @@ export const TRACKS: Track[] = [
       "Tailwind CSS from installation to utility classes, responsive design, dark mode and every core utility.",
     link: "https://tailwindcss.com/docs/",
     items: fromRows("tw", TAILWIND_ROWS),
+  },
+  {
+    key: "nextjs",
+    label: "Next.js",
+    short: "Next",
+    accent: "ink",
+    kind: "learn",
+    badge: "NX",
+    unit: "topics",
+    description:
+      "Next.js from installation and routing to data fetching, caching, styling and deployment.",
+    link: "https://nextjs.org/docs",
+    items: fromRows("nx", NEXTJS_ROWS),
   },
   {
     key: "dbms",

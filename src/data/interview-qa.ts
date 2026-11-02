@@ -3,7 +3,8 @@
  * revision rather than copied from any source. Grouped by section, in study order.
  */
 
-export type InterviewQA = { section: string; q: string; a: string };
+/** A question with a short answer and, where it helps, a small example. */
+export type InterviewQA = { section: string; q: string; a: string; example?: string };
 
 export const JAVA_QA: readonly InterviewQA[] = [
   {

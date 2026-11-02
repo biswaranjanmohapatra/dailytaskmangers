@@ -15,7 +15,6 @@ import { Route as BigbinaryRouteImport } from './routes/bigbinary'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as CompletedRouteImport } from './routes/completed'
 import { Route as DsaRouteImport } from './routes/dsa'
-import { Route as ExportRouteImport } from './routes/export'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as InterviewRouteImport } from './routes/interview'
 import { Route as LibraryRouteImport } from './routes/library'
@@ -61,11 +60,6 @@ const CompletedRoute = CompletedRouteImport.update({
 const DsaRoute = DsaRouteImport.update({
   id: '/dsa',
   path: '/dsa',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExportRoute = ExportRouteImport.update({
-  id: '/export',
-  path: '/export',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -156,7 +150,6 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof CalendarRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
-  '/export': typeof ExportRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/interview': typeof InterviewRoute
   '/library': typeof LibraryRoute
@@ -181,7 +174,6 @@ export interface FileRoutesByTo {
   '/calendar': typeof CalendarRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
-  '/export': typeof ExportRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/interview': typeof InterviewRoute
   '/library': typeof LibraryRoute
@@ -207,7 +199,6 @@ export interface FileRoutesById {
   '/calendar': typeof CalendarRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
-  '/export': typeof ExportRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/interview': typeof InterviewRoute
   '/library': typeof LibraryRoute
@@ -234,7 +225,6 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/completed'
     | '/dsa'
-    | '/export'
     | '/forgot-password'
     | '/interview'
     | '/library'
@@ -259,7 +249,6 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/completed'
     | '/dsa'
-    | '/export'
     | '/forgot-password'
     | '/interview'
     | '/library'
@@ -284,7 +273,6 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/completed'
     | '/dsa'
-    | '/export'
     | '/forgot-password'
     | '/interview'
     | '/library'
@@ -310,7 +298,6 @@ export interface RootRouteChildren {
   CalendarRoute: typeof CalendarRoute
   CompletedRoute: typeof CompletedRoute
   DsaRoute: typeof DsaRoute
-  ExportRoute: typeof ExportRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   InterviewRoute: typeof InterviewRoute
   LibraryRoute: typeof LibraryRoute
@@ -371,13 +358,6 @@ declare module '@tanstack/react-router' {
       path: '/dsa'
       fullPath: '/dsa'
       preLoaderRoute: typeof DsaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/export': {
-      id: '/export'
-      path: '/export'
-      fullPath: '/export'
-      preLoaderRoute: typeof ExportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -502,7 +482,6 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarRoute: CalendarRoute,
   CompletedRoute: CompletedRoute,
   DsaRoute: DsaRoute,
-  ExportRoute: ExportRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   InterviewRoute: InterviewRoute,
   LibraryRoute: LibraryRoute,

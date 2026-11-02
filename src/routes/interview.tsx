@@ -4,15 +4,17 @@ import { useMemo, useState } from "react";
 import { Empty, Panel, inputClass } from "@/components/ui/primitives";
 import { type InterviewQA, JAVA_QA, SPRING_QA } from "@/data/interview-qa";
 import { NODE_QA } from "@/data/node-qa";
+import { NEXTJS_QA } from "@/data/nextjs-qa";
 import { CN_QA, DBMS_QA, OS_QA, SYSTEM_DESIGN_QA } from "@/data/cs-qa";
 import { APP_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-type Subject = "java" | "spring" | "node" | "os" | "cn" | "dbms" | "system-design";
+type Subject = "java" | "spring" | "node" | "nextjs" | "os" | "cn" | "dbms" | "system-design";
 const SUBJECT_KEYS: readonly Subject[] = [
   "java",
   "spring",
   "node",
+  "nextjs",
   "os",
   "cn",
   "dbms",
@@ -35,6 +37,12 @@ const SUBJECTS: Record<
     reference:
       "https://www.geeksforgeeks.org/springboot/spring-boot-interview-questions-and-answers/",
     referenceLabel: "GeeksforGeeks Spring Boot interview questions",
+  },
+  nextjs: {
+    label: "Next.js",
+    qa: NEXTJS_QA,
+    reference: "https://nextjs.org/docs",
+    referenceLabel: "Next.js documentation",
   },
   node: {
     label: "Node.js",
@@ -212,6 +220,11 @@ function InterviewPage() {
                   <p className="mt-2 border-t border-border pt-2 text-sm text-muted-foreground">
                     {item.a}
                   </p>
+                  {item.example ? (
+                    <pre className="mt-2 overflow-x-auto rounded-lg bg-muted p-3 text-xs">
+                      <code>{item.example}</code>
+                    </pre>
+                  ) : null}
                 </details>
               ))}
             </div>
