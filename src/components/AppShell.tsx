@@ -86,6 +86,14 @@ const NAV: { group: string; links: NavLink[] }[] = [
       { to: "/tracks/$trackId", params: { trackId: "oop" }, label: "OOP" },
       { to: "/tracks/$trackId", params: { trackId: "system-design" }, label: "System Design" },
       { to: "/tracks/$trackId", params: { trackId: "sde-notes" }, label: "SDE Notes" },
+      { to: "/interview", search: { subject: "dbms" }, label: "DBMS interview Q&A" },
+      { to: "/interview", search: { subject: "os" }, label: "OS interview Q&A" },
+      { to: "/interview", search: { subject: "cn" }, label: "CN interview Q&A" },
+      {
+        to: "/interview",
+        search: { subject: "system-design" },
+        label: "System Design interview Q&A",
+      },
     ],
   },
   {

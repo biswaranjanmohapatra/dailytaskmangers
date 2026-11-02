@@ -4,10 +4,20 @@ import { useMemo, useState } from "react";
 import { Empty, Panel, inputClass } from "@/components/ui/primitives";
 import { type InterviewQA, JAVA_QA, SPRING_QA } from "@/data/interview-qa";
 import { NODE_QA } from "@/data/node-qa";
+import { CN_QA, DBMS_QA, OS_QA, SYSTEM_DESIGN_QA } from "@/data/cs-qa";
 import { APP_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-type Subject = "java" | "spring" | "node";
+type Subject = "java" | "spring" | "node" | "os" | "cn" | "dbms" | "system-design";
+const SUBJECT_KEYS: readonly Subject[] = [
+  "java",
+  "spring",
+  "node",
+  "os",
+  "cn",
+  "dbms",
+  "system-design",
+];
 
 const SUBJECTS: Record<
   Subject,
@@ -32,12 +42,40 @@ const SUBJECTS: Record<
     reference: "https://www.geeksforgeeks.org/node-js/node-interview-questions-and-answers/",
     referenceLabel: "GeeksforGeeks Node.js interview questions",
   },
+  os: {
+    label: "Operating Systems",
+    qa: OS_QA,
+    reference:
+      "https://www.geeksforgeeks.org/operating-systems/operating-systems-interview-questions/",
+    referenceLabel: "GeeksforGeeks Operating System interview questions",
+  },
+  cn: {
+    label: "Computer Networks",
+    qa: CN_QA,
+    reference:
+      "https://www.geeksforgeeks.org/computer-networks/commonly-asked-computer-networks-interview-questions-set-1/",
+    referenceLabel: "GeeksforGeeks Computer Networks interview questions",
+  },
+  dbms: {
+    label: "DBMS",
+    qa: DBMS_QA,
+    reference: "https://www.geeksforgeeks.org/dbms/commonly-asked-dbms-interview-questions/",
+    referenceLabel: "GeeksforGeeks DBMS interview questions",
+  },
+  "system-design": {
+    label: "System Design",
+    qa: SYSTEM_DESIGN_QA,
+    reference:
+      "https://www.geeksforgeeks.org/system-design/most-commonly-asked-system-design-interview-problems-questions/",
+    referenceLabel: "GeeksforGeeks system design interview questions",
+  },
 };
 
 export const Route = createFileRoute("/interview")({
   validateSearch: (search: Record<string, unknown>): { subject?: Subject } =>
-    search["subject"] === "java" || search["subject"] === "spring" || search["subject"] === "node"
-      ? { subject: search["subject"] }
+    typeof search["subject"] === "string" &&
+    (SUBJECT_KEYS as readonly string[]).includes(search["subject"])
+      ? { subject: search["subject"] as Subject }
       : {},
   head: () => ({
     meta: [
