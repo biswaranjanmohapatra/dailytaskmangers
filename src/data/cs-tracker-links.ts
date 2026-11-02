@@ -224,35 +224,33 @@ export const SYSTEM_DESIGN_LINKS: Readonly<Record<string, string>> = {
     "https://www.geeksforgeeks.org/system-design/consistency-patterns/",
   "Idempotency in APIs": "https://www.geeksforgeeks.org/system-design/system-design-tutorial/",
   "Designing a URL shortener":
-    "https://www.geeksforgeeks.org/system-design/rate-limiting-in-system-design/",
-  "Designing a rate limiter":
-    "https://www.geeksforgeeks.org/system-design/desiging-facebook-messenger-system-design-interview/",
-  "Designing a chat application":
     "https://www.geeksforgeeks.org/system-design/system-design-tutorial/",
+  "Designing a rate limiter":
+    "https://www.geeksforgeeks.org/system-design/rate-limiting-in-system-design/",
+  "Designing a chat application":
+    "https://www.geeksforgeeks.org/system-design/desiging-facebook-messenger-system-design-interview/",
   "Designing a news feed system":
-    "https://www.geeksforgeeks.org/system-design/design-dropbox-a-system-design-interview-question/",
+    "https://www.geeksforgeeks.org/system-design/system-design-tutorial/",
   "Designing a notification system":
     "https://www.geeksforgeeks.org/system-design/system-design-tutorial/",
   "Designing a distributed file storage system":
-    "https://www.geeksforgeeks.org/system-design/system-design-netflix-a-complete-architecture/",
+    "https://www.geeksforgeeks.org/system-design/design-dropbox-a-system-design-interview-question/",
   "Designing an e-commerce checkout system":
     "https://www.geeksforgeeks.org/system-design/system-design-tutorial/",
   "Designing a video streaming service":
-    "https://www.geeksforgeeks.org/system-design/capacity-estimation-in-systems-design/",
-  "Designing a web crawler":
-    "https://www.geeksforgeeks.org/system-design/capacity-estimation-in-systems-design/",
+    "https://www.geeksforgeeks.org/system-design/system-design-netflix-a-complete-architecture/",
+  "Designing a web crawler": "https://www.geeksforgeeks.org/system-design/system-design-tutorial/",
   "Load testing and capacity estimation":
-    "https://www.geeksforgeeks.org/system-design/fault-tolerance-in-system-design/",
+    "https://www.geeksforgeeks.org/software-testing/software-testing-load-testing/",
   "Back-of-envelope estimation techniques":
-    "https://www.geeksforgeeks.org/system-design/system-design-tutorial/",
+    "https://www.geeksforgeeks.org/system-design/capacity-estimation-in-systems-design/",
   "Fault tolerance and redundancy":
-    "https://www.geeksforgeeks.org/cloud-computing/what-is-data-backup-and-disaster-recovery/",
-  "Circuit breaker pattern":
-    "https://www.geeksforgeeks.org/system-design/distributed-tracing-system-design/",
+    "https://www.geeksforgeeks.org/system-design/fault-tolerance-in-system-design/",
+  "Circuit breaker pattern": "https://www.geeksforgeeks.org/system-design/system-design-tutorial/",
   "Disaster recovery and failover":
-    "https://www.geeksforgeeks.org/system-design/system-design-tutorial/",
+    "https://www.geeksforgeeks.org/cloud-computing/what-is-data-backup-and-disaster-recovery/",
   "Monitoring, logging and alerting":
-    "https://www.geeksforgeeks.org/system-design/system-design-tutorial/",
+    "https://www.geeksforgeeks.org/system-design/distributed-tracing-system-design/",
   "API design best practices (REST/GraphQL)":
     "https://www.geeksforgeeks.org/system-design/system-design-tutorial/",
   "Data replication strategies (leader-follower, multi-leader)":
