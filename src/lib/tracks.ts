@@ -13,6 +13,7 @@ import { TAILWIND_ROWS } from "@/data/tailwind";
 import { DEV_RESOURCES } from "@/data/development";
 import { INDIABIX_LINKS } from "@/data/indiabix";
 import { CN_LINKS, DBMS_LINKS, OS_LINKS, SYSTEM_DESIGN_LINKS } from "@/data/cs-tracker-links";
+import { OS_EXTRA_ROWS } from "@/data/os-extra";
 
 export type StatusKind = "code" | "learn" | "interview";
 
@@ -122,6 +123,17 @@ function javaItems(): TrackItem[] {
     index: core.length + i + 1,
   }));
   return [...core, ...advanced];
+}
+
+/** The 40 OS checklist topics, then the extra topics; extra ids continue after the checklist. */
+function osItems(): TrackItem[] {
+  const core = fromTopics("os", "OS", SUBJECT_TOPICS["os"] ?? [], undefined, OS_LINKS);
+  const extra = fromRows("os", OS_EXTRA_ROWS).map((item, i) => ({
+    ...item,
+    id: `os-${core.length + i + 1}`,
+    index: core.length + i + 1,
+  }));
+  return [...core, ...extra];
 }
 
 /** Builds items from [section, topic, link] rows, e.g. the Spring Boot and Java Advanced lists. */
@@ -473,7 +485,7 @@ export const TRACKS: Track[] = [
     badge: "OS",
     unit: "topics",
     description: "Operating systems revision syllabus.",
-    items: fromTopics("os", "OS", SUBJECT_TOPICS["os"] ?? [], undefined, OS_LINKS),
+    items: osItems(),
   },
   {
     key: "cn",
