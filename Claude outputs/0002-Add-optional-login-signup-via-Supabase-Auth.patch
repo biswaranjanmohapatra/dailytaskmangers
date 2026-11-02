@@ -1,0 +1,359 @@
+From 16016cf0e8ec42aa2e28ee550319e710f1fd8b17 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 29 Oct 2026 14:06:59 +0000
+Subject: [PATCH 2/2] Add optional login/signup via Supabase Auth
+
+Enabled only when VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are set.
+Uses the GoTrue REST API through fetch (no new dependency). Passwords
+are never stored by the app; only session tokens are kept.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PAbvwnrSn7HiTVTRYdKUDY
+---
+ .env.example                |   4 ++
+ .gitignore                  |   3 +
+ src/components/AppShell.tsx |  16 ++++-
+ src/components/AuthPage.tsx |  95 ++++++++++++++++++++++++++
+ src/lib/auth.tsx            | 133 ++++++++++++++++++++++++++++++++++++
+ src/routes/__root.tsx       |   3 +
+ 6 files changed, 253 insertions(+), 1 deletion(-)
+ create mode 100644 .env.example
+ create mode 100644 src/components/AuthPage.tsx
+ create mode 100644 src/lib/auth.tsx
+
+diff --git a/.env.example b/.env.example
+new file mode 100644
+index 0000000..425c32b
+--- /dev/null
++++ b/.env.example
+@@ -0,0 +1,4 @@
++# Optional: enables the login/signup page. Both values are public (safe in the browser).
++# Supabase dashboard -> Project Settings -> API
++VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
++VITE_SUPABASE_ANON_KEY=YOUR-ANON-PUBLIC-KEY
+diff --git a/.gitignore b/.gitignore
+index 549e6ba..01ddcff 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -31,3 +31,6 @@ dist-ssr
+ *.njsproj
+ *.sln
+ *.sw?
++
++.env
++.env.local
+diff --git a/src/components/AppShell.tsx b/src/components/AppShell.tsx
+index 2aa6956..5ad9be5 100644
+--- a/src/components/AppShell.tsx
++++ b/src/components/AppShell.tsx
+@@ -1,7 +1,9 @@
+ import { Link } from "@tanstack/react-router";
+ import { useState, type ReactNode } from "react";
+ 
++import { AuthPage } from "@/components/AuthPage";
+ import { Onboarding } from "@/components/Onboarding";
++import { useAuth } from "@/lib/auth";
+ import { StorageBanner, StorageRecovery } from "@/components/StorageNotices";
+ import { Btn } from "@/components/ui/primitives";
+ import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
+@@ -194,10 +196,12 @@ function saveLabel(
+ export function AppShell({ children }: { children: ReactNode }) {
+   const { state, plan, hydrated, lastSaved, storage, patchSettings } = useStore();
+   const [menu, setMenu] = useState(false);
++  const auth = useAuth();
+ 
+   // Gates: nothing but a status line renders until storage has been read; unreadable data is
+   // handled before anything else; a brand-new user picks a start date.
+-  if (!hydrated) return <LoadingScreen />;
++  if (!hydrated || !auth.ready) return <LoadingScreen />;
++  if (auth.enabled && !auth.user) return <AuthPage />;
+   if (storage.kind === "error" && !storage.acknowledged) return <StorageRecovery />;
+   if (!plan) return <Onboarding />;
+ 
+@@ -275,6 +279,16 @@ export function AppShell({ children }: { children: ReactNode }) {
+               {saveLabel(hydrated, lastSaved, storage.kind, acknowledged)}
+             </span>
+ 
++            {auth.user && (
++              <button
++                type="button"
++                onClick={() => void auth.signOut()}
++                title={auth.user.email}
++                className="cursor-pointer rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-bold text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
++              >
++                Log out
++              </button>
++            )}
+             <button
+               type="button"
+               onClick={() => patchSettings({ theme: dark ? "light" : "dark" })}
+diff --git a/src/components/AuthPage.tsx b/src/components/AuthPage.tsx
+new file mode 100644
+index 0000000..db3be9b
+--- /dev/null
++++ b/src/components/AuthPage.tsx
+@@ -0,0 +1,95 @@
++import { useState } from "react";
++
++import { APP_NAME } from "@/lib/brand";
++import { useAuth } from "@/lib/auth";
++
++const input =
++  "mt-1 block w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800";
++
++/** Login / signup screen, shown only when Supabase auth is configured and nobody is signed in. */
++export function AuthPage() {
++  const { signIn, signUp } = useAuth();
++  const [mode, setMode] = useState<"login" | "signup">("login");
++  const [email, setEmail] = useState("");
++  const [password, setPassword] = useState("");
++  const [confirm, setConfirm] = useState("");
++  const [busy, setBusy] = useState(false);
++  const [error, setError] = useState<string | null>(null);
++  const [info, setInfo] = useState<string | null>(null);
++
++  const signup = mode === "signup";
++
++  const submit = async () => {
++    setError(null);
++    setInfo(null);
++    if (!/^\S+@\S+\.\S+$/.test(email)) return setError("Enter a valid email address.");
++    if (password.length < 8) return setError("Password must be at least 8 characters.");
++    if (signup && password !== confirm) return setError("Passwords do not match.");
++    setBusy(true);
++    const result = signup ? await signUp(email, password) : await signIn(email, password);
++    setBusy(false);
++    if (!result.ok) return setError(result.error);
++    if (result.message) {
++      setInfo(result.message);
++      setMode("login");
++      setPassword("");
++      setConfirm("");
++    }
++  };
++
++  return (
++    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10 text-gray-900 dark:bg-zinc-950 dark:text-zinc-100">
++      <main className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
++        <p className="text-[11px] font-bold tracking-wider text-blue-700 uppercase dark:text-blue-400">
++          {APP_NAME}
++        </p>
++        <h1 className="mt-1 text-2xl font-bold">{signup ? "Create your account" : "Log in"}</h1>
++        <form
++          className="mt-4 space-y-3"
++          onSubmit={(e) => {
++            e.preventDefault();
++            void submit();
++          }}
++        >
++          <label className="block text-xs font-semibold">
++            Email
++            <input type="email" autoComplete="email" required className={input} value={email} onChange={(e) => setEmail(e.target.value)} />
++          </label>
++          <label className="block text-xs font-semibold">
++            Password
++            <input type="password" autoComplete={signup ? "new-password" : "current-password"} required minLength={8} className={input} value={password} onChange={(e) => setPassword(e.target.value)} />
++          </label>
++          {signup && (
++            <label className="block text-xs font-semibold">
++              Confirm password
++              <input type="password" autoComplete="new-password" required className={input} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
++            </label>
++          )}
++          {error && <p role="alert" className="text-xs font-semibold text-red-700 dark:text-red-400">{error}</p>}
++          {info && <p role="status" className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">{info}</p>}
++          <button
++            type="submit"
++            disabled={busy}
++            className="w-full cursor-pointer rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50"
++          >
++            {busy ? "Please wait…" : signup ? "Sign up" : "Log in"}
++          </button>
++        </form>
++        <button
++          type="button"
++          className="mt-4 cursor-pointer text-xs font-bold text-blue-600 hover:underline dark:text-blue-400"
++          onClick={() => {
++            setMode(signup ? "login" : "signup");
++            setError(null);
++            setInfo(null);
++          }}
++        >
++          {signup ? "Already have an account? Log in" : "New here? Create an account"}
++        </button>
++        <p className="mt-4 text-[11px] text-gray-500 dark:text-zinc-500">
++          Your progress is still saved in this browser. Passwords are handled by the sign-in service and never stored by this app.
++        </p>
++      </main>
++    </div>
++  );
++}
+diff --git a/src/lib/auth.tsx b/src/lib/auth.tsx
+new file mode 100644
+index 0000000..5e6c99d
+--- /dev/null
++++ b/src/lib/auth.tsx
+@@ -0,0 +1,133 @@
++/**
++ * Optional account login backed by Supabase Auth (GoTrue REST API, called with fetch — no SDK).
++ * Enabled only when VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set; otherwise the app runs
++ * exactly as before. Passwords are sent to Supabase over HTTPS and never stored by this app;
++ * only the session tokens Supabase returns are kept in localStorage.
++ */
++import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
++
++const URL_BASE = (import.meta.env["VITE_SUPABASE_URL"] as string | undefined)?.replace(/\/$/, "");
++const ANON_KEY = import.meta.env["VITE_SUPABASE_ANON_KEY"] as string | undefined;
++export const AUTH_ENABLED = Boolean(URL_BASE && ANON_KEY);
++const SESSION_KEY = "sde-auth-session";
++
++export type AuthUser = { id: string; email: string };
++type Session = { access_token: string; refresh_token: string; expires_at: number; user: AuthUser };
++export type AuthResult = { ok: true; message?: string } | { ok: false; error: string };
++
++type Ctx = {
++  enabled: boolean;
++  ready: boolean;
++  user: AuthUser | null;
++  signIn: (email: string, password: string) => Promise<AuthResult>;
++  signUp: (email: string, password: string) => Promise<AuthResult>;
++  signOut: () => Promise<void>;
++};
++
++async function call(path: string, body: unknown, token?: string): Promise<{ ok: boolean; data: any }> {
++  try {
++    const res = await fetch(`${URL_BASE}/auth/v1/${path}`, {
++      method: "POST",
++      headers: {
++        "Content-Type": "application/json",
++        apikey: ANON_KEY!,
++        ...(token ? { Authorization: `Bearer ${token}` } : {}),
++      },
++      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
++    });
++    const data = await res.json().catch(() => ({}));
++    return { ok: res.ok, data };
++  } catch {
++    return { ok: false, data: { msg: "Could not reach the sign-in service. Check your connection." } };
++  }
++}
++
++const errText = (d: any) => String(d?.msg ?? d?.error_description ?? d?.message ?? "Something went wrong.");
++
++function toSession(d: any): Session | null {
++  if (!d?.access_token || !d?.user?.id) return null;
++  return {
++    access_token: d.access_token,
++    refresh_token: d.refresh_token,
++    expires_at: d.expires_at ?? Math.floor(Date.now() / 1000) + (d.expires_in ?? 3600),
++    user: { id: d.user.id, email: d.user.email ?? "" },
++  };
++}
++
++const read = (): Session | null => {
++  try {
++    const raw = window.localStorage.getItem(SESSION_KEY);
++    return raw ? (JSON.parse(raw) as Session) : null;
++  } catch {
++    return null;
++  }
++};
++const write = (s: Session | null) => {
++  try {
++    if (s) window.localStorage.setItem(SESSION_KEY, JSON.stringify(s));
++    else window.localStorage.removeItem(SESSION_KEY);
++  } catch {
++    /* ignore */
++  }
++};
++
++const AuthContext = createContext<Ctx | null>(null);
++
++export function AuthProvider({ children }: { children: ReactNode }) {
++  const [session, setSession] = useState<Session | null>(null);
++  const [ready, setReady] = useState(!AUTH_ENABLED);
++
++  useEffect(() => {
++    if (!AUTH_ENABLED) return;
++    void (async () => {
++      let s = read();
++      if (s && s.expires_at - 60 < Date.now() / 1000) {
++        const r = await call("token?grant_type=refresh_token", { refresh_token: s.refresh_token });
++        s = r.ok ? toSession(r.data) : null;
++        write(s);
++      }
++      setSession(s);
++      setReady(true);
++    })();
++  }, []);
++
++  const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
++    const r = await call("token?grant_type=password", { email, password });
++    const s = r.ok ? toSession(r.data) : null;
++    if (!s) return { ok: false, error: errText(r.data) };
++    write(s);
++    setSession(s);
++    return { ok: true };
++  }, []);
++
++  const signUp = useCallback(async (email: string, password: string): Promise<AuthResult> => {
++    const r = await call("signup", { email, password });
++    if (!r.ok) return { ok: false, error: errText(r.data) };
++    const s = toSession(r.data);
++    if (s) {
++      write(s);
++      setSession(s);
++      return { ok: true };
++    }
++    return { ok: true, message: "Account created. Check your email to confirm it, then log in." };
++  }, []);
++
++  const signOut = useCallback(async () => {
++    const s = read();
++    write(null);
++    setSession(null);
++    if (s) await call("logout", undefined, s.access_token);
++  }, []);
++
++  const value = useMemo<Ctx>(
++    () => ({ enabled: AUTH_ENABLED, ready, user: session?.user ?? null, signIn, signUp, signOut }),
++    [ready, session, signIn, signUp, signOut],
++  );
++  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
++}
++
++export function useAuth(): Ctx {
++  const ctx = useContext(AuthContext);
++  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
++  return ctx;
++}
+diff --git a/src/routes/__root.tsx b/src/routes/__root.tsx
+index 6844f8a..bba448e 100644
+--- a/src/routes/__root.tsx
++++ b/src/routes/__root.tsx
+@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
+ import appCss from "../styles.css?url";
+ import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE, APP_THEME_COLOR } from "@/lib/brand";
+ import { AppShell } from "@/components/AppShell";
++import { AuthProvider } from "@/lib/auth";
+ import { StoreProvider } from "@/lib/store";
+ 
+ function NotFoundComponent() {
+@@ -121,12 +122,14 @@ function RootComponent() {
+ 
+   return (
+     <QueryClientProvider client={queryClient}>
++      <AuthProvider>
+       <StoreProvider>
+         <AppShell>
+           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+           <Outlet />
+         </AppShell>
+       </StoreProvider>
++      </AuthProvider>
+     </QueryClientProvider>
+   );
+ }
+-- 
+2.43.0
+

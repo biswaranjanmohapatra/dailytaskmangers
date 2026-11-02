@@ -1,0 +1,291 @@
+From d9fd5fdf9e69e517c4722fe215bd10c6945fff44 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 29 Oct 2026 14:09:16 +0000
+Subject: [PATCH] Sync progress to a per-user Supabase row
+
+Adds supabase/schema.sql (table + row-level security), cloud helpers and
+a CloudSync component. Nothing is overwritten silently: if device and
+cloud differ, the user chooses; choosing cloud backs up local data first.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PAbvwnrSn7HiTVTRYdKUDY
+---
+ .env.example                 |   1 +
+ src/components/AppShell.tsx  |   2 +
+ src/components/CloudSync.tsx | 116 +++++++++++++++++++++++++++++++++++
+ src/lib/auth.tsx             |  20 +++++-
+ src/lib/cloud.ts             |  44 +++++++++++++
+ supabase/schema.sql          |  12 ++++
+ 6 files changed, 193 insertions(+), 2 deletions(-)
+ create mode 100644 src/components/CloudSync.tsx
+ create mode 100644 src/lib/cloud.ts
+ create mode 100644 supabase/schema.sql
+
+diff --git a/.env.example b/.env.example
+index 425c32b..855ed92 100644
+--- a/.env.example
++++ b/.env.example
+@@ -2,3 +2,4 @@
+ # Supabase dashboard -> Project Settings -> API
+ VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+ VITE_SUPABASE_ANON_KEY=YOUR-ANON-PUBLIC-KEY
++# Cloud backup also needs the table from supabase/schema.sql (run it once in the SQL editor).
+diff --git a/src/components/AppShell.tsx b/src/components/AppShell.tsx
+index 5ad9be5..2297252 100644
+--- a/src/components/AppShell.tsx
++++ b/src/components/AppShell.tsx
+@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
+ import { useState, type ReactNode } from "react";
+ 
+ import { AuthPage } from "@/components/AuthPage";
++import { CloudSync } from "@/components/CloudSync";
+ import { Onboarding } from "@/components/Onboarding";
+ import { useAuth } from "@/lib/auth";
+ import { StorageBanner, StorageRecovery } from "@/components/StorageNotices";
+@@ -333,6 +334,7 @@ export function AppShell({ children }: { children: ReactNode }) {
+ 
+         <main id="main-content" className="min-w-0 flex-1 space-y-5 pb-16">
+           <StorageBanner />
++          <CloudSync />
+           <RoadmapMissingBanner />
+           {children}
+         </main>
+diff --git a/src/components/CloudSync.tsx b/src/components/CloudSync.tsx
+new file mode 100644
+index 0000000..5488d52
+--- /dev/null
++++ b/src/components/CloudSync.tsx
+@@ -0,0 +1,116 @@
++import { useEffect, useRef, useState } from "react";
++
++import { useAuth } from "@/lib/auth";
++import { fetchCloudState, pushCloudState } from "@/lib/cloud";
++import { useStore } from "@/lib/store";
++
++type Phase = "checking" | "synced" | "choose" | "error";
++
++/**
++ * Keeps progress in the signed-in user's cloud row. Nothing is overwritten silently: if this
++ * device and the cloud both hold different data, the user chooses which one wins (the losing
++ * local copy is backed up first when the cloud wins).
++ */
++export function CloudSync() {
++  const auth = useAuth();
++  const { state, plan, hydrated, storage, importData } = useStore();
++  const [phase, setPhase] = useState<Phase>("checking");
++  const [error, setError] = useState<string | null>(null);
++  const remote = useRef<unknown>(null);
++  const userId = auth.user?.id;
++  const safe = hydrated && storage.kind !== "error" && storage.kind !== "unavailable";
++
++  // Initial reconciliation, once per login.
++  useEffect(() => {
++    if (!userId || !safe) return;
++    let cancelled = false;
++    void (async () => {
++      const token = await auth.getToken();
++      if (!token) return;
++      const res = await fetchCloudState(token, userId);
++      if (cancelled) return;
++      if (!res.ok) {
++        setError(res.error);
++        return setPhase("error");
++      }
++      if (!res.row) {
++        if (plan) await pushCloudState(token, userId, state);
++        return setPhase("synced");
++      }
++      remote.current = res.row.state;
++      if (!plan) {
++        const r = importData(JSON.stringify(res.row.state));
++        if (!r.ok) setError(r.error);
++        return setPhase(r.ok ? "synced" : "error");
++      }
++      setPhase(JSON.stringify(res.row.state) === JSON.stringify(state) ? "synced" : "choose");
++    })();
++    return () => {
++      cancelled = true;
++    };
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [userId, safe]);
++
++  // Debounced upload of later changes.
++  useEffect(() => {
++    if (phase !== "synced" || !userId || !plan) return;
++    const t = setTimeout(() => {
++      void (async () => {
++        const token = await auth.getToken();
++        if (!token) return;
++        const r = await pushCloudState(token, userId, state);
++        if (!r.ok) setError(r.error);
++        else setError(null);
++      })();
++    }, 2500);
++    return () => clearTimeout(t);
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [state, phase, userId]);
++
++  if (!auth.user) return null;
++  const box = "rounded-xl border px-4 py-2.5 text-xs font-medium";
++
++  if (phase === "choose")
++    return (
++      <div role="alert" className={`${box} border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200`}>
++        <p>Your cloud backup and this device have different progress. Which one should be kept?</p>
++        <div className="mt-2 flex flex-wrap gap-2">
++          <button
++            type="button"
++            className="cursor-pointer rounded-lg bg-amber-600 px-3 py-1.5 font-bold text-white hover:bg-amber-700"
++            onClick={() => {
++              const r = importData(JSON.stringify(remote.current));
++              if (r.ok) setPhase("synced");
++              else setError(r.error);
++            }}
++          >
++            Use cloud data (this device is backed up first)
++          </button>
++          <button
++            type="button"
++            className="cursor-pointer rounded-lg border border-amber-600 px-3 py-1.5 font-bold hover:bg-amber-100 dark:hover:bg-amber-900/30"
++            onClick={() => {
++              void (async () => {
++                const token = await auth.getToken();
++                if (!token || !userId) return;
++                const r = await pushCloudState(token, userId, state);
++                if (r.ok) setPhase("synced");
++                else setError(r.error);
++              })();
++            }}
++          >
++            Keep this device and overwrite the cloud
++          </button>
++        </div>
++        {error && <p className="mt-2 font-bold text-red-700">{error}</p>}
++      </div>
++    );
++
++  if (phase === "error" || error)
++    return (
++      <div role="alert" className={`${box} border-red-300 bg-red-50 text-red-900 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200`}>
++        Cloud backup: {error}
++      </div>
++    );
++  return null;
++}
+diff --git a/src/lib/auth.tsx b/src/lib/auth.tsx
+index 5e6c99d..0f0c7be 100644
+--- a/src/lib/auth.tsx
++++ b/src/lib/auth.tsx
+@@ -8,6 +8,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
+ 
+ const URL_BASE = (import.meta.env["VITE_SUPABASE_URL"] as string | undefined)?.replace(/\/$/, "");
+ const ANON_KEY = import.meta.env["VITE_SUPABASE_ANON_KEY"] as string | undefined;
++export const SUPABASE_URL = URL_BASE;
++export const SUPABASE_KEY = ANON_KEY;
+ export const AUTH_ENABLED = Boolean(URL_BASE && ANON_KEY);
+ const SESSION_KEY = "sde-auth-session";
+ 
+@@ -22,6 +24,8 @@ type Ctx = {
+   signIn: (email: string, password: string) => Promise<AuthResult>;
+   signUp: (email: string, password: string) => Promise<AuthResult>;
+   signOut: () => Promise<void>;
++  /** A valid access token (refreshed if needed), or null when signed out. */
++  getToken: () => Promise<string | null>;
+ };
+ 
+ async function call(path: string, body: unknown, token?: string): Promise<{ ok: boolean; data: any }> {
+@@ -119,9 +123,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
+     if (s) await call("logout", undefined, s.access_token);
+   }, []);
+ 
++  const getToken = useCallback(async (): Promise<string | null> => {
++    let s = read();
++    if (!s) return null;
++    if (s.expires_at - 60 < Date.now() / 1000) {
++      const r = await call("token?grant_type=refresh_token", { refresh_token: s.refresh_token });
++      s = r.ok ? toSession(r.data) : null;
++      write(s);
++      setSession(s);
++    }
++    return s?.access_token ?? null;
++  }, []);
++
+   const value = useMemo<Ctx>(
+-    () => ({ enabled: AUTH_ENABLED, ready, user: session?.user ?? null, signIn, signUp, signOut }),
+-    [ready, session, signIn, signUp, signOut],
++    () => ({ enabled: AUTH_ENABLED, ready, user: session?.user ?? null, signIn, signUp, signOut, getToken }),
++    [ready, session, signIn, signUp, signOut, getToken],
+   );
+   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+ }
+diff --git a/src/lib/cloud.ts b/src/lib/cloud.ts
+new file mode 100644
+index 0000000..e737abc
+--- /dev/null
++++ b/src/lib/cloud.ts
+@@ -0,0 +1,44 @@
++import { SUPABASE_KEY, SUPABASE_URL } from "./auth";
++
++/** Per-user progress backup in Supabase (table + row-level security: supabase/schema.sql). */
++const headers = (token: string) => ({
++  apikey: SUPABASE_KEY!,
++  Authorization: `Bearer ${token}`,
++  "Content-Type": "application/json",
++});
++
++export type CloudRow = { state: unknown; updated_at: string };
++
++export async function fetchCloudState(
++  token: string,
++  userId: string,
++): Promise<{ ok: true; row: CloudRow | null } | { ok: false; error: string }> {
++  try {
++    const res = await fetch(
++      `${SUPABASE_URL}/rest/v1/user_state?select=state,updated_at&user_id=eq.${encodeURIComponent(userId)}`,
++      { headers: headers(token) },
++    );
++    if (!res.ok) return { ok: false, error: `Cloud read failed (${res.status}). Did you run supabase/schema.sql?` };
++    const rows = (await res.json()) as CloudRow[];
++    return { ok: true, row: rows[0] ?? null };
++  } catch {
++    return { ok: false, error: "Could not reach the cloud backup." };
++  }
++}
++
++export async function pushCloudState(
++  token: string,
++  userId: string,
++  state: unknown,
++): Promise<{ ok: true } | { ok: false; error: string }> {
++  try {
++    const res = await fetch(`${SUPABASE_URL}/rest/v1/user_state?on_conflict=user_id`, {
++      method: "POST",
++      headers: { ...headers(token), Prefer: "resolution=merge-duplicates,return=minimal" },
++      body: JSON.stringify({ user_id: userId, state, updated_at: new Date().toISOString() }),
++    });
++    return res.ok ? { ok: true } : { ok: false, error: `Cloud save failed (${res.status}).` };
++  } catch {
++    return { ok: false, error: "Could not reach the cloud backup." };
++  }
++}
+diff --git a/supabase/schema.sql b/supabase/schema.sql
+new file mode 100644
+index 0000000..1ffe2ed
+--- /dev/null
++++ b/supabase/schema.sql
+@@ -0,0 +1,12 @@
++-- Run once in the Supabase SQL editor. One row per user; row-level security keeps rows private.
++create table if not exists public.user_state (
++  user_id uuid primary key references auth.users (id) on delete cascade,
++  state jsonb not null,
++  updated_at timestamptz not null default now()
++);
++
++alter table public.user_state enable row level security;
++
++create policy "own row: select" on public.user_state for select using (auth.uid() = user_id);
++create policy "own row: insert" on public.user_state for insert with check (auth.uid() = user_id);
++create policy "own row: update" on public.user_state for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+-- 
+2.43.0
+
