@@ -120,6 +120,10 @@ const NAV: { group: string; links: NavLink[] }[] = [
     ],
   },
   {
+    group: "Download",
+    links: [{ to: "/export", label: "All topics and PDF" }],
+  },
+  {
     group: "Review & Stats",
     links: [
       { to: "/calendar", label: "Calendar" },
@@ -371,7 +375,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         Skip to main content
       </a>
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95 shadow-xs">
+      <header className="print:hidden sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95 shadow-xs">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 py-2.5">
           <Btn variant="outline" size="sm" className="lg:hidden" onClick={() => setMenu((v) => !v)}>
             ☰ Menu
@@ -447,7 +451,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <div className="mx-auto flex max-w-[1440px] gap-6 px-4 py-5">
-        <aside className="sticky top-[4.5rem] hidden h-[calc(100vh-6rem)] w-60 shrink-0 overflow-y-auto pr-2 lg:block">
+        <aside className="print:hidden sticky top-[4.5rem] hidden h-[calc(100vh-6rem)] w-60 shrink-0 overflow-y-auto pr-2 lg:block">
           <NavList />
         </aside>
 
