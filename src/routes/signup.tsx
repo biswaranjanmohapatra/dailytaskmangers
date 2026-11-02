@@ -1,7 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useId, useState, type FormEvent } from "react";
 
-import { AccountsUnavailable, AuthCard, AuthForm, AuthLink } from "@/components/AuthForm";
+import {
+  AccountsUnavailable,
+  AuthCard,
+  AuthForm,
+  AuthLink,
+  GoogleSignIn,
+} from "@/components/AuthForm";
 import { Btn, inputClass } from "@/components/ui/primitives";
 import { useAuth } from "@/lib/auth";
 import { APP_NAME } from "@/lib/brand";
@@ -146,15 +152,18 @@ function SignupPage() {
       {!enabled ? (
         <AccountsUnavailable />
       ) : (
-        <AuthForm
-          fields={{ email: true, password: "new", confirm: true }}
-          submitLabel="Create account"
-          busyLabel="Creating account…"
-          // With email confirmation off, Supabase signs the user in and AppShell moves on.
-          onSubmit={({ email, password }) => signUp(email, password)}
-          // After sign-up the form is replaced by the code step; it needs the address only.
-          successContent={(_message, email) => <CodeStep email={email} />}
-        />
+        <>
+          <GoogleSignIn />
+          <AuthForm
+            fields={{ email: true, password: "new", confirm: true }}
+            submitLabel="Create account"
+            busyLabel="Creating account…"
+            // With email confirmation off, Supabase signs the user in and AppShell moves on.
+            onSubmit={({ email, password }) => signUp(email, password)}
+            // After sign-up the form is replaced by the code step; it needs the address only.
+            successContent={(_message, email) => <CodeStep email={email} />}
+          />
+        </>
       )}
     </AuthCard>
   );

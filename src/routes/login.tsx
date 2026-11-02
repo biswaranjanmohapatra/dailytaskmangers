@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { AccountsUnavailable, AuthCard, AuthForm, AuthLink } from "@/components/AuthForm";
+import {
+  AccountsUnavailable,
+  AuthCard,
+  AuthForm,
+  AuthLink,
+  GoogleSignIn,
+} from "@/components/AuthForm";
 import { useAuth } from "@/lib/auth";
 import { APP_NAME } from "@/lib/brand";
 
@@ -23,6 +29,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const { enabled, signIn, sessionExpired } = useAuth();
+  const { redirect } = Route.useSearch();
 
   return (
     <AuthCard
@@ -48,6 +55,7 @@ function LoginPage() {
               Your session has ended. Please sign in again — your progress is safe.
             </p>
           ) : null}
+          <GoogleSignIn next={redirect} />
           <AuthForm
             fields={{ email: true, password: "current" }}
             submitLabel="Sign in"

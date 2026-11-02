@@ -30,6 +30,8 @@ type AuthCtx = {
   verifySignupCode: (email: string, code: string) => Promise<AuthResult>;
   /** Sends a new sign-up code to an address that is still waiting for confirmation. */
   resendSignupCode: (email: string) => Promise<AuthResult>;
+  /** Starts Google sign-in; the browser leaves for Google and comes back signed in. */
+  signInWithGoogle: (next?: string) => Promise<AuthResult>;
   signOut: () => Promise<AuthResult>;
   sendPasswordReset: (email: string) => Promise<AuthResult>;
   updatePassword: (password: string) => Promise<AuthResult>;
@@ -178,6 +180,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           const { error } = await supabase.auth.resend({ type: "signup", email });
           return error ? fail(error) : { ok: true, message: `A new code was sent to ${email}.` };
+        } catch (e) {
+          return fail(e);
+        }
+      },
+      signInWithGoogle: async (next) => {
+        const supabase = getSupabase();
+        if (!supabase) return offline;
+        // Only same-site paths are allowed as the return destination.
+        const path = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+        try {
+          const { error } = await supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: { redirectTo: `${origin()}${path}` },
+          });
+          return error ? fail(error) : { ok: true };
         } catch (e) {
           return fail(e);
         }
