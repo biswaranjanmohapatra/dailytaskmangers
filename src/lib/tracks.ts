@@ -11,6 +11,7 @@ import { SPRING_BOOT_ROWS } from "@/data/spring-boot";
 import { NODE_ROWS } from "@/data/nodejs";
 import { DEV_RESOURCES } from "@/data/development";
 import { INDIABIX_LINKS } from "@/data/indiabix";
+import { CN_LINKS, DBMS_LINKS, OS_LINKS, SYSTEM_DESIGN_LINKS } from "@/data/cs-tracker-links";
 
 export type StatusKind = "code" | "learn" | "interview";
 
@@ -447,7 +448,7 @@ export const TRACKS: Track[] = [
     badge: "DB",
     unit: "topics",
     description: "Database management systems revision syllabus.",
-    items: fromTopics("dbms", "DBMS", SUBJECT_TOPICS["dbms"] ?? []),
+    items: fromTopics("dbms", "DBMS", SUBJECT_TOPICS["dbms"] ?? [], undefined, DBMS_LINKS),
   },
   {
     key: "os",
@@ -458,7 +459,7 @@ export const TRACKS: Track[] = [
     badge: "OS",
     unit: "topics",
     description: "Operating systems revision syllabus.",
-    items: fromTopics("os", "OS", SUBJECT_TOPICS["os"] ?? []),
+    items: fromTopics("os", "OS", SUBJECT_TOPICS["os"] ?? [], undefined, OS_LINKS),
   },
   {
     key: "cn",
@@ -469,7 +470,7 @@ export const TRACKS: Track[] = [
     badge: "CN",
     unit: "topics",
     description: "Computer networks revision syllabus.",
-    items: fromTopics("cn", "CN", SUBJECT_TOPICS["cn"] ?? []),
+    items: fromTopics("cn", "CN", SUBJECT_TOPICS["cn"] ?? [], undefined, CN_LINKS),
   },
   {
     key: "oop",
@@ -491,7 +492,13 @@ export const TRACKS: Track[] = [
     badge: "SD",
     unit: "topics",
     description: "Low and high level design topics.",
-    items: fromTopics("sd", "System Design", SUBJECT_TOPICS["system-design"] ?? []),
+    items: fromTopics(
+      "sd",
+      "System Design",
+      SUBJECT_TOPICS["system-design"] ?? [],
+      undefined,
+      SYSTEM_DESIGN_LINKS,
+    ),
   },
   {
     key: "sde-notes",
