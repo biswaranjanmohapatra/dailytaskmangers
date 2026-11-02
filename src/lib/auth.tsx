@@ -26,6 +26,10 @@ type AuthCtx = {
   sessionExpired: boolean;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (email: string, password: string) => Promise<AuthResult>;
+  /** Checks the 6-digit code from the sign-up email; signs the user in on success. */
+  verifySignupCode: (email: string, code: string) => Promise<AuthResult>;
+  /** Sends a new sign-up code to an address that is still waiting for confirmation. */
+  resendSignupCode: (email: string) => Promise<AuthResult>;
   signOut: () => Promise<AuthResult>;
   sendPasswordReset: (email: string) => Promise<AuthResult>;
   updatePassword: (password: string) => Promise<AuthResult>;
@@ -148,8 +152,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             ? { ok: true }
             : {
                 ok: true,
-                message: `We sent a confirmation link to ${email}. Open it to activate your account, then sign in.`,
+                message: `We sent a 6-digit code to ${email}. Enter it below to activate your account.`,
               };
+        } catch (e) {
+          return fail(e);
+        }
+      },
+      verifySignupCode: async (email, code) => {
+        const supabase = getSupabase();
+        if (!supabase) return offline;
+        try {
+          const { error } = await supabase.auth.verifyOtp({
+            email,
+            token: code.trim(),
+            type: "signup",
+          });
+          return error ? fail(error) : { ok: true };
+        } catch (e) {
+          return fail(e);
+        }
+      },
+      resendSignupCode: async (email) => {
+        const supabase = getSupabase();
+        if (!supabase) return offline;
+        try {
+          const { error } = await supabase.auth.resend({ type: "signup", email });
+          return error ? fail(error) : { ok: true, message: `A new code was sent to ${email}.` };
         } catch (e) {
           return fail(e);
         }

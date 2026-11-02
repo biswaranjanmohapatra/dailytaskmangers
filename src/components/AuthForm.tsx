@@ -130,7 +130,7 @@ export function AuthForm({
   onSubmit: (values: { email: string; password: string }) => Promise<AuthResult>;
   after?: ReactNode;
   /** Replaces the form once a submission succeeds with a message (e.g. "check your inbox"). */
-  successContent?: (message: string) => ReactNode;
+  successContent?: (message: string, email: string) => ReactNode;
 }) {
   const uid = useId();
   const ids = {
@@ -195,7 +195,7 @@ export function AuthForm({
     }
   };
 
-  if (notice && successContent) return <>{successContent(notice)}</>;
+  if (notice && successContent) return <>{successContent(notice, email.trim())}</>;
 
   const newPassword = fields.password === "new";
   const errorText = (key: keyof FieldErrors) =>
