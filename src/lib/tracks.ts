@@ -5,6 +5,7 @@ import { CF_PROBLEMS } from "@/data/codeforces";
 import { LC_PROBLEMS } from "@/data/leetcode";
 import { CP_PROBLEMS } from "@/data/striverCp";
 import { SUBJECT_TOPICS, INTERVIEW_QUESTIONS } from "@/data/subjects";
+import { JAVA_TRACKER_LINKS } from "@/data/tracker-links";
 import { DEV_RESOURCES } from "@/data/development";
 
 export type StatusKind = "code" | "learn" | "interview";
@@ -95,13 +96,20 @@ export type Track = {
 const difficultyFallback = (i: number): string =>
   i % 3 === 0 ? "Hard" : i % 2 === 0 ? "Medium" : "Easy";
 
-function fromTopics(prefix: string, group: string, topics: string[], link?: string): TrackItem[] {
+function fromTopics(
+  prefix: string,
+  group: string,
+  topics: string[],
+  link?: string,
+  topicLinks?: Readonly<Record<string, string>>,
+): TrackItem[] {
   return topics.map((name, i) => ({
     id: `${prefix}-${i + 1}`,
     index: i + 1,
     name,
     group,
-    link,
+    // A topic-specific page wins over the subject-level link.
+    link: topicLinks?.[name] ?? link,
   }));
 }
 
@@ -354,7 +362,7 @@ export const TRACKS: Track[] = [
     badge: "JV",
     unit: "topics",
     description: "Core Java syllabus for interviews.",
-    items: fromTopics("java", "Java", SUBJECT_TOPICS["java"] ?? []),
+    items: fromTopics("java", "Java", SUBJECT_TOPICS["java"] ?? [], undefined, JAVA_TRACKER_LINKS),
   },
   {
     key: "dbms",
