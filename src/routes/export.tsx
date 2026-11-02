@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 
 import { Panel } from "@/components/ui/primitives";
 import { JAVA_QA, SPRING_QA } from "@/data/interview-qa";
+import { NODE_QA } from "@/data/node-qa";
 import { APP_NAME } from "@/lib/brand";
 import { TRACKS } from "@/lib/tracks";
 
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/export")({
 const INTERVIEW_SETS = [
   { label: "Java interview questions", items: JAVA_QA },
   { label: "Spring Boot interview questions", items: SPRING_QA },
+  { label: "Node.js interview questions", items: NODE_QA },
 ];
 
 function ExportPage() {

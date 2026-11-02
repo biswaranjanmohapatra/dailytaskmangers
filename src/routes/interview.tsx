@@ -3,10 +3,11 @@ import { useMemo, useState } from "react";
 
 import { Empty, Panel, inputClass } from "@/components/ui/primitives";
 import { type InterviewQA, JAVA_QA, SPRING_QA } from "@/data/interview-qa";
+import { NODE_QA } from "@/data/node-qa";
 import { APP_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-type Subject = "java" | "spring";
+type Subject = "java" | "spring" | "node";
 
 const SUBJECTS: Record<
   Subject,
@@ -25,11 +26,17 @@ const SUBJECTS: Record<
       "https://www.geeksforgeeks.org/springboot/spring-boot-interview-questions-and-answers/",
     referenceLabel: "GeeksforGeeks Spring Boot interview questions",
   },
+  node: {
+    label: "Node.js",
+    qa: NODE_QA,
+    reference: "https://www.geeksforgeeks.org/node-js/node-interview-questions-and-answers/",
+    referenceLabel: "GeeksforGeeks Node.js interview questions",
+  },
 };
 
 export const Route = createFileRoute("/interview")({
   validateSearch: (search: Record<string, unknown>): { subject?: Subject } =>
-    search["subject"] === "java" || search["subject"] === "spring"
+    search["subject"] === "java" || search["subject"] === "spring" || search["subject"] === "node"
       ? { subject: search["subject"] }
       : {},
   head: () => ({

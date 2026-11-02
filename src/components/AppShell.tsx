@@ -104,7 +104,10 @@ const NAV: { group: string; links: NavLink[] }[] = [
   },
   {
     group: "Node.js",
-    links: [{ to: "/tracks/$trackId", params: { trackId: "nodejs" }, label: "All Node.js topics" }],
+    links: [
+      { to: "/tracks/$trackId", params: { trackId: "nodejs" }, label: "All Node.js topics" },
+      { to: "/interview", search: { subject: "node" }, label: "Node.js interview Q&A" },
+    ],
   },
   {
     group: "Tailwind CSS",
