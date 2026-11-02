@@ -34,6 +34,8 @@ type AuthCtx = {
   signInWithGoogle: (next?: string) => Promise<AuthResult>;
   signOut: () => Promise<AuthResult>;
   sendPasswordReset: (email: string) => Promise<AuthResult>;
+  /** Checks the 6-digit reset code from the email; signs the user in on success. */
+  verifyRecoveryCode: (email: string, code: string) => Promise<AuthResult>;
   updatePassword: (password: string) => Promise<AuthResult>;
 };
 
@@ -221,6 +223,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return error
             ? fail(error)
             : { ok: true, message: "If that email has an account, a reset link is on its way." };
+        } catch (e) {
+          return fail(e);
+        }
+      },
+      verifyRecoveryCode: async (email, code) => {
+        const supabase = getSupabase();
+        if (!supabase) return offline;
+        try {
+          const { error } = await supabase.auth.verifyOtp({
+            email,
+            token: code.trim(),
+            type: "recovery",
+          });
+          return error ? fail(error) : { ok: true };
         } catch (e) {
           return fail(e);
         }
