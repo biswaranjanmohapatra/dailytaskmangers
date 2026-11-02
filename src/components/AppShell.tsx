@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import { Onboarding } from "@/components/Onboarding";
+import { SiteFooter } from "@/components/SiteFooter";
 import { StorageBanner, StorageRecovery } from "@/components/StorageNotices";
 import { Btn } from "@/components/ui/primitives";
 import { useAuth } from "@/lib/auth";
@@ -356,7 +357,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (leaveAuthPage) void navigate({ href: redirect ?? "/", replace: true });
   }, [leaveAuthPage, navigate, redirect]);
 
-  if (authPage && !leaveAuthPage) return <>{children}</>;
+  if (authPage && !leaveAuthPage) {
+    return (
+      <>
+        {children}
+        <div className="mx-auto max-w-md px-4 pb-6">
+          <SiteFooter />
+        </div>
+      </>
+    );
+  }
 
   // Gates: nothing but a status line renders until storage and the session have been read;
   // unreadable data is handled before anything else; the account's data is pulled before the
@@ -512,6 +522,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ) : null}
           <RoadmapMissingBanner />
           {children}
+          <SiteFooter />
         </main>
       </div>
     </div>
