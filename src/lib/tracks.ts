@@ -98,6 +98,28 @@ export type Track = {
 const difficultyFallback = (i: number): string =>
   i % 3 === 0 ? "Hard" : i % 2 === 0 ? "Medium" : "Easy";
 
+/**
+ * All Java topics in one list. The core checklist keeps ids java-1..java-51 so saved progress is
+ * unchanged; advanced topics follow as java-52 onwards, skipping any name already in the core list.
+ */
+function javaItems(): TrackItem[] {
+  const core = fromTopics(
+    "java",
+    "Java",
+    SUBJECT_TOPICS["java"] ?? [],
+    undefined,
+    JAVA_TRACKER_LINKS,
+  );
+  const names = new Set(core.map((item) => item.name));
+  const extra = JAVA_ADVANCED_ROWS.filter(([, name]) => !names.has(name));
+  const advanced = fromRows("java", extra).map((item, i) => ({
+    ...item,
+    id: `java-${core.length + i + 1}`,
+    index: core.length + i + 1,
+  }));
+  return [...core, ...advanced];
+}
+
 /** Builds items from [section, topic, link] rows, e.g. the Spring Boot and Java Advanced lists. */
 function fromRows(
   prefix: string,
@@ -377,21 +399,10 @@ export const TRACKS: Track[] = [
     kind: "learn",
     badge: "JV",
     unit: "topics",
-    description: "Core Java syllabus for interviews.",
-    items: fromTopics("java", "Java", SUBJECT_TOPICS["java"] ?? [], undefined, JAVA_TRACKER_LINKS),
-  },
-  {
-    key: "java-advanced",
-    label: "Java Advanced",
-    short: "Java+",
-    accent: "grape",
-    kind: "learn",
-    badge: "JA",
-    unit: "topics",
     description:
-      "Concurrency, JVM internals, advanced language features, JDBC and collections in depth.",
+      "All Java topics: the core syllabus for interviews, then concurrency, JVM internals, advanced language features and JDBC.",
     link: "https://www.geeksforgeeks.org/java/java-tutorial/",
-    items: fromRows("ja", JAVA_ADVANCED_ROWS),
+    items: javaItems(),
   },
   {
     key: "spring",

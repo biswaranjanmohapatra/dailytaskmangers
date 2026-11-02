@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import { Onboarding } from "@/components/Onboarding";
 import { StorageBanner, StorageRecovery } from "@/components/StorageNotices";
@@ -78,13 +78,19 @@ const NAV: { group: string; links: NavLink[] }[] = [
     group: "Core CS",
     links: [
       { to: "/library", label: "Resource Library" },
-      { to: "/tracks/$trackId", params: { trackId: "java" }, label: "Java" },
       { to: "/tracks/$trackId", params: { trackId: "dbms" }, label: "DBMS" },
       { to: "/tracks/$trackId", params: { trackId: "os" }, label: "OS" },
       { to: "/tracks/$trackId", params: { trackId: "cn" }, label: "CN" },
       { to: "/tracks/$trackId", params: { trackId: "oop" }, label: "OOP" },
       { to: "/tracks/$trackId", params: { trackId: "system-design" }, label: "System Design" },
       { to: "/tracks/$trackId", params: { trackId: "sde-notes" }, label: "SDE Notes" },
+    ],
+  },
+  {
+    group: "Java",
+    links: [
+      { to: "/tracks/$trackId", params: { trackId: "java" }, label: "All Java topics" },
+      { to: "/interview", search: { subject: "java" }, label: "Java interview Q&A" },
     ],
   },
   {
@@ -108,17 +114,6 @@ const NAV: { group: string; links: NavLink[] }[] = [
     ],
   },
   {
-    group: "Java Advanced",
-    links: [
-      {
-        to: "/tracks/$trackId",
-        params: { trackId: "java-advanced" },
-        label: "Java Advanced topics",
-      },
-      { to: "/interview", search: { subject: "java" }, label: "Java interview Q&A" },
-    ],
-  },
-  {
     group: "Spring Boot",
     links: [
       { to: "/tracks/$trackId", params: { trackId: "spring" }, label: "Spring Boot topics" },
@@ -127,9 +122,38 @@ const NAV: { group: string; links: NavLink[] }[] = [
   },
 ];
 
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
+/** Sidebar search: sends the query to the /search page, which looks across every topic. */
+function TopicSearch({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
+  const navigate = useNavigate();
+  const [text, setText] = useState("");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const q = text.trim();
+    if (!q) return;
+    onNavigate?.();
+    void navigate({ to: "/search", search: { q } });
+  };
+  return (
+    <form onSubmit={submit} role="search" className="px-1">
+      <label htmlFor="topic-search" className="sr-only">
+        Search all topics
+      </label>
+      <input
+        id="topic-search"
+        type="search"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Search all topics…"
+        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-900 placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+      />
+    </form>
+  );
+}
+
+function NavList({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   return (
     <nav aria-label="Main navigation" className="space-y-4">
+      <TopicSearch onNavigate={onNavigate} />
       {NAV.map((section) => (
         <div key={section.group}>
           <p className="eyebrow px-2 text-[0.6rem] font-bold tracking-wider uppercase text-gray-400 dark:text-zinc-500">
