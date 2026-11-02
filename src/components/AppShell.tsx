@@ -22,7 +22,12 @@ import { useStore } from "@/lib/store";
 import { overallProgress } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
-type NavLink = { to: string; label: string; params?: Record<string, string> };
+type NavLink = {
+  to: string;
+  label: string;
+  params?: Record<string, string>;
+  search?: Record<string, string>;
+};
 
 const NAV: { group: string; links: NavLink[] }[] = [
   {
@@ -102,6 +107,24 @@ const NAV: { group: string; links: NavLink[] }[] = [
       { to: "/settings", label: "Settings" },
     ],
   },
+  {
+    group: "Java Advanced",
+    links: [
+      {
+        to: "/tracks/$trackId",
+        params: { trackId: "java-advanced" },
+        label: "Java Advanced topics",
+      },
+      { to: "/interview", search: { subject: "java" }, label: "Java interview Q&A" },
+    ],
+  },
+  {
+    group: "Spring Boot",
+    links: [
+      { to: "/tracks/$trackId", params: { trackId: "spring" }, label: "Spring Boot topics" },
+      { to: "/interview", search: { subject: "spring" }, label: "Spring Boot interview Q&A" },
+    ],
+  },
 ];
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
@@ -118,6 +141,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
                 <Link
                   to={link.to}
                   params={link.params as never}
+                  search={link.search as never}
                   onClick={onNavigate}
                   activeOptions={{ exact: link.to === "/" }}
                   className="block rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"

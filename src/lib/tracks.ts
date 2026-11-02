@@ -6,6 +6,8 @@ import { LC_PROBLEMS } from "@/data/leetcode";
 import { CP_PROBLEMS } from "@/data/striverCp";
 import { SUBJECT_TOPICS, INTERVIEW_QUESTIONS } from "@/data/subjects";
 import { JAVA_TRACKER_LINKS } from "@/data/tracker-links";
+import { JAVA_ADVANCED_ROWS } from "@/data/java-advanced";
+import { SPRING_BOOT_ROWS } from "@/data/spring-boot";
 import { DEV_RESOURCES } from "@/data/development";
 
 export type StatusKind = "code" | "learn" | "interview";
@@ -95,6 +97,20 @@ export type Track = {
 
 const difficultyFallback = (i: number): string =>
   i % 3 === 0 ? "Hard" : i % 2 === 0 ? "Medium" : "Easy";
+
+/** Builds items from [section, topic, link] rows, e.g. the Spring Boot and Java Advanced lists. */
+function fromRows(
+  prefix: string,
+  rows: readonly (readonly [string, string, string])[],
+): TrackItem[] {
+  return rows.map(([group, name, link], i) => ({
+    id: `${prefix}-${i + 1}`,
+    index: i + 1,
+    name,
+    group,
+    link,
+  }));
+}
 
 function fromTopics(
   prefix: string,
@@ -363,6 +379,32 @@ export const TRACKS: Track[] = [
     unit: "topics",
     description: "Core Java syllabus for interviews.",
     items: fromTopics("java", "Java", SUBJECT_TOPICS["java"] ?? [], undefined, JAVA_TRACKER_LINKS),
+  },
+  {
+    key: "java-advanced",
+    label: "Java Advanced",
+    short: "Java+",
+    accent: "grape",
+    kind: "learn",
+    badge: "JA",
+    unit: "topics",
+    description:
+      "Concurrency, JVM internals, advanced language features, JDBC and collections in depth.",
+    link: "https://www.geeksforgeeks.org/java/java-tutorial/",
+    items: fromRows("ja", JAVA_ADVANCED_ROWS),
+  },
+  {
+    key: "spring",
+    label: "Spring Boot",
+    short: "Spring",
+    accent: "sky",
+    kind: "learn",
+    badge: "SB",
+    unit: "topics",
+    description:
+      "Spring Boot from the first project to REST APIs, databases, production features and messaging.",
+    link: "https://www.geeksforgeeks.org/springboot/introduction-to-spring-boot/",
+    items: fromRows("sb", SPRING_BOOT_ROWS),
   },
   {
     key: "dbms",
