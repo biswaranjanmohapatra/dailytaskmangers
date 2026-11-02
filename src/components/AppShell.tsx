@@ -119,7 +119,10 @@ const NAV: { group: string; links: NavLink[] }[] = [
   },
   {
     group: "Tailwind CSS",
-    links: [{ href: "https://tailwindcss.com/docs/", label: "Tailwind CSS docs" }],
+    links: [
+      { to: "/tracks/$trackId", params: { trackId: "tailwind" }, label: "All Tailwind topics" },
+      { href: "https://tailwindcss.com/docs/", label: "Tailwind CSS docs" },
+    ],
   },
   {
     group: "Career & Projects",

@@ -9,6 +9,7 @@ import { JAVA_TRACKER_LINKS } from "@/data/tracker-links";
 import { JAVA_ADVANCED_ROWS } from "@/data/java-advanced";
 import { SPRING_BOOT_ROWS } from "@/data/spring-boot";
 import { NODE_ROWS } from "@/data/nodejs";
+import { TAILWIND_ROWS } from "@/data/tailwind";
 import { DEV_RESOURCES } from "@/data/development";
 import { INDIABIX_LINKS } from "@/data/indiabix";
 import { CN_LINKS, DBMS_LINKS, OS_LINKS, SYSTEM_DESIGN_LINKS } from "@/data/cs-tracker-links";
@@ -438,6 +439,19 @@ export const TRACKS: Track[] = [
       "Node.js from the basics to modules, async code, streams, Express, npm and deployment.",
     link: "https://www.geeksforgeeks.org/node-js/nodejs/",
     items: fromRows("nd", NODE_ROWS),
+  },
+  {
+    key: "tailwind",
+    label: "Tailwind CSS",
+    short: "Tailwind",
+    accent: "sky",
+    kind: "learn",
+    badge: "TW",
+    unit: "topics",
+    description:
+      "Tailwind CSS from installation to utility classes, responsive design, dark mode and every core utility.",
+    link: "https://tailwindcss.com/docs/",
+    items: fromRows("tw", TAILWIND_ROWS),
   },
   {
     key: "dbms",
