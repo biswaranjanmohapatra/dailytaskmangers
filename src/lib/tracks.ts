@@ -8,7 +8,9 @@ import { SUBJECT_TOPICS, INTERVIEW_QUESTIONS } from "@/data/subjects";
 import { JAVA_TRACKER_LINKS } from "@/data/tracker-links";
 import { JAVA_ADVANCED_ROWS } from "@/data/java-advanced";
 import { SPRING_BOOT_ROWS } from "@/data/spring-boot";
+import { NODE_ROWS } from "@/data/nodejs";
 import { DEV_RESOURCES } from "@/data/development";
+import { INDIABIX_LINKS } from "@/data/indiabix";
 
 export type StatusKind = "code" | "learn" | "interview";
 
@@ -269,7 +271,7 @@ export const TRACKS: Track[] = [
     unit: "topics",
     description: "TakeUForward Quantitative Aptitude — topic-level tracking, every 3rd day.",
     link: TUF_LINKS.quant,
-    items: fromTopics("quant", "Quantitative", QUANT_TOPICS, TUF_LINKS.quant),
+    items: fromTopics("quant", "Quantitative", QUANT_TOPICS, TUF_LINKS.quant, INDIABIX_LINKS),
   },
   {
     key: "logical",
@@ -281,7 +283,13 @@ export const TRACKS: Track[] = [
     unit: "topics",
     description: "TakeUForward Logical Reasoning — topic-level tracking, every 3rd day.",
     link: TUF_LINKS.logical,
-    items: fromTopics("logical", "Logical Reasoning", LOGICAL_TOPICS, TUF_LINKS.logical),
+    items: fromTopics(
+      "logical",
+      "Logical Reasoning",
+      LOGICAL_TOPICS,
+      TUF_LINKS.logical,
+      INDIABIX_LINKS,
+    ),
   },
   {
     key: "verbal",
@@ -293,7 +301,7 @@ export const TRACKS: Track[] = [
     unit: "topics",
     description: "TakeUForward Verbal Ability — topic-level tracking, every 3rd day.",
     link: TUF_LINKS.verbal,
-    items: fromTopics("verbal", "Verbal Ability", VERBAL_TOPICS, TUF_LINKS.verbal),
+    items: fromTopics("verbal", "Verbal Ability", VERBAL_TOPICS, TUF_LINKS.verbal, INDIABIX_LINKS),
   },
   {
     key: "striver-a2z",
@@ -416,6 +424,19 @@ export const TRACKS: Track[] = [
       "Spring Boot from the first project to REST APIs, databases, production features and messaging.",
     link: "https://www.geeksforgeeks.org/springboot/introduction-to-spring-boot/",
     items: fromRows("sb", SPRING_BOOT_ROWS),
+  },
+  {
+    key: "nodejs",
+    label: "Node.js",
+    short: "Node",
+    accent: "lime",
+    kind: "learn",
+    badge: "ND",
+    unit: "topics",
+    description:
+      "Node.js from the basics to modules, async code, streams, Express, npm and deployment.",
+    link: "https://www.geeksforgeeks.org/node-js/nodejs/",
+    items: fromRows("nd", NODE_ROWS),
   },
   {
     key: "dbms",

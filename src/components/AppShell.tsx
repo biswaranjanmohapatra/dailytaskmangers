@@ -23,7 +23,9 @@ import { overallProgress } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
 type NavLink = {
-  to: string;
+  /** In-app route. Use `href` instead for an external site. */
+  to?: string;
+  href?: string;
   label: string;
   params?: Record<string, string>;
   search?: Record<string, string>;
@@ -94,6 +96,21 @@ const NAV: { group: string; links: NavLink[] }[] = [
     ],
   },
   {
+    group: "Spring Boot",
+    links: [
+      { to: "/tracks/$trackId", params: { trackId: "spring" }, label: "Spring Boot topics" },
+      { to: "/interview", search: { subject: "spring" }, label: "Spring Boot interview Q&A" },
+    ],
+  },
+  {
+    group: "Node.js",
+    links: [{ to: "/tracks/$trackId", params: { trackId: "nodejs" }, label: "All Node.js topics" }],
+  },
+  {
+    group: "Tailwind CSS",
+    links: [{ href: "https://tailwindcss.com/docs/", label: "Tailwind CSS docs" }],
+  },
+  {
     group: "Career & Projects",
     links: [
       { to: "/tracks/$trackId", params: { trackId: "development" }, label: "Development Roadmap" },
@@ -111,13 +128,6 @@ const NAV: { group: string; links: NavLink[] }[] = [
       { to: "/reviews", label: "Revision Queue" },
       { to: "/prepbot", label: "PrepBot AI" },
       { to: "/settings", label: "Settings" },
-    ],
-  },
-  {
-    group: "Spring Boot",
-    links: [
-      { to: "/tracks/$trackId", params: { trackId: "spring" }, label: "Spring Boot topics" },
-      { to: "/interview", search: { subject: "spring" }, label: "Spring Boot interview Q&A" },
     ],
   },
 ];
@@ -162,20 +172,32 @@ function NavList({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
           <ul className="mt-1.5 space-y-0.5">
             {section.links.map((link) => (
               <li key={`${link.to}-${link.label}`}>
-                <Link
-                  to={link.to}
-                  params={link.params as never}
-                  search={link.search as never}
-                  onClick={onNavigate}
-                  activeOptions={{ exact: link.to === "/" }}
-                  className="block rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"
-                  activeProps={{
-                    className:
-                      "block rounded-xl bg-blue-600 px-2.5 py-1.5 text-xs font-bold text-white shadow-xs",
-                  }}
-                >
-                  {link.label}
-                </Link>
+                {link.href ? (
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={onNavigate}
+                    className="block rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"
+                  >
+                    {link.label} ↗
+                  </a>
+                ) : (
+                  <Link
+                    to={link.to!}
+                    params={link.params as never}
+                    search={link.search as never}
+                    onClick={onNavigate}
+                    activeOptions={{ exact: link.to === "/" }}
+                    className="block rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"
+                    activeProps={{
+                      className:
+                        "block rounded-xl bg-blue-600 px-2.5 py-1.5 text-xs font-bold text-white shadow-xs",
+                    }}
+                  >
+                    {link.label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
