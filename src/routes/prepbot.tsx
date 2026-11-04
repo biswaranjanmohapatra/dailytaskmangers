@@ -8,16 +8,16 @@ import { useStore } from "@/lib/store";
 export const Route = createFileRoute("/prepbot")({
   head: () => ({
     meta: [
-      { title: "PrepBot — SDE Prep OS" },
+      { title: "PrepBot - SDE Prep OS" },
       {
         name: "description",
         content:
           "Offline assistant that answers questions about today's plan, progress percentages, streaks and the revision queue using your saved data only.",
       },
-      { property: "og:title", content: "PrepBot — SDE Prep OS" },
+      { property: "og:title", content: "PrepBot - SDE Prep OS" },
       {
         property: "og:description",
-        content: "Ask about your plan and progress — answered from your own saved data.",
+        content: "Ask about your plan and progress - answered from your own saved data.",
       },
     ],
   }),

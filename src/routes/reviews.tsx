@@ -10,7 +10,7 @@ import type { TrackItem } from "@/lib/tracks";
 export const Route = createFileRoute("/reviews")({
   head: () => ({
     meta: [
-      { title: "Revision Queue — SDE Prep OS" },
+      { title: "Revision Queue - SDE Prep OS" },
       {
         name: "description",
         content:
@@ -161,7 +161,7 @@ export function ReviewsPage() {
                                 🔗
                               </a>
                             ) : (
-                              <span className="text-gray-300 text-xs">—</span>
+                              <span className="text-gray-300 text-xs">-</span>
                             )}
                           </td>
 

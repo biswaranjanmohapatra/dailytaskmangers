@@ -1,5 +1,5 @@
 /**
- * Link verification ledger — generated from real page fetches, never guessed.
+ * Link verification ledger - generated from real page fetches, never guessed.
  *
  * Every GeeksforGeeks path listed in GFG_VERIFIED was fetched individually on VERIFIED_ON and
  * returned the page title recorded here. `defineSubject()` only emits a topic-specific URL when

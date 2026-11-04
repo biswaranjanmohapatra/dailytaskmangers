@@ -11,7 +11,7 @@ export const Route = createFileRoute("/search")({
   validateSearch: (search: Record<string, unknown>): { q?: string } =>
     typeof search["q"] === "string" ? { q: search["q"] } : {},
   head: () => ({
-    meta: [{ title: `Search topics — ${APP_NAME}` }],
+    meta: [{ title: `Search topics - ${APP_NAME}` }],
   }),
   component: SearchPage,
 });

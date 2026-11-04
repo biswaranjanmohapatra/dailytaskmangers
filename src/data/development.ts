@@ -1,7 +1,7 @@
 // Development learning resources: videos, courses, documentation and guides.
 //
 // Every URL below is used exactly as supplied by the project owner (including YouTube `?si=`
-// share parameters). Titles are neutral labels — the app does not know, and does not invent,
+// share parameters). Titles are neutral labels - the app does not know, and does not invent,
 // the real video titles, durations, descriptions or thumbnails.
 //
 // IDs are stable and are the keys under which a user's progress and notes are stored
@@ -11,7 +11,7 @@ export type DevCategory = "Tailwind CSS" | "React" | "Node.js" | "Java" | "Pytho
 export type DevResourceKind = "video" | "course" | "documentation" | "guide";
 
 export type DevResource = {
-  /** Stable id — also the persistence key for status, notes and dates. */
+  /** Stable id - also the persistence key for status, notes and dates. */
   id: string;
   category: DevCategory;
   /** Technology label shown on the row. */
@@ -45,7 +45,7 @@ const reactVideo: DevResource = {
   id: "dev-react-video",
   category: "React",
   techName: "React.js",
-  title: "React.js — Video Tutorial",
+  title: "React.js - Video Tutorial",
   kind: "video",
   resourceType: "VIDEO",
   type: "Video Tutorial",
@@ -59,7 +59,7 @@ const nodeVideo: DevResource = {
   id: "dev-node-video",
   category: "Node.js",
   techName: "Node.js",
-  title: "Node.js — Video Tutorial",
+  title: "Node.js - Video Tutorial",
   kind: "video",
   resourceType: "VIDEO",
   type: "Video Tutorial",
@@ -73,7 +73,7 @@ const javaVideo: DevResource = {
   id: "dev-java-video",
   category: "Java",
   techName: "Java",
-  title: "Java — Video Tutorial",
+  title: "Java - Video Tutorial",
   kind: "video",
   resourceType: "VIDEO",
   type: "Video Tutorial",
@@ -88,7 +88,7 @@ const tailwindVideo: DevResource = {
   id: "dev-tailwind-video",
   category: "Tailwind CSS",
   techName: "Tailwind CSS",
-  title: "Tailwind CSS — Video Tutorial",
+  title: "Tailwind CSS - Video Tutorial",
   kind: "video",
   resourceType: "VIDEO",
   type: "Video Tutorial",
@@ -104,7 +104,7 @@ const pythonCourse: DevResource = {
   id: "dev-python-course",
   category: "Python",
   techName: "Python",
-  title: "Python — BigBinary Academy Course",
+  title: "Python - BigBinary Academy Course",
   kind: "course",
   resourceType: "COURSE",
   type: "Course",
@@ -118,7 +118,7 @@ const tailwindDocs: DevResource = {
   id: "dev-tailwind-docs",
   category: "Tailwind CSS",
   techName: "Tailwind CSS",
-  title: "Tailwind CSS — Official Documentation",
+  title: "Tailwind CSS - Official Documentation",
   kind: "documentation",
   resourceType: "DOCUMENTATION",
   type: "Documentation",
@@ -131,7 +131,7 @@ const tailwindInstall: DevResource = {
   id: "dev-tailwind-install",
   category: "Tailwind CSS",
   techName: "Tailwind CSS",
-  title: "Tailwind CSS — Installation Guide",
+  title: "Tailwind CSS - Installation Guide",
   kind: "guide",
   resourceType: "GUIDE",
   type: "Guide",

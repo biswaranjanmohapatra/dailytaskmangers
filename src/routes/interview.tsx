@@ -87,7 +87,7 @@ export const Route = createFileRoute("/interview")({
       : {},
   head: () => ({
     meta: [
-      { title: `Interview questions — ${APP_NAME}` },
+      { title: `Interview questions - ${APP_NAME}` },
       {
         name: "description",
         content: "Java and Spring Boot interview questions with short, revision-ready answers.",

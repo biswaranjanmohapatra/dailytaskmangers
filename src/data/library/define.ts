@@ -98,7 +98,7 @@ const ORACLE_HOME = "https://docs.oracle.com/en/java/index.html";
 /**
  * Expands compact rows into topics + resources. A GeeksforGeeks path that is missing from the
  * verification ledger automatically falls back to the subject landing page and is marked
- * `urlStatus: "landing"` — an unverified deep link can never be shipped by accident.
+ * `urlStatus: "landing"` - an unverified deep link can never be shipped by accident.
  */
 export function defineSubject(
   subject: LibrarySubject,
@@ -163,7 +163,7 @@ export function defineSubject(
           urlStatus = "supplied";
         } else {
           url = ORACLE_HOME;
-          title = `${entry.label ?? "Oracle Java documentation"} (page not verified — documentation home)`;
+          title = `${entry.label ?? "Oracle Java documentation"} (page not verified - documentation home)`;
           urlStatus = "supplied";
         }
       }

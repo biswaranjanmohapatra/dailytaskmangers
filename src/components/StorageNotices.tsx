@@ -135,7 +135,7 @@ function bannerFor(storage: StorageStatus): Banner | null {
       return storage.acknowledged
         ? {
             tone: "warn",
-            text: "Your saved data could not be read, so this session is temporary and nothing is being saved. Your original data is untouched — reload to try again.",
+            text: "Your saved data could not be read, so this session is temporary and nothing is being saved. Your original data is untouched - reload to try again.",
           }
         : null;
     default:

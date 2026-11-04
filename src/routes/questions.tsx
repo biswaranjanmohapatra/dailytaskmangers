@@ -5,7 +5,7 @@ import { UnifiedTrackerTable } from "@/components/UnifiedTrackerTable";
 export const Route = createFileRoute("/questions")({
   head: () => ({
     meta: [
-      { title: "Striver A2Z DSA Sheet — SDE Prep OS" },
+      { title: "Striver A2Z DSA Sheet - SDE Prep OS" },
       {
         name: "description",
         content:

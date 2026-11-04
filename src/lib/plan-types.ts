@@ -18,7 +18,7 @@ export type TaskCategory =
 
 /** One scheduled task, stored compactly inside the persisted roadmap schedule. */
 export type RoadmapTaskRef = {
-  /** Item key: `${trackKey}:${itemId}` — status and notes live in `state.items[trackKey][itemId]`. */
+  /** Item key: `${trackKey}:${itemId}` - status and notes live in `state.items[trackKey][itemId]`. */
   k: string;
   /** Planned minutes. */
   m: number;

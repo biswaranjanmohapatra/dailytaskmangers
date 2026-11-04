@@ -33,14 +33,14 @@ export const JAVA = defineSubject(
       g("/java/string-vs-stringbuilder-vs-stringbuffer-in-java/"),
     ]),
     t("classes-objects", "Classes, objects and constructors", "Classes and objects", "B", 1, 35, ["java.methods"], "/java/classes-objects-java/", [
-      o("Oracle Java Tutorials — Object-Oriented Programming Concepts", `${OT}/java/concepts/index.html`),
+      o("Oracle Java Tutorials - Object-Oriented Programming Concepts", `${OT}/java/concepts/index.html`),
     ]),
     t("constructors", "Classes, objects and constructors", "Constructors", "B", 1, 30, ["java.classes-objects"], "/java/constructors-in-java/", [
       g("/java/constructor-overloading-java/"),
     ]),
     t("encapsulation", "Encapsulation, inheritance and polymorphism", "Encapsulation", "B", 1, 25, ["java.constructors"], "/java/encapsulation-in-java/"),
     t("inheritance", "Encapsulation, inheritance and polymorphism", "Inheritance", "B", 1, 35, ["java.constructors"], "/java/inheritance-in-java/", [
-      o("Oracle Java Tutorials — Inheritance", `${OT}/java/IandI/subclasses.html`),
+      o("Oracle Java Tutorials - Inheritance", `${OT}/java/IandI/subclasses.html`),
     ]),
     t("polymorphism", "Encapsulation, inheritance and polymorphism", "Polymorphism", "B", 1, 30, ["java.inheritance"], "/java/polymorphism-in-java/"),
     t("abstraction", "Abstraction and interfaces", "Abstraction and abstract classes", "I", 1, 30, ["java.inheritance"], "/java/abstraction-in-java-2/", [
@@ -48,7 +48,7 @@ export const JAVA = defineSubject(
     ]),
     t("interfaces", "Abstraction and interfaces", "Interfaces", "I", 1, 35, ["java.abstraction"], "/java/interfaces-in-java/", [
       g("/java/differences-between-interface-and-class-in-java/"),
-      o("Oracle Java Tutorials — Interfaces", `${OT}/java/IandI/createinterface.html`),
+      o("Oracle Java Tutorials - Interfaces", `${OT}/java/IandI/createinterface.html`),
     ]),
     t("overloading", "Overloading and overriding", "Method overloading", "B", 1, 25, ["java.methods"], "/java/method-overloading-in-java/"),
     t("overriding", "Overloading and overriding", "Method overriding", "I", 1, 30, ["java.polymorphism", "java.overloading"], "/java/overriding-in-java/"),
@@ -63,7 +63,7 @@ export const JAVA = defineSubject(
 
     // ── Phase 2 · Core Java, exceptions, collections ───────────────────────────
     t("exceptions", "Exception handling and custom exceptions", "Exception handling basics", "I", 2, 30, ["java.methods"], "/java/exceptions-in-java/", [
-      o("Oracle Java Tutorials — Exceptions", `${OT}/essential/exceptions/index.html`),
+      o("Oracle Java Tutorials - Exceptions", `${OT}/essential/exceptions/index.html`),
     ]),
     t("try-catch", "Exception handling and custom exceptions", "try, catch and finally", "I", 2, 30, ["java.exceptions"], "/java/java-try-catch-block/", [
       g("/java/java-final-finally-and-finalize/"),
@@ -76,7 +76,7 @@ export const JAVA = defineSubject(
       g("/java/generic-class-in-java/"),
       g("/java/wildcards-in-java/"),
       g("/java/bounded-types-generics-java/"),
-      o("Oracle Java Tutorials — Why Use Generics?", `${OT}/java/generics/why.html`),
+      o("Oracle Java Tutorials - Why Use Generics?", `${OT}/java/generics/why.html`),
     ]),
     t("collections-overview", "Collections Framework", "Collections Framework overview", "I", 2, 40, ["java.generics"], "/java/java-collection-tutorial/", [
       g("/java/collection-interface-in-java-with-examples/"),
@@ -111,16 +111,16 @@ export const JAVA = defineSubject(
     ]),
     t("optional", "Stream API and Optional", "Optional", "I", 3, 25, ["java.streams"], "/java/java-8-optional-class/"),
     t("file-handling", "File handling and NIO", "File handling (java.io)", "I", 3, 35, ["java.exceptions"], "/java/file-handling-in-java/", [
-      o("Oracle Java Tutorials — Basic I/O", `${OT}/essential/io/`),
+      o("Oracle Java Tutorials - Basic I/O", `${OT}/essential/io/`),
     ]),
     t("nio", "File handling and NIO", "NIO.2 file I/O", "I", 3, 30, ["java.file-handling"], null, [
-      o("Oracle Java Tutorials — Basic I/O (File I/O featuring NIO.2)", `${OT}/essential/io/`),
+      o("Oracle Java Tutorials - Basic I/O (File I/O featuring NIO.2)", `${OT}/essential/io/`),
     ]),
     t("date-time", "Annotations, date/time API and regular expressions", "Date and time API", "I", 3, 30, ["java.classes-objects"], "/java/new-date-time-api-java8/", [
       g("/java/java-time-localdate-class-in-java/"),
     ]),
     t("regex", "Annotations, date/time API and regular expressions", "Regular expressions", "I", 3, 30, ["java.strings"], "/java/regular-expressions-in-java/", [
-      o("Oracle Java Tutorials — Regular Expressions", `${OT}/essential/regex/intro.html`),
+      o("Oracle Java Tutorials - Regular Expressions", `${OT}/essential/regex/intro.html`),
     ]),
     t("jdbc-intro", "JDBC and database connectivity", "JDBC overview", "I", 3, 30, ["java.exceptions"], "/java/introduction-to-jdbc/", [
       g("/java/jdbc-tutorial/"),
@@ -133,7 +133,7 @@ export const JAVA = defineSubject(
     // ── Phase 4 · Concurrency and JVM ──────────────────────────────────────────
     t("multithreading", "Multithreading and synchronization", "Multithreading basics", "A", 4, 40, ["java.exceptions", "java.interfaces"], "/java/multithreading-in-java/", [
       g("/java/runnable-interface-in-java/"),
-      o("Oracle Java Tutorials — Concurrency", `${OT}/essential/concurrency/`),
+      o("Oracle Java Tutorials - Concurrency", `${OT}/essential/concurrency/`),
     ]),
     t("thread-lifecycle", "Multithreading and synchronization", "Thread lifecycle", "I", 4, 30, ["java.multithreading"], "/java/lifecycle-and-states-of-a-thread-in-java/"),
     t("synchronization", "Multithreading and synchronization", "Synchronization", "A", 4, 40, ["java.thread-lifecycle"], "/java/synchronization-in-java/", [

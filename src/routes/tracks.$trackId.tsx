@@ -19,10 +19,10 @@ export const Route = createFileRoute("/tracks/$trackId")({
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [{ title: "Unavailable — SDE Prep OS" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "Unavailable - SDE Prep OS" }, { name: "robots", content: "noindex" }],
       };
     }
-    const title = `${loaderData.label} Tracker — SDE Prep OS`;
+    const title = `${loaderData.label} Tracker - SDE Prep OS`;
     return {
       meta: [
         { title },
@@ -164,7 +164,7 @@ function TrackPage() {
                 rel="noopener noreferrer"
                 className="group inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline"
               >
-                <span>React.js — Video Tutorial</span>
+                <span>React.js - Video Tutorial</span>
                 <YouTubeLogoIcon className="h-4 w-4 shrink-0 text-red-600 group-hover:scale-110 transition-transform" />
               </a>
             </div>
@@ -189,7 +189,7 @@ function TrackPage() {
               <div>
                 <span className="text-gray-500 dark:text-zinc-400">Completion: </span>
                 <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                  {isReactVideoSolved ? reactVideoRec?.completed || "Completed" : "—"}
+                  {isReactVideoSolved ? reactVideoRec?.completed || "Completed" : "-"}
                 </span>
               </div>
             </div>

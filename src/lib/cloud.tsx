@@ -8,7 +8,7 @@
  *      If it belongs to a *different* account, back it up and switch to this account's data.
  *   3. Merge (see cloud-sync.ts), then push whatever the database is missing.
  * After that, every local change is pushed shortly after it happens. A failed push leaves the
- * change in localStorage, marks the device as "pending", and is retried — nothing is dropped.
+ * change in localStorage, marks the device as "pending", and is retried - nothing is dropped.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -213,7 +213,7 @@ export function CloudSyncProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       setStatus({
         phase: "pending",
-        message: `Not synced yet — your changes are saved on this device and will be retried. (${message(e)})`,
+        message: `Not synced yet - your changes are saved on this device and will be retried. (${message(e)})`,
       });
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => void push(), RETRY_MS);
@@ -267,7 +267,7 @@ export function CloudSyncProvider({ children }: { children: ReactNode }) {
         offline.current = true;
         setStatus({
           phase: "pending",
-          message: `Working offline — changes are saved on this device and will sync later. (${message(e)})`,
+          message: `Working offline - changes are saved on this device and will sync later. (${message(e)})`,
         });
         timer.current = setTimeout(() => setAttempt((n) => n + 1), RETRY_MS);
         return;

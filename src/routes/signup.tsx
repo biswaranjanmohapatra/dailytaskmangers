@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/signup")({
   head: () => ({
     meta: [
-      { title: `Create account — ${APP_NAME}` },
+      { title: `Create account - ${APP_NAME}` },
       { name: "description", content: `Create a free ${APP_NAME} account to save your progress.` },
     ],
   }),

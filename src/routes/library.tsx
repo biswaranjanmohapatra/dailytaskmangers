@@ -30,13 +30,13 @@ export const Route = createFileRoute("/library")({
       : {},
   head: () => ({
     meta: [
-      { title: `Resource Library — ${APP_NAME}` },
+      { title: `Resource Library - ${APP_NAME}` },
       {
         name: "description",
         content:
           "Curated Java, DBMS, operating systems, computer networks and computer science topics in study order, each linked to a verified GeeksforGeeks or Oracle page.",
       },
-      { property: "og:title", content: `Resource Library — ${APP_NAME}` },
+      { property: "og:title", content: `Resource Library - ${APP_NAME}` },
       {
         property: "og:description",
         content: "Java, DBMS, OS, networking and CS fundamentals with verified learning links.",
@@ -57,7 +57,7 @@ type StatusFilter = (typeof STATUS_FILTERS)[number];
 
 function urlNote(resource: LibraryResource): string | null {
   if (resource.urlStatus === "landing")
-    return "Topic page not verified — opens the subject tutorial";
+    return "Topic page not verified - opens the subject tutorial";
   if (resource.urlStatus === "supplied") return "Link as supplied, not independently checked";
   return null;
 }
@@ -294,7 +294,7 @@ function LibraryPage() {
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           Java, DBMS, operating systems, computer networks and computer science fundamentals in
           study order. Every topic links to a GeeksforGeeks (or Oracle) page that was checked to
-          exist. The &ldquo;suggested first&rdquo; hints are advice only — nothing is locked.
+          exist. The &ldquo;suggested first&rdquo; hints are advice only - nothing is locked.
         </p>
       </Panel>
 

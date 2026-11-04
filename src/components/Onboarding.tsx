@@ -45,8 +45,8 @@ export function Onboarding() {
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight">Plan your 180-day SDE preparation</h1>
           <p className="mt-2 max-w-2xl text-sm text-gray-600 dark:text-zinc-400">
-            Pick a start date and how much time you can study. The app builds a day-by-day roadmap —
-            Java, DSA, SQL, OS, DBMS and networking — with real dates, weekly revision and a
+            Pick a start date and how much time you can study. The app builds a day-by-day roadmap -
+            Java, DSA, SQL, OS, DBMS and networking - with real dates, weekly revision and a
             catch-up buffer. Day 1 is the date you choose; it never restarts when you log in,
             refresh or reopen the app.
           </p>
@@ -73,7 +73,7 @@ export function Onboarding() {
             </label>
             <div className="text-sm">
               <span className="text-xs font-semibold text-gray-600 dark:text-zinc-400">Day 180</span>
-              <p className="mt-1 py-2 font-semibold">{endDate ? prettyDate(endDate) : "—"}</p>
+              <p className="mt-1 py-2 font-semibold">{endDate ? prettyDate(endDate) : "-"}</p>
             </div>
             {startDate !== today && valid && (
               <button
@@ -188,7 +188,7 @@ export function Onboarding() {
           </ol>
           <p className="mt-3 text-xs text-gray-500 dark:text-zinc-500">
             Saturdays are for weekly revision and practice, Sundays for review and catch-up.
-            Topics follow a dependency order, but nothing is ever locked — you can open or complete
+            Topics follow a dependency order, but nothing is ever locked - you can open or complete
             anything at any time.
           </p>
         </section>
@@ -211,7 +211,7 @@ export function Onboarding() {
 
         <p className="text-xs text-gray-500 dark:text-zinc-500">
           There is no account or sign-in. Your plan and progress are saved in this browser only
-          (local storage) and are not synced to other devices — use Settings → Export to keep a
+          (local storage) and are not synced to other devices - use Settings → Export to keep a
           copy.
         </p>
       </main>

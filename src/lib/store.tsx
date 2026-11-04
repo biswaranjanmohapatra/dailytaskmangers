@@ -178,7 +178,7 @@ const KNOWN_STATUSES = new Set<string>([
 ]);
 
 /**
- * Defensive merge — an empty, partial, or corrupted payload can never crash the app.
+ * Defensive merge - an empty, partial, or corrupted payload can never crash the app.
  *
  * It is deliberately *preserving*: records for tracks or ids this build does not know about are
  * kept (a newer or older dataset may still need them), and a record with an unrecognised status

@@ -15,7 +15,7 @@ export type BotReply = { text: string; lines?: string[] };
 
 const has = (q: string, ...words: string[]) => words.some((w) => q.includes(w));
 
-/** Rule-based answers. Every number comes from saved state — nothing is invented. */
+/** Rule-based answers. Every number comes from saved state - nothing is invented. */
 export function askPrepBot(question: string, state: AppState): BotReply {
   const q = question.toLowerCase().trim();
   const today = todayKey();
@@ -26,7 +26,7 @@ export function askPrepBot(question: string, state: AppState): BotReply {
   const trackLines = (keys: string[]) =>
     plan
       .filter((p) => keys.includes(p.track.key))
-      .flatMap((p) => p.items.map((i) => `${p.track.badge} #${i.index} — ${i.name}`));
+      .flatMap((p) => p.items.map((i) => `${p.track.badge} #${i.index} - ${i.name}`));
 
   if (q === "")
     return { text: "Ask me about today's plan, your progress, or your revision queue." };
@@ -37,7 +37,7 @@ export function askPrepBot(question: string, state: AppState): BotReply {
       text: queue.length
         ? `You have ${queue.length} items flagged for revision.`
         : "Your revision queue is empty right now.",
-      lines: queue.slice(0, 12).map((r) => `${r.track.label} — ${r.item.name}`),
+      lines: queue.slice(0, 12).map((r) => `${r.track.label} - ${r.item.name}`),
     };
   }
 
@@ -45,7 +45,7 @@ export function askPrepBot(question: string, state: AppState): BotReply {
     const weak = weakestTracks(state, 3);
     return {
       text: `Your weakest area is ${weak[0]?.track.label ?? "nothing yet"}.`,
-      lines: weak.map((w) => `${w.track.label} — ${w.percent}% done, ${w.remaining} left`),
+      lines: weak.map((w) => `${w.track.label} - ${w.percent}% done, ${w.remaining} left`),
     };
   }
 
@@ -54,7 +54,7 @@ export function askPrepBot(question: string, state: AppState): BotReply {
     const st = stats.find((t) => t.track.key === "striver-a2z")!;
     return {
       text: `Striver A2Z: ${st.done}/${st.total} solved (${st.percent}%). Today's questions:`,
-      lines: lines.length ? lines : ["Nothing scheduled — the sheet is finished."],
+      lines: lines.length ? lines : ["Nothing scheduled - the sheet is finished."],
     };
   }
 
@@ -63,7 +63,7 @@ export function askPrepBot(question: string, state: AppState): BotReply {
     const st = stats.find((t) => t.track.key === "striver-cp")!;
     return {
       text: `Striver CP: ${st.done}/${st.total} solved (${st.percent}%). Today's problems:`,
-      lines: lines.length ? lines : ["Nothing scheduled — the sheet is finished."],
+      lines: lines.length ? lines : ["Nothing scheduled - the sheet is finished."],
     };
   }
 
@@ -99,7 +99,7 @@ export function askPrepBot(question: string, state: AppState): BotReply {
     return {
       text: "BigBinary progress and today's chapters:",
       lines: [
-        ...picked.map((t) => `${t.track.label} — ${t.done}/${t.total} chapters (${t.percent}%)`),
+        ...picked.map((t) => `${t.track.label} - ${t.done}/${t.total} chapters (${t.percent}%)`),
         ...trackLines(keys),
       ],
     };
@@ -123,12 +123,12 @@ export function askPrepBot(question: string, state: AppState): BotReply {
     const pending = plan.flatMap((p) =>
       p.items
         .filter((i) => !state.items[p.track.key]?.[i.id]?.completed)
-        .map((i) => `${p.track.label} — ${i.name}`),
+        .map((i) => `${p.track.label} - ${i.name}`),
     );
     return {
       text: pending.length
         ? `${pending.length} scheduled items are still open today. Anything you skip rolls into tomorrow automatically.`
-        : "Nothing pending today — everything scheduled is done.",
+        : "Nothing pending today - everything scheduled is done.",
       lines: pending.slice(0, 15),
     };
   }
@@ -142,7 +142,7 @@ export function askPrepBot(question: string, state: AppState): BotReply {
   if (has(q, "percent", "progress", "overall", "%")) {
     return {
       text: `Overall you are ${s.overall.percent}% through (${s.overall.done} of ${s.overall.total} tracked items).`,
-      lines: stats.map((t) => `${t.track.label} — ${t.percent}%`),
+      lines: stats.map((t) => `${t.track.label} - ${t.percent}%`),
     };
   }
 
@@ -154,13 +154,13 @@ export function askPrepBot(question: string, state: AppState): BotReply {
 
   if (has(q, "mark", "complete", "update status")) {
     return {
-      text: "Open any tracker or the Today page and pick a status on the item — Solved/Completed updates every counter instantly, and switching back reverses it.",
+      text: "Open any tracker or the Today page and pick a status on the item - Solved/Completed updates every counter instantly, and switching back reverses it.",
     };
   }
 
   if (has(q, "plan", "today", "schedule", "what should i")) {
     return {
-      text: `Plan for ${prettyDate(today)} — target ${fmtHours(s.targetToday)}:`,
+      text: `Plan for ${prettyDate(today)} - target ${fmtHours(s.targetToday)}:`,
       lines: plan.flatMap((p) => p.items.map((i) => `${p.track.label}: ${i.name}`)),
     };
   }

@@ -28,13 +28,13 @@ import { TRACKS } from "@/lib/tracks";
 export const Route = createFileRoute("/plan")({
   head: () => ({
     meta: [
-      { title: "6-Month Plan — SDE Prep OS" },
+      { title: "6-Month Plan - SDE Prep OS" },
       {
         name: "description",
         content:
           "The full day-by-day plan from 28 September 2026 to 28 March 2027, with every sheet question, chapter and topic distributed in order.",
       },
-      { property: "og:title", content: "6-Month Plan — SDE Prep OS" },
+      { property: "og:title", content: "6-Month Plan - SDE Prep OS" },
       {
         property: "og:description",
         content: "Every day of the six-month preparation plan, laid out in order.",

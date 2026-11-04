@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/completed")({
   head: () => ({
     meta: [
-      { title: "Completed Work — SDE Prep OS" },
+      { title: "Completed Work - SDE Prep OS" },
       {
         name: "description",
         content: "Every question, chapter and topic completed across the SDE preparation program.",

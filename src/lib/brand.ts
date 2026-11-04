@@ -1,6 +1,6 @@
 /**
  * Single source of truth for the product identity shown in the UI and in page metadata.
- * (The static files in /public — favicon, manifest, social image — are generated to match.)
+ * (The static files in /public - favicon, manifest, social image - are generated to match.)
  */
 export const APP_NAME = "SDE Prep OS";
 export const APP_SHORT_NAME = "SDE Prep";

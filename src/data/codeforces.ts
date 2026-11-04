@@ -1,4 +1,4 @@
-// Codeforces practice set — real problems derived from the uploaded Striver CP sheet.
+// Codeforces practice set - real problems derived from the uploaded Striver CP sheet.
 // Ratings are intentionally absent: the app never fabricates rating or contest data.
 export type CfProblem = {
   id: string;

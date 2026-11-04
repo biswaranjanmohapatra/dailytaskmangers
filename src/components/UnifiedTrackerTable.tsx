@@ -271,7 +271,7 @@ function getCategoryColor(cat?: string) {
 
 // ─── Difficulty Pill ──────────────────────────────────────────
 export function DifficultyBadge({ difficulty }: { difficulty?: string }) {
-  if (!difficulty || difficulty === "—") return <span className="text-gray-400 text-xs">—</span>;
+  if (!difficulty || difficulty === "-") return <span className="text-gray-400 text-xs">-</span>;
   const isEasy = difficulty.toLowerCase().includes("easy");
   const isMedium = difficulty.toLowerCase().includes("medium");
   const isHard = difficulty.toLowerCase().includes("hard");
@@ -357,7 +357,7 @@ export function UnifiedTrackerTable({
   const difficulties = useMemo(() => {
     const set = new Set<string>();
     items.forEach((item) => {
-      if (item.difficulty && item.difficulty !== "—") set.add(item.difficulty);
+      if (item.difficulty && item.difficulty !== "-") set.add(item.difficulty);
     });
     return ["All Difficulties", ...Array.from(set)];
   }, [items]);
@@ -872,7 +872,7 @@ export function UnifiedTrackerTable({
                       )}
 
                       {!item.tufUrl && !item.lcUrl && !item.ytUrl && !item.tufArticle && (
-                        <span className="text-gray-300 dark:text-zinc-700 text-xs">—</span>
+                        <span className="text-gray-300 dark:text-zinc-700 text-xs">-</span>
                       )}
                     </div>
                   </td>

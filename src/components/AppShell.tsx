@@ -53,7 +53,7 @@ const NAV: { group: string; links: NavLink[] }[] = [
     ],
   },
   {
-    group: "Development — BigBinary",
+    group: "Development - BigBinary",
     links: [
       { to: "/bigbinary", label: "BigBinary Dashboard" },
       { to: "/tracks/$trackId", params: { trackId: "html" }, label: "HTML (15 Ch)" },
@@ -408,7 +408,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Btn variant="outline" size="sm" className="lg:hidden" onClick={() => setMenu((v) => !v)}>
             ☰ Menu
           </Btn>
-          <Link to="/" className="flex items-center gap-2.5" aria-label={`${APP_NAME} — dashboard`}>
+          <Link to="/" className="flex items-center gap-2.5" aria-label={`${APP_NAME} - dashboard`}>
             <span
               aria-hidden="true"
               className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 font-mono text-[11px] font-extrabold text-white shadow-xs"

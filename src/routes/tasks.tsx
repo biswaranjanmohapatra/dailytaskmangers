@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/tasks")({
   head: () => ({
     meta: [
-      { title: "Tasks — SDE Prep OS" },
+      { title: "Tasks - SDE Prep OS" },
       {
         name: "description",
         content:

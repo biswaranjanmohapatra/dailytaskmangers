@@ -7,13 +7,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/projects")({
   head: () => ({
     meta: [
-      { title: "Project Tracker — SDE Prep OS" },
+      { title: "Project Tracker - SDE Prep OS" },
       {
         name: "description",
         content:
           "Track each portfolio project from idea to resume-ready, with stack, repository and demo links.",
       },
-      { property: "og:title", content: "Project Tracker — SDE Prep OS" },
+      { property: "og:title", content: "Project Tracker - SDE Prep OS" },
       { property: "og:description", content: "Portfolio projects from idea to resume-ready." },
     ],
   }),

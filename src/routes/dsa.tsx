@@ -9,13 +9,13 @@ import { getTrack } from "@/lib/tracks";
 export const Route = createFileRoute("/dsa")({
   head: () => ({
     meta: [
-      { title: "DSA Hub — SDE Prep OS" },
+      { title: "DSA Hub - SDE Prep OS" },
       {
         name: "description",
         content:
           "Combined DSA view across Striver A2Z, Striver CP, LeetCode and Codeforces with solved counts by difficulty.",
       },
-      { property: "og:title", content: "DSA Hub — SDE Prep OS" },
+      { property: "og:title", content: "DSA Hub - SDE Prep OS" },
       {
         property: "og:description",
         content: "Striver A2Z, Striver CP, LeetCode and Codeforces in one view.",

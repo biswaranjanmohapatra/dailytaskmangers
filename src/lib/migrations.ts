@@ -185,7 +185,7 @@ export function readMeta(store: KeyValueStore): Meta {
     const parsed = JSON.parse(raw) as Partial<Meta> | null;
     if (parsed && Array.isArray(parsed.history)) return { schema: 1, history: parsed.history };
   } catch {
-    /* ignore — the log is advisory */
+    /* ignore - the log is advisory */
   }
   return { schema: 1, history: [] };
 }

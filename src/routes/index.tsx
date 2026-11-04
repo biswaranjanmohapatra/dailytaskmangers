@@ -33,13 +33,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Dashboard — SDE Prep OS" },
+      { title: "Dashboard - SDE Prep OS" },
       {
         name: "description",
         content:
           "Mission control dashboard for the 6-month SDE preparation plan: live today tasks, daily study metrics, streak tracking, and per-subject progress.",
       },
-      { property: "og:title", content: "Dashboard — SDE Prep OS" },
+      { property: "og:title", content: "Dashboard - SDE Prep OS" },
       {
         property: "og:description",
         content: "Days remaining, hours, streaks and progress across every preparation subject.",
@@ -136,7 +136,7 @@ export function Dashboard() {
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="inline-flex items-center gap-1 rounded-lg border border-amber-500/20 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
-                ⏳ {remaining} Days Remaining
+                {remaining} Days Remaining
               </span>
               <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/20 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
                 🔥 {s.current} Day Streak (Best: {s.longest})
@@ -324,7 +324,7 @@ export function Dashboard() {
                           )}
                         </a>
                       ) : (
-                        <span className="text-gray-300 text-xs">—</span>
+                        <span className="text-gray-300 text-xs">-</span>
                       )}
                     </td>
 
@@ -354,7 +354,7 @@ export function Dashboard() {
                           </a>
                         )}
                         {!task.lcUrl && !task.ytUrl && (
-                          <span className="text-gray-300 text-xs">—</span>
+                          <span className="text-gray-300 text-xs">-</span>
                         )}
                       </div>
                     </td>
@@ -449,7 +449,7 @@ export function Dashboard() {
             </span>
           </div>
           <div className="mt-2 text-2xl font-extrabold font-mono text-amber-700 dark:text-amber-300">
-            {s.marksToday !== undefined ? `${s.marksToday}/100` : "—"}
+            {s.marksToday !== undefined ? `${s.marksToday}/100` : "-"}
           </div>
           <p className="mt-1 text-xs text-amber-600/80 dark:text-amber-400/80">
             {s.completedMonth} items completed this month

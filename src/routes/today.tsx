@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/today")({
   head: () => ({
     meta: [
-      { title: "Today's Plan — SDE Prep OS" },
+      { title: "Today's Plan - SDE Prep OS" },
       {
         name: "description",
         content:
@@ -294,7 +294,7 @@ export function TodayPage() {
                           )}
                         </a>
                       ) : (
-                        <span className="text-gray-300 text-xs">—</span>
+                        <span className="text-gray-300 text-xs">-</span>
                       )}
                     </td>
 
@@ -324,7 +324,7 @@ export function TodayPage() {
                           </a>
                         )}
                         {!task.lcUrl && !task.ytUrl && (
-                          <span className="text-gray-300 text-xs">—</span>
+                          <span className="text-gray-300 text-xs">-</span>
                         )}
                       </div>
                     </td>

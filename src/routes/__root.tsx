@@ -78,11 +78,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${APP_NAME} — ${APP_TAGLINE}` },
+      { title: `${APP_NAME} - ${APP_TAGLINE}` },
       { name: "description", content: APP_DESCRIPTION },
       { name: "theme-color", content: APP_THEME_COLOR },
       { property: "og:site_name", content: APP_NAME },
-      { property: "og:title", content: `${APP_NAME} — ${APP_TAGLINE}` },
+      { property: "og:title", content: `${APP_NAME} - ${APP_TAGLINE}` },
       { property: "og:description", content: APP_DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

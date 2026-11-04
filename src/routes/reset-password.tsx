@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { APP_NAME } from "@/lib/brand";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: `Choose a new password — ${APP_NAME}` }] }),
+  head: () => ({ meta: [{ title: `Choose a new password - ${APP_NAME}` }] }),
   component: ResetPasswordPage,
 });
 

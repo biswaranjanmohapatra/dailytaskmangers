@@ -3,7 +3,7 @@
  *
  * Everything here is a pure function of (start date, hours profile, bundled curriculum data):
  * no clock reads, no randomness, no storage access. That makes the schedule reproducible,
- * testable, and safe to persist — the app stores the *result* and never regenerates it on
+ * testable, and safe to persist - the app stores the *result* and never regenerates it on
  * login, refresh or navigation, only when the user explicitly asks.
  *
  * Shape of a day
@@ -13,7 +13,7 @@
  *
  * Topic order is driven by the dependency data in src/data/library (a topic is only scheduled
  * after the topics it requires). Dependencies shape the *schedule*; they never lock anything
- * in the UI — a learner can still open and complete any topic at any time.
+ * in the UI - a learner can still open and complete any topic at any time.
  */
 
 import { A2Z_PROBLEMS } from "@/data/striverA2z";
@@ -209,7 +209,7 @@ function coreTopicItem(topic: LibraryTopic): CatalogItem {
   const info = subjectInfo(topic.subject);
   return {
     key: libraryKey(topic.id),
-    title: `${info.label} — ${topic.subtopic}`,
+    title: `${info.label} - ${topic.subtopic}`,
     category: SUBJECT_CATEGORY[topic.subject],
     minutes: topic.minutes,
     sub: topic.topic,
@@ -239,7 +239,7 @@ function revisionItems(): CatalogItem[] {
         const id = `rev${cycle.n}-${subject}-${items.length + 1}`;
         items.push({
           key: `roadmap:${id}`,
-          title: `${cycle.label} — ${subjectInfo(subject).label}`,
+          title: `${cycle.label} - ${subjectInfo(subject).label}`,
           category: "Revision",
           minutes: 60,
           sub: chunk.join(" · "),
@@ -262,7 +262,7 @@ function revisionItems(): CatalogItem[] {
   for (let i = 1; i <= 8; i++) {
     out.push({
       key: `roadmap:weak-${i}`,
-      title: `Weak-topic recovery — round ${i}`,
+      title: `Weak-topic recovery - round ${i}`,
       category: "Revision",
       minutes: 45,
       sub: 'Work through every topic marked "Revision Needed" or not yet completed',
@@ -280,7 +280,7 @@ function buildCatalog(): { core: CatalogItem[]; build: CatalogItem[]; iv: Catalo
   const topics = [...LIBRARY_TOPICS].sort((a, b) => a.phase - b.phase || a.order - b.order);
   const core = [...topics.map(coreTopicItem), ...revisionItems()];
 
-  // Build / practice lane — ordered; the first eligible item is taken.
+  // Build / practice lane - ordered; the first eligible item is taken.
   const build: CatalogItem[] = [];
   const push = (item: {
     key: string;
@@ -319,7 +319,7 @@ function buildCatalog(): { core: CatalogItem[]; build: CatalogItem[]; iv: Catalo
     if (p)
       push({
         key: `python:${p.id}`,
-        title: `Python — Ch ${p.number}: ${p.title}`,
+        title: `Python - Ch ${p.number}: ${p.title}`,
         category: "Development",
         minutes: 25,
         sub: "BigBinary Python",
@@ -329,7 +329,7 @@ function buildCatalog(): { core: CatalogItem[]; build: CatalogItem[]; iv: Catalo
     if (s)
       push({
         key: `sql:${s.id}`,
-        title: `SQL — Ch ${s.number}: ${s.title}`,
+        title: `SQL - Ch ${s.number}: ${s.title}`,
         category: "Database",
         minutes: 20,
         sub: "BigBinary SQL",
@@ -339,7 +339,7 @@ function buildCatalog(): { core: CatalogItem[]; build: CatalogItem[]; iv: Catalo
   for (const s of BB_SQL.slice(25, 50)) {
     push({
       key: `sql:${s.id}`,
-      title: `SQL — Ch ${s.number}: ${s.title}`,
+      title: `SQL - Ch ${s.number}: ${s.title}`,
       category: "Database",
       minutes: 20,
       sub: "BigBinary SQL",
@@ -351,7 +351,7 @@ function buildCatalog(): { core: CatalogItem[]; build: CatalogItem[]; iv: Catalo
   for (const s of BB_SQL.slice(50)) {
     push({
       key: `sql:${s.id}`,
-      title: `SQL — Ch ${s.number}: ${s.title}`,
+      title: `SQL - Ch ${s.number}: ${s.title}`,
       category: "Database",
       minutes: 20,
       sub: "BigBinary SQL",
@@ -373,7 +373,7 @@ function buildCatalog(): { core: CatalogItem[]; build: CatalogItem[]; iv: Catalo
   sprints.forEach((what, i) =>
     push({
       key: `roadmap:proj-${i + 1}`,
-      title: `Project sprint ${i + 1} — ${what}`,
+      title: `Project sprint ${i + 1} - ${what}`,
       category: "Project",
       minutes: 60,
       minDay: phaseStartDay(5) + i * 4,
@@ -388,7 +388,7 @@ function buildCatalog(): { core: CatalogItem[]; build: CatalogItem[]; iv: Catalo
   ].forEach((what, i) =>
     push({
       key: `roadmap:polish-${i + 1}`,
-      title: `Project polish ${i + 1} — ${what}`,
+      title: `Project polish ${i + 1} - ${what}`,
       category: "Project",
       minutes: 45,
       minDay: phaseStartDay(6) + i * 4,
@@ -416,7 +416,7 @@ function buildCatalog(): { core: CatalogItem[]; build: CatalogItem[]; iv: Catalo
     questions.forEach((question, i) =>
       iv.push({
         key: `interview:iv-${area}-${i + 1}`,
-        title: `Interview — ${question}`,
+        title: `Interview - ${question}`,
         category: "Interview",
         minutes: 20,
         sub: label,
@@ -439,7 +439,7 @@ const catalog = () => (catalogCache ??= buildCatalog());
 export type DayType = "learn" | "practice" | "review";
 
 /**
- * Saturdays are practice days and Sundays review days — but only once a week has had at least
+ * Saturdays are practice days and Sundays review days - but only once a week has had at least
  * two learning days, so a plan that starts on a weekend still opens with learning.
  */
 export function dayTypesFor(startDate: string, totalDays: number = PLAN_LENGTH_DAYS): DayType[] {
@@ -609,7 +609,7 @@ export function generateRoadmap(options: GenerateOptions): RoadmapSchedule {
       return {
         k: `striver-cp:${p.id}`,
         m: Math.min(45, maxMinutes),
-        t: `Striver CP — ${p.problem}`,
+        t: `Striver CP - ${p.problem}`,
         c: "DSA",
         s: p.topic,
       };
@@ -625,7 +625,7 @@ export function generateRoadmap(options: GenerateOptions): RoadmapSchedule {
       return {
         k: `striver-a2z:${p.id}`,
         m: Math.min(difficultyMinutes(p.difficulty), maxMinutes),
-        t: `Striver A2Z — ${p.name}`,
+        t: `Striver A2Z - ${p.name}`,
         c: "DSA",
         s: p.section,
       };
@@ -693,7 +693,7 @@ export function generateRoadmap(options: GenerateOptions): RoadmapSchedule {
       const cap = budget - dsaFloor;
       let used = 0;
 
-      // Core lane — paced so a phase's topics finish by the end of the phase.
+      // Core lane - paced so a phase's topics finish by the end of the phase.
       const pace = Math.ceil(coreRemaining(phase.n) / learnDaysLeftInPhase(day));
       const coreBudget = Math.min(Math.round(share.core * budget), Math.max(pace, 0));
       credit.core = Math.min(credit.core + coreBudget, coreBudget * 2 + 15);
@@ -746,7 +746,7 @@ export function generateRoadmap(options: GenerateOptions): RoadmapSchedule {
       const revision: RoadmapTaskRef = {
         k: `roadmap:revise-${date}`,
         m: revisionMinutes,
-        t: "Weekly revision — re-do this week's topics from memory",
+        t: "Weekly revision - re-do this week's topics from memory",
         c: "Revision",
         ...(topics.length
           ? { s: topics.slice(0, 6).join(" · ") + (topics.length > 6 ? ` · +${topics.length - 6} more` : "") }
@@ -761,7 +761,7 @@ export function generateRoadmap(options: GenerateOptions): RoadmapSchedule {
         const mock: RoadmapTaskRef = {
           k: `roadmap:mock-${date}`,
           m: lastBlock,
-          t: `${label} — mixed DSA and core CS, strict time limit`,
+          t: `${label} - mixed DSA and core CS, strict time limit`,
           c: "Interview",
           s: "Review every mistake afterwards and mark weak topics as Revision Needed",
         };
@@ -790,7 +790,7 @@ export function generateRoadmap(options: GenerateOptions): RoadmapSchedule {
       const review: RoadmapTaskRef = {
         k: `roadmap:review-${date}`,
         m: reviewMinutes,
-        t: "Weekly review — what got done, what slipped, what next",
+        t: "Weekly review - what got done, what slipped, what next",
         c: "Review",
         s: "Tick off finished items, note weak topics, set next week's focus in the day log",
       };
@@ -800,7 +800,7 @@ export function generateRoadmap(options: GenerateOptions): RoadmapSchedule {
         const weak: RoadmapTaskRef = {
           k: `roadmap:weakspot-${date}`,
           m: weakMinutes,
-          t: "Weak-spot review — notes on topics marked Revision Needed",
+          t: "Weak-spot review - notes on topics marked Revision Needed",
           c: "Revision",
         };
         out.push(weak);
@@ -809,7 +809,7 @@ export function generateRoadmap(options: GenerateOptions): RoadmapSchedule {
       const buffer: RoadmapTaskRef = {
         k: `roadmap:buffer-${date}`,
         m: Math.max(15, Math.min(90, budget - out.reduce((n, r) => n + r.m, 0))),
-        t: "Catch-up buffer — finish anything left unfinished this week",
+        t: "Catch-up buffer - finish anything left unfinished this week",
         c: "Buffer",
         s: "Unfinished tasks also carry forward automatically on the Today page",
       };
@@ -826,7 +826,7 @@ export function generateRoadmap(options: GenerateOptions): RoadmapSchedule {
       const retro: RoadmapTaskRef = {
         k: `roadmap:retro-${date}`,
         m: 30,
-        t: "Plan complete — final retrospective and next steps",
+        t: "Plan complete - final retrospective and next steps",
         c: "Review",
         s: "Write down what to keep practising and what to do after Day 180",
       };

@@ -17,13 +17,13 @@ import { useStore } from "@/lib/store";
 export const Route = createFileRoute("/analytics")({
   head: () => ({
     meta: [
-      { title: "Analytics — SDE Prep OS" },
+      { title: "Analytics - SDE Prep OS" },
       {
         name: "description",
         content:
           "Weekly and monthly analytics: items completed, hours studied, strongest and weakest subjects.",
       },
-      { property: "og:title", content: "Analytics — SDE Prep OS" },
+      { property: "og:title", content: "Analytics - SDE Prep OS" },
       { property: "og:description", content: "Weekly and monthly trends across your preparation." },
     ],
   }),

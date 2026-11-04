@@ -168,7 +168,7 @@ export function dashboardSummary(state: AppState, day = todayKey()) {
   };
 }
 
-/** Lowest-completion track with real work left — used by the dashboard and PrepBot. */
+/** Lowest-completion track with real work left - used by the dashboard and PrepBot. */
 export function weakestTracks(state: AppState, limit = 3): TrackStats[] {
   return allTrackStats(state)
     .filter((s) => s.total > 0)

@@ -11,13 +11,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/calendar")({
   head: () => ({
     meta: [
-      { title: "Calendar — SDE Prep OS" },
+      { title: "Calendar - SDE Prep OS" },
       {
         name: "description",
         content:
           "Month calendar of study history: hours logged, items completed and missed days across the plan.",
       },
-      { property: "og:title", content: "Calendar — SDE Prep OS" },
+      { property: "og:title", content: "Calendar - SDE Prep OS" },
       {
         property: "og:description",
         content: "Study history month by month, with hours and completions.",
@@ -94,7 +94,7 @@ function CalendarPage() {
               >
                 <span className="block font-mono text-xs font-bold">{Number(day.slice(8))}</span>
                 <span className="block font-mono text-[0.6rem] leading-tight">
-                  {completed > 0 ? `✓${completed}` : missed ? "—" : ""}
+                  {completed > 0 ? `✓${completed}` : missed ? "-" : ""}
                 </span>
                 <span className="block font-mono text-[0.55rem] leading-tight opacity-70">
                   {minutes > 0 ? fmtHours(minutes) : ""}

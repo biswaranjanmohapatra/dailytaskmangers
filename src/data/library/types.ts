@@ -2,7 +2,7 @@
  * Resource library data model.
  *
  * The library is static, curated data: topics (what to study) and resources (where to study
- * it). A user's own progress on a topic — learning status, notes, dates — is stored in the
+ * it). A user's own progress on a topic - learning status, notes, dates - is stored in the
  * normal app state under `state.items["library"][topicId]`, so it follows the same rules,
  * migrations and backups as every other tracker.
  */
@@ -17,12 +17,12 @@ export type ResourceType =
 export type Provider = "GeeksforGeeks" | "Oracle";
 
 /**
- * "verified"  — the exact page was found on the provider's own site (fetched, listed on the
+ * "verified"  - the exact page was found on the provider's own site (fetched, listed on the
  *               provider's index page, or returned by a search) and its title recorded in the
  *               verification ledger (see verified-links.ts) on `checkedOn`.
- * "supplied"  — the URL was given in the project brief and is used as supplied; it could not
+ * "supplied"  - the URL was given in the project brief and is used as supplied; it could not
  *               be independently loaded from the build environment.
- * "landing"   — the topic page could not be verified, so the entry points at the verified
+ * "landing"   - the topic page could not be verified, so the entry points at the verified
  *               subject landing page instead and is labelled accordingly in the UI.
  */
 export type UrlStatus = "verified" | "supplied" | "landing";

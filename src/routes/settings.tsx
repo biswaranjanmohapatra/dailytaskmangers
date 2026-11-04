@@ -18,13 +18,13 @@ import { STORAGE_KEY, useStore } from "@/lib/store";
 export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
-      { title: `Settings — ${APP_NAME}` },
+      { title: `Settings - ${APP_NAME}` },
       {
         name: "description",
         content:
           "Manage your 180-day plan and daily hours, theme, and export, import or reset your saved data.",
       },
-      { property: "og:title", content: `Settings — ${APP_NAME}` },
+      { property: "og:title", content: `Settings - ${APP_NAME}` },
       { property: "og:description", content: "Plan, hours, theme and data export or import." },
     ],
   }),
@@ -221,7 +221,7 @@ function PlanPanel({ onMessage }: { onMessage: (text: string) => void }) {
             />
           </label>
           <span className="font-mono text-xs text-muted-foreground">
-            → ends {newStart ? prettyDate(planEndFor(newStart)) : "—"}
+            → ends {newStart ? prettyDate(planEndFor(newStart)) : "-"}
           </span>
           {confirmNew ? (
             <>
@@ -299,7 +299,7 @@ function SettingsPage() {
         <p className="eyebrow">Configuration</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">Settings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Everything is stored in this browser only — there is no account and no sync between
+          Everything is stored in this browser only - there is no account and no sync between
           devices. {lastSaved ? `Last saved: ${lastSaved}.` : ""}
         </p>
       </Panel>
@@ -447,7 +447,7 @@ function SettingsPage() {
         ) : null}
         <BackupList refreshKey={`${message}|${problem}`} />
         <p className="mt-3 text-xs text-muted-foreground">
-          Export regularly — clearing your browser storage removes this data permanently, and it
+          Export regularly - clearing your browser storage removes this data permanently, and it
           is not copied to any server.
         </p>
       </Panel>

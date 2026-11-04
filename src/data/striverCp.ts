@@ -1,4 +1,4 @@
-// Striver CP Sheet — imported verbatim from the uploaded Strivers_CP_Sheet_Fixed.pdf.
+// Striver CP Sheet - imported verbatim from the uploaded Strivers_CP_Sheet_Fixed.pdf.
 // 299 problems across 19 topics, original order, codes and links preserved.
 export type CpProblem = {
   id: string;
