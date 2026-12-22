@@ -39,9 +39,23 @@ state() {
 }
 fail() {
   echo "FAIL: $1" | tee -a "$OUT/summary.txt"
+  show_screen "at the failure" || true
   state || true
   adb exec-out screencap -p >"$OUT/failure.png" || true
   exit 1
+}
+# show_screen <what>: a small screenshot in the log, as text (base64 of a PNG).
+show_screen() {
+  echo "SCREENSHOT $1: $(adb exec-out screencap | python3 -c '
+import base64, struct, sys, zlib
+raw = sys.stdin.buffer.read()
+w, h = struct.unpack("<II", raw[:8])
+px, n = raw[len(raw) - w * h * 4:], 4
+rows = b"".join(b"\0" + b"".join(px[(y * w + x) * 4:(y * w + x) * 4 + 3] for x in range(0, w - n + 1, n)) for y in range(0, h - n + 1, n))
+def part(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+head = struct.pack(">IIBBBBB", w // n, h // n, 8, 2, 0, 0, 0)
+print(base64.b64encode(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", head) + part(b"IDAT", zlib.compress(rows, 9)) + part(b"IEND", b"")).decode())')" || true
 }
 # until_true <seconds> <command...>
 until_true() {
@@ -159,15 +173,18 @@ swipe_away() {
   for try in 1 2 3; do
     adb shell input keyevent KEYCODE_HOME && sleep 3
     adb shell input keyevent KEYCODE_APP_SWITCH && sleep 5
-    adb exec-out screencap -p >"$OUT/recents-$try.png"
-    if read -r x y < <(find_text "DailyTaskManager"); then
-      adb shell input swipe "$x" "$y" "$x" 60 200
-      sleep 4
-    fi
+    show_screen "recent apps, try $try"
+    adb shell uiautomator dump /sdcard/recents.xml 2>&1 | cut -c1-120 || true
+    adb shell cat /sdcard/recents.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"[^>]*bounds="[^"]+"' |
+      sed -E 's/" .*bounds=/" /' | head -12 || true
+    # The card of the last used app fills the middle of the screen.
+    read -r x y < <(find_text "DailyTaskManager") || { x=540; y=1100; }
+    ((y > 700 && y < 1600)) || y=1100
+    adb shell input swipe "$x" "$y" "$x" 100 $((try * 150))
+    sleep 4
     adb shell input keyevent KEYCODE_HOME && sleep 2
     in_recents || return 0
-    echo "    note: swipe $try from ${x:-?},${y:-?} did not remove the app"
-    adb shell dumpsys activity recents | grep -E "Recent #" | cut -c1-160 | head -5
+    echo "    note: swipe $try from $x,$y did not remove the app"
   done
   return 1
 }
@@ -224,7 +241,7 @@ adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$APP" | grep MainActivity >/dev/null || fail "launcher icon"
 pass "app has a launcher entry"
 # Google Play services restarts itself soon after the emulator's start, and Android then closes the
-# apps connected to it. Only for that recorded reason is the app opened again.
+# apps connected to its font provider, which the web view of any app can be. Only for that recorded reason is the app opened again.
 first_screen() {
   on_screen "Plan your 180-day" && return
   if events | grep "am_kill.*$APP.*in dying proc com.google.android.gms" | cut -c1-260; then
