@@ -73,4 +73,7 @@ must allow `https://dailytaskmangers.vercel.app/android-auth.html**`. Email sign
   removed from recent apps, locked, in Doze, with and without exact alarms and permission.
 - `hours`: the hourly reminders of a real plan with the clock moved; restart, update, offline use.
 - `account`: sign-in and synchronization with the website, against a throwaway local Supabase.
+- `real-account`: the same through the website's own Supabase project, as one ordinary test user. Only
+  runs on a pull request labelled `real-account`, with the repository secrets `TEST_EMAIL` and
+  `TEST_PASSWORD`. It refuses accounts older than the test, because they may hold real data.
 - `real-hour` (label the pull request `real-hour`): two full hours with the clock untouched.

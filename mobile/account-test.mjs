@@ -1,20 +1,30 @@
 // Signs in to the same account in the Android app and on the website, and checks that tasks, the
-// streak and the phone's reminders follow. Needs a local Supabase (never the production one), the
-// website built for it on http://localhost:5199, and a phone or emulator with the debug app.
+// streak and the phone's reminders follow. Needs a local Supabase, the website built for it on
+// http://localhost:5199, and a phone or emulator with the debug app.
 //
 //   SUPABASE_URL=... SERVICE_KEY=... node mobile/account-test.mjs [--no-phone]
+//
+// With TEST_EMAIL and TEST_PASSWORD it runs against the website's real Supabase project instead. It
+// then has no more rights than that one user, and refuses an account that may hold real data.
 import { execFileSync } from "node:child_process";
 import { _android, chromium } from "playwright";
 
 const APP = "io.github.biswaranjanmohapatra.dailytaskmanager";
 const SITE = "http://localhost:5199";
-const { SUPABASE_URL, SERVICE_KEY } = process.env;
-if (!/^http:\/\/(localhost|127\.0\.0\.1):/.test(SUPABASE_URL ?? "")) {
+const { SUPABASE_URL, SERVICE_KEY, VITE_SUPABASE_PUBLISHABLE_KEY, TEST_EMAIL, TEST_PASSWORD } =
+  process.env;
+const real = !!TEST_EMAIL;
+if (!real && !/^http:\/\/(localhost|127\.0\.0\.1):/.test(SUPABASE_URL ?? "")) {
   throw new Error("This test creates an account, so it only runs against a local Supabase.");
 }
+/** When the test account was agreed on. An older account belongs to someone and is refused. */
+const REAL_TEST_ACCOUNTS_SINCE = Date.parse("2026-12-22T09:28:00Z");
 const withPhone = !process.argv.includes("--no-phone");
-const email = `test-${Date.now()}@example.com`;
-const password = `Test-${crypto.randomUUID()}`;
+const email = real ? TEST_EMAIL : `test-${Date.now()}@example.com`;
+const password = real ? TEST_PASSWORD : `Test-${crypto.randomUUID()}`;
+const run = Date.now().toString(36);
+const IN_APP = `Added in the app ${run}`;
+const ON_WEBSITE = `Added on the website ${run}`;
 
 const adb = (...args) => execFileSync("adb", args, { encoding: "utf8" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,16 +40,38 @@ async function until(what, check, seconds = 60) {
   throw new Error(`FAIL: ${what} (last: ${String(last).slice(0, 300)})`);
 }
 
-const admin = { apikey: SERVICE_KEY, authorization: `Bearer ${SERVICE_KEY}` };
-const created = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
-  method: "POST",
-  headers: { ...admin, "content-type": "application/json" },
-  body: JSON.stringify({ email, password, email_confirm: true }),
-});
-if (!created.ok) throw new Error(`Could not create the test account: ${await created.text()}`);
-const { id: userId } = await created.json();
+let reader; // the headers for reading the account's rows
+let userId;
+async function readAsTestUser() {
+  const answer = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: VITE_SUPABASE_PUBLISHABLE_KEY, "content-type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const { access_token, user, error_code } = await answer.json();
+  if (!answer.ok) throw new Error(`The test account could not sign in: ${error_code}`);
+  if (!(Date.parse(user.created_at) > REAL_TEST_ACCOUNTS_SINCE)) {
+    throw new Error("This account is older than the test, so it may hold real data. Not touched.");
+  }
+  userId = user.id;
+  reader = { apikey: VITE_SUPABASE_PUBLISHABLE_KEY, authorization: `Bearer ${access_token}` };
+}
+if (real) {
+  await readAsTestUser();
+} else {
+  reader = { apikey: SERVICE_KEY, authorization: `Bearer ${SERVICE_KEY}` };
+  const created = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: { ...reader, "content-type": "application/json" },
+    body: JSON.stringify({ email, password, email_confirm: true }),
+  });
+  if (!created.ok) throw new Error(`Could not create the test account: ${await created.text()}`);
+  userId = (await created.json()).id;
+}
 const rows = async (table) =>
-  (await fetch(`${SUPABASE_URL}/rest/v1/${table}?user_id=eq.${userId}`, { headers: admin })).json();
+  (
+    await fetch(`${SUPABASE_URL}/rest/v1/${table}?user_id=eq.${userId}`, { headers: reader })
+  ).json();
 
 async function signIn(page, secret) {
   await page.goto(`${SITE}/login`);
@@ -87,7 +119,9 @@ pass("a wrong password is refused");
 await signIn(app, password);
 await app.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 30000 });
 await app.goto(`${SITE}/today`);
-await app.getByRole("button", { name: /Start my 180-day roadmap/ }).click({ timeout: 30000 });
+const begin = app.getByRole("button", { name: /Start my 180-day roadmap/ });
+await begin.or(app.getByLabel("Daily streak")).first().waitFor({ timeout: 30000 });
+if (await begin.isVisible()) await begin.click(); // the real test account keeps its plan
 await until("the plan is stored in the account", async () => !!(await rows("user_state"))[0]?.plan);
 await reminders("the plan reached the phone's reminders", (s) => /"pending":\["/.test(s));
 pass(`sign-in in the ${withPhone ? "Android app" : "app page"}; the plan is saved to the account`);
@@ -101,17 +135,17 @@ const start = (page) =>
 if ((await start(web)) !== (await start(app))) throw new Error("FAIL: the two plans differ");
 pass("sign-in on the website shows the same plan");
 
-await addTask(app, "Added in the app");
+await addTask(app, IN_APP);
 await until("the app's task is in the account", async () =>
-  (await rows("tasks")).some((t) => t.title === "Added in the app"),
+  (await rows("tasks")).some((t) => t.title === IN_APP),
 );
 await web.goto(`${SITE}/tasks`);
-await taskRow(web, "Added in the app").waitFor({ timeout: 20000 });
+await taskRow(web, IN_APP).waitFor({ timeout: 20000 });
 pass("a task added in the app appears on the website");
 
-await addTask(web, "Added on the website");
+await addTask(web, ON_WEBSITE);
 await until("the website's task is in the account", async () =>
-  (await rows("tasks")).some((t) => t.title === "Added on the website"),
+  (await rows("tasks")).some((t) => t.title === ON_WEBSITE),
 );
 if (withPhone) {
   // The way a user meets it: the app was in the background and is opened again.
@@ -127,9 +161,7 @@ if (withPhone) {
   adb("shell", "input", "keyevent", "KEYCODE_HOME");
   await sleep(25000);
   adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
-  await reminders("the website's task is in the reminders", (s) =>
-    s.includes("Added on the website"),
-  );
+  await reminders("the website's task is in the reminders", (s) => s.includes(ON_WEBSITE));
   await openApp();
   const seen = await app.evaluate(() => window.seen);
   console.log("    the app's page was:", JSON.stringify(seen));
@@ -139,24 +171,24 @@ if (withPhone) {
 } else {
   await app.goto(`${SITE}/tasks`);
 }
-await taskRow(app, "Added on the website").waitFor({ timeout: 30000 });
+await taskRow(app, ON_WEBSITE).waitFor({ timeout: 30000 });
 pass("a task added on the website appears in the app and its reminders after returning to it");
 
-await taskRow(app, "Added on the website").locator("button").first().click();
+await taskRow(app, ON_WEBSITE).locator("button").first().click();
 await until("the completion is in the account", async () =>
-  (await rows("tasks")).some((t) => t.title === "Added on the website" && t.done),
+  (await rows("tasks")).some((t) => t.title === ON_WEBSITE && t.done),
 );
-await reminders("a finished task left the reminders", (s) => !s.includes("Added on the website"));
+await reminders("a finished task left the reminders", (s) => !s.includes(ON_WEBSITE));
 await web.goto(`${SITE}/tasks`);
 await web.getByRole("button", { name: /Completed/ }).click();
-await taskRow(web, "Added on the website").waitFor({ timeout: 20000 });
+await taskRow(web, ON_WEBSITE).waitFor({ timeout: 20000 });
 pass("a task completed in the app is completed on the website and no longer in the reminders");
 
 await web.getByRole("button", { name: /Open Tasks/ }).click();
-await taskRow(web, "Added in the app").getByTitle("Delete task").click();
+await taskRow(web, IN_APP).getByTitle("Delete task").click();
 await until(
   "the deletion is in the account",
-  async () => !(await rows("tasks")).some((t) => t.title === "Added in the app"),
+  async () => !(await rows("tasks")).some((t) => t.title === IN_APP),
 );
 pass("a deleted task is removed from the account");
 
@@ -185,6 +217,44 @@ await until("the website shows the streak", async () =>
   /1 day\b/.test(await web.getByLabel("Daily streak").innerText()),
 );
 pass("the streak earned in the app shows on the website");
+
+// The whole history, as each side shows it.
+const history = async (page) => {
+  await page.goto(`${SITE}/completed`);
+  await page.getByText(/[1-9]\d* Total Finished/).waitFor({ timeout: 20000 });
+  return page.evaluate(() => document.querySelector("main").innerText);
+};
+await until(
+  "the same history on both sides",
+  async () => (await history(app)) === (await history(web)),
+);
+pass("the app and the website show the same task history");
+
+for (const [name, page] of [
+  ["app", app],
+  ["website", web],
+]) {
+  await page.goto(`${SITE}/today`);
+  await page.getByRole("button", { name: "Sign out" }).first().click();
+  await until("signed out", () =>
+    page.evaluate(() => !Object.keys(localStorage).some((k) => k.endsWith("-auth-token"))),
+  );
+  if (name === "app")
+    await reminders("no reminders while signed out", (s) => !s.includes("snapshot"));
+  await signIn(page, password);
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 30000 });
+  await page.goto(`${SITE}/today`);
+  await until("the streak after signing in again", async () =>
+    /1 day\b/.test(await page.getByLabel("Daily streak").innerText({ timeout: 5000 })),
+  );
+  if (name === "app") await reminders("the reminders are back", (s) => s.includes("snapshot"));
+}
+if (real) await readAsTestUser(); // signing out ends the account's other sessions too
+await until(
+  "the same history after signing in again",
+  async () => (await history(app)) === (await history(web)),
+);
+pass("signing out and in again, in the app and on the website, brings everything back");
 
 if (withPhone) {
   adb("shell", "am", "force-stop", APP);

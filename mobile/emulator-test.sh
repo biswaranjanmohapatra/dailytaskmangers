@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # End-to-end checks on a running emulator (root needed to move the clock). Used by CI.
 # MODE: minutes (default, a reminder every minute), hours (real plan, clock moved, restart, update,
-# offline), real-hour (two full hours, clock untouched) or account (sign-in and sync).
+# offline), real-hour (two full hours, clock untouched), account (sign-in and sync) or real-account
+# (the same through the website's own Supabase project, as a test user).
 set -euo pipefail
 
 APP=io.github.biswaranjanmohapatra.dailytaskmanager
@@ -39,6 +40,7 @@ state() {
 }
 fail() {
   echo "FAIL: $1" | tee -a "$OUT/summary.txt"
+  [ "$MODE" != real-account ] || exit 1 # anyone can read the log; the screen may show the account
   show_screen "at the failure" || true
   state || true
   adb exec-out screencap -p >"$OUT/failure.png" || true
@@ -233,7 +235,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 pass "APK installs"
 
-if [ "$MODE" = account ]; then
+if [[ "$MODE" = *account ]]; then
   adb reverse tcp:24321 tcp:24321
   node mobile/account-test.mjs || fail "account test"
   healthy
