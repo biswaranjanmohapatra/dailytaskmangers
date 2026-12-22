@@ -317,6 +317,13 @@ if [ "$MODE" = real-hour ]; then
 fi
 
 if [ "$MODE" = minutes ]; then
+# At midnight in India the open website rightly replaces the test plan with the new day's, so start after it.
+LEFT=$((86400 - ($(date +%s) + 19800) % 86400))
+if ((LEFT < 1500)); then
+  echo "    note: waiting $LEFT s for the new day in India"
+  sleep $((LEFT + 60))
+fi
+
 # Accelerated: a reminder every minute, same scheduling and delivery code as the hourly one.
 minute_plan 6 true
 clear_log
