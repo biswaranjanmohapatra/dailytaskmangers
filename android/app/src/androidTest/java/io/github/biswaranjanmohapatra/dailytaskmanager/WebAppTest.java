@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -55,6 +56,25 @@ public class WebAppTest {
         throw new AssertionError("Never true: " + condition + "\nPage: " + js("document.body.innerText.slice(0,600)"));
     }
 
+    /**
+     * The emulator's own home screen often hangs after its start, and Android's dialog about it would
+     * take the touch meant for the app. Presses "Wait", unless it is this app that hangs.
+     */
+    private void answerSystemDialog() throws Exception {
+        for (int i = 0; i < 10; i++) {
+            AccessibilityNodeInfo window = InstrumentationRegistry.getInstrumentation().getUiAutomation().getRootInActiveWindow();
+            if (window == null || !"android".contentEquals(window.getPackageName())) {
+                return;
+            }
+            assertTrue("The app hangs", window.findAccessibilityNodeInfosByText("DailyTaskManager").isEmpty());
+            for (AccessibilityNodeInfo wait : window.findAccessibilityNodeInfosByText("Wait")) {
+                wait.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+            }
+            Thread.sleep(500);
+        }
+        throw new AssertionError("A system dialog stays in front of the app");
+    }
+
     /** A real touch: Chromium leaves pages opened by scripted clicks out of the back history. */
     private void tap(String element) throws Exception {
         js(element + ".scrollIntoView({block:'center'})");
@@ -70,6 +90,7 @@ public class WebAppTest {
             still = next.equals(place) ? still + 1 : 0;
             place = next;
         }
+        answerSystemDialog();
         String[] point = place.split(",");
         int[] origin = new int[2];
         scenario.onActivity((a) -> a.getBridge().getWebView().getLocationOnScreen(origin));

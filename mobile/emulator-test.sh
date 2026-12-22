@@ -140,7 +140,7 @@ plan_stored() { adb shell cat "/data/data/$APP/shared_prefs/reminders.xml" 2>/de
 logged() { adb logcat -d -s Reminders | grep -- "$1" >/dev/null; }
 clear_log() { healthy; adb logcat -c; adb logcat -c -b main -b events; }
 events() { adb logcat -d -b events; }
-# Error dialogs are switched off, so a hang or crash of our app is looked up in Android's records.
+# A hang or crash of our app may show no dialog, so it is looked up in Android's records.
 healthy() {
   if events | grep -E "(am_anr|am_crash).*$APP"; then fail "the app hung or crashed"; fi
 }
@@ -226,11 +226,8 @@ until_true 60 curl -sf -o /dev/null http://127.0.0.1:5199/today || fail "local w
 until_true 120 rooted || fail "no root access to the emulator"
 adb reverse tcp:5199 tcp:5199
 # On a slow emulator "app isn't responding" dialogs of other apps would cover the screen.
-# The emulator's own home screen often hangs after its start, and the dialog about it takes the taps
-# meant for the app. Android only reads this setting when its configuration changes, hence night mode.
+# This setting does not stop all of them: answer_dialogs, and WebAppTest itself, press "Wait".
 adb shell settings put global hide_error_dialogs 1
-adb shell cmd uimode night yes >/dev/null && sleep 2
-adb shell cmd uimode night no >/dev/null && sleep 2
 
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
