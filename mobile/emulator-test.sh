@@ -157,10 +157,17 @@ close_app() {
   until_true 60 closed || fail "app could not be closed"
 }
 launch() { adb shell am start -W -n "$APP/.MainActivity" >/dev/null; }
+# The connection can drop while the emulator is still settling after its start.
+rooted() {
+  [ "$(timeout 20 adb shell id -u 2>/dev/null | tr -d '\r')" = 0 ] && return
+  timeout 20 adb root >/dev/null 2>&1 || true
+  timeout 20 adb wait-for-device || true
+  return 1
+}
 ready() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
 
 until_true 60 curl -sf -o /dev/null http://127.0.0.1:5199/today || fail "local website did not start"
-adb root >/dev/null && adb wait-for-device
+until_true 120 rooted || fail "no root access to the emulator"
 adb reverse tcp:5199 tcp:5199
 # On a slow emulator "app isn't responding" dialogs of other apps would cover the screen.
 adb shell settings put global hide_error_dialogs 1
@@ -352,7 +359,7 @@ adb reboot
 sleep 10
 adb wait-for-device
 until_true 240 ready || fail "emulator did not reboot"
-adb root >/dev/null && adb wait-for-device
+until_true 120 rooted || fail "no root access to the emulator"
 until_true 180 alarm_set || fail "reminder alarm after reboot"
 adb shell settings put global auto_time 0
 close_app
