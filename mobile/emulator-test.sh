@@ -6,7 +6,7 @@ APP=io.github.biswaranjanmohapatra.dailytaskmanager
 OUT=emulator-results
 mkdir -p "$OUT"
 
-npx vite dev --port 5199 --host 127.0.0.1 >"$OUT/site.log" 2>&1 &
+PORT=5199 HOST=127.0.0.1 node .output/server/index.mjs >"$OUT/site.log" 2>&1 &
 SITE=$!
 finish() {
   adb logcat -d >"$OUT/logcat.txt" 2>/dev/null || true
@@ -17,6 +17,9 @@ trap finish EXIT
 pass() { echo "PASS: $1" | tee -a "$OUT/summary.txt"; }
 # What the phone knows about our reminders; printed when a check fails.
 state() {
+  echo "--- screen: $(adb shell dumpsys window | grep -E "mCurrentFocus" | tr -s ' ')"
+  adb shell uiautomator dump /sdcard/ui.xml || true
+  adb shell cat /sdcard/ui.xml | grep -oE '(text|content-desc)="[^"]+"[^>]*bounds="[^"]+"' | sed -E 's/" .*bounds=/" /' | head -40 || true
   echo "--- phone clock: $(adb shell TZ=Asia/Kolkata date)"
   echo "--- alarms"
   adb shell dumpsys alarm | grep -A 8 "$APP" | head -60 || true
@@ -98,6 +101,8 @@ ready() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" =
 until_true 60 curl -sf -o /dev/null http://127.0.0.1:5199/today || fail "local website did not start"
 adb root >/dev/null && adb wait-for-device
 adb reverse tcp:5199 tcp:5199
+# On a slow emulator "app isn't responding" dialogs of other apps would cover the screen.
+adb shell settings put global hide_error_dialogs 1
 
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
