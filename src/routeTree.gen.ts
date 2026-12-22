@@ -30,6 +30,8 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as TodayRouteImport } from './routes/today'
+import { Route as ApiLeetcodeRouteImport } from './routes/api.leetcode'
+import { Route as ApiTimeRouteImport } from './routes/api.time'
 import { Route as TracksTrackIdRouteImport } from './routes/tracks.$trackId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -137,6 +139,16 @@ const TodayRoute = TodayRouteImport.update({
   path: '/today',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLeetcodeRoute = ApiLeetcodeRouteImport.update({
+  id: '/api/leetcode',
+  path: '/api/leetcode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTimeRoute = ApiTimeRouteImport.update({
+  id: '/api/time',
+  path: '/api/time',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TracksTrackIdRoute = TracksTrackIdRouteImport.update({
   id: '/tracks/$trackId',
   path: '/tracks/$trackId',
@@ -165,6 +177,8 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/tasks': typeof TasksRoute
   '/today': typeof TodayRoute
+  '/api/leetcode': typeof ApiLeetcodeRoute
+  '/api/time': typeof ApiTimeRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
 }
 export interface FileRoutesByTo {
@@ -189,6 +203,8 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/tasks': typeof TasksRoute
   '/today': typeof TodayRoute
+  '/api/leetcode': typeof ApiLeetcodeRoute
+  '/api/time': typeof ApiTimeRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
 }
 export interface FileRoutesById {
@@ -214,6 +230,8 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/tasks': typeof TasksRoute
   '/today': typeof TodayRoute
+  '/api/leetcode': typeof ApiLeetcodeRoute
+  '/api/time': typeof ApiTimeRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
 }
 export interface FileRouteTypes {
@@ -240,6 +258,8 @@ export interface FileRouteTypes {
     | '/signup'
     | '/tasks'
     | '/today'
+    | '/api/leetcode'
+    | '/api/time'
     | '/tracks/$trackId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -264,6 +284,8 @@ export interface FileRouteTypes {
     | '/signup'
     | '/tasks'
     | '/today'
+    | '/api/leetcode'
+    | '/api/time'
     | '/tracks/$trackId'
   id:
     | '__root__'
@@ -288,6 +310,8 @@ export interface FileRouteTypes {
     | '/signup'
     | '/tasks'
     | '/today'
+    | '/api/leetcode'
+    | '/api/time'
     | '/tracks/$trackId'
   fileRoutesById: FileRoutesById
 }
@@ -313,6 +337,8 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   TasksRoute: typeof TasksRoute
   TodayRoute: typeof TodayRoute
+  ApiLeetcodeRoute: typeof ApiLeetcodeRoute
+  ApiTimeRoute: typeof ApiTimeRoute
   TracksTrackIdRoute: typeof TracksTrackIdRoute
 }
 
@@ -465,6 +491,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TodayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/leetcode': {
+      id: '/api/leetcode'
+      path: '/api/leetcode'
+      fullPath: '/api/leetcode'
+      preLoaderRoute: typeof ApiLeetcodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/time': {
+      id: '/api/time'
+      path: '/api/time'
+      fullPath: '/api/time'
+      preLoaderRoute: typeof ApiTimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tracks/$trackId': {
       id: '/tracks/$trackId'
       path: '/tracks/$trackId'
@@ -497,6 +537,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   TasksRoute: TasksRoute,
   TodayRoute: TodayRoute,
+  ApiLeetcodeRoute: ApiLeetcodeRoute,
+  ApiTimeRoute: ApiTimeRoute,
   TracksTrackIdRoute: TracksTrackIdRoute,
 }
 export const routeTree = rootRouteImport

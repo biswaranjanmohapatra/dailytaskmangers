@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 
 import { addDays, isInPlan, isWeekend, prettyDate, todayKey, weekdayName } from "@/lib/date";
 import { getTodayPlanForDate, getDailyTargetHours, type TodayTask } from "@/lib/plan";
@@ -15,6 +15,7 @@ import {
   YouTubeLogoIcon,
   ExternalLinkIcon,
 } from "@/components/UnifiedTrackerTable";
+import { StreakPanel } from "@/components/StreakPanel";
 import { NoteModal } from "@/components/NoteModal";
 import { cn } from "@/lib/utils";
 
@@ -33,8 +34,16 @@ export const Route = createFileRoute("/today")({
 });
 
 export function TodayPage() {
-  const { state, patchDay, logMinutes, setItemStatus } = useStore();
+  const { state, today, patchDay, logMinutes, setItemStatus } = useStore();
   const [day, setDay] = useState(todayKey());
+  // At midnight a page showing "today" moves on to the new day; other days stay put.
+  const shownToday = useRef(day);
+  useEffect(() => {
+    const next = todayKey();
+    const previous = shownToday.current;
+    shownToday.current = next;
+    if (next !== previous) setDay((d) => (d === previous ? next : d));
+  }, [today]);
   const [noteTarget, setNoteTarget] = useState<TodayTask | null>(null);
 
   // Deterministic, fixed 5-task list with carry-forward lifecycle for the date
@@ -155,6 +164,8 @@ export function TodayPage() {
           </div>
         </div>
       </div>
+
+      <StreakPanel />
 
       {/* ─── Celebratory Banner When All Tasks Completed ──── */}
       {allCompleted && (

@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { android, isAndroidApp } from "./android";
 import { getSupabase, supabaseConfigured } from "./supabase";
 
 export type AuthResult = { ok: true; message?: string } | { ok: false; error: string };
@@ -192,6 +193,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Only same-site paths are allowed as the return destination.
         const path = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
         try {
+          if (isAndroidApp()) {
+            const { data, error } = await supabase.auth.signInWithOAuth({
+              provider: "google",
+              options: {
+                redirectTo: `${origin()}/android-auth.html?next=${encodeURIComponent(path)}`,
+                skipBrowserRedirect: true,
+              },
+            });
+            if (error) return fail(error);
+            await android.openAuth(data.url);
+            return { ok: true };
+          }
           const { error } = await supabase.auth.signInWithOAuth({
             provider: "google",
             options: { redirectTo: `${origin()}${path}` },

@@ -346,6 +346,52 @@ export function CloudSyncProvider({ children }: { children: ReactNode }) {
     else setAttempt((n) => n + 1);
   }, [push]);
 
+  // Coming back to the tab or app: pick up what was done on another device in the meantime.
+  // Skipped while this device still has unsent changes; the merge never deletes unsent work.
+  const refreshing = useRef(false);
+  const refresh = useCallback(async () => {
+    const sb = getSupabase();
+    const account = readyFor.current;
+    if (!sb || !account || refreshing.current || pushing.current) return;
+    if (!isEmptyDiff(diffRows(baseline.current, toRows(stateRef.current)))) return;
+    refreshing.current = true;
+    try {
+      const snap = await fetchSnapshot(sb, account);
+      const local = stateRef.current;
+      const changedHere = !isEmptyDiff(diffRows(baseline.current, toRows(local)));
+      if (readyFor.current !== account || pushing.current || changedHere) return;
+      const raw = fromSnapshot(snap);
+      if (!raw) return;
+      const cloud = normalize(raw);
+      const meta = readMeta();
+      const next = mergeStates(local, cloud, {
+        pending: false,
+        syncedTaskIds: new Set(meta.syncedTaskIds),
+        deletedTaskIds: new Set(meta.deletedTaskIds),
+      });
+      baseline.current = toRows(cloud);
+      writeMeta({ ...meta, syncedTaskIds: snap.tasks.map((t) => t.id) });
+      if (JSON.stringify(next) !== JSON.stringify(local)) {
+        stateRef.current = next;
+        adoptState(next, { backup: false });
+      }
+    } catch {
+      /* offline: the next return or edit tries again */
+    } finally {
+      refreshing.current = false;
+    }
+  }, [adoptState]);
+
+  useEffect(() => {
+    let hiddenAt = 0;
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 15_000) void refresh();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [refresh]);
+
   // Retry as soon as the connection comes back.
   useEffect(() => {
     window.addEventListener("online", retry);

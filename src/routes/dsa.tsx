@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { DsaProfiles } from "@/components/DsaProfiles";
 import { Bar, Chip, Panel, SectionHead, Stat } from "@/components/ui/primitives";
 import { todayKey, weekDays, monthDays } from "@/lib/date";
 import { countIn, countOn, trackStats } from "@/lib/stats";
@@ -54,6 +55,8 @@ function DsaPage() {
         <Stat label="Solved this month" value={countIn(state, monthDays(today))} accent="sky" />
         <Stat label="Remaining" value={total - done} accent="coral" />
       </div>
+
+      <DsaProfiles />
 
       <SectionHead title="By source" />
       <div className="grid gap-3 md:grid-cols-2">

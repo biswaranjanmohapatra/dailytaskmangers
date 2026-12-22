@@ -42,6 +42,16 @@ import {
   normalizeHours,
 } from "./roadmap";
 import { isDoneStatus, type ItemStatus } from "./tracks";
+import {
+  normalizeNotifications,
+  normalizeProfiles,
+  normalizeStreak,
+  type NotificationPrefs,
+  type ProfilePrefs,
+  type StreakPrefs,
+} from "./tracking-prefs";
+import type { StreakDay } from "./streak";
+import { onClockChange, syncClock } from "./clock";
 
 export const STORAGE_KEY = PRIMARY_KEY;
 export const STATE_VERSION = CURRENT_STATE_VERSION;
@@ -100,12 +110,18 @@ export type DayLog = {
   /** Self-assessed marks out of 100 for the day. */
   marks?: number | undefined;
   note?: string | undefined;
+  /** Whether the day counted towards the streak; written only on the day itself. */
+  streak?: StreakDay | undefined;
 };
 
 export type Settings = {
   slots: HourSlot[];
   weeklyTargetMinutes: number;
   theme: "light" | "dark";
+  /** Absent until first changed; read through the normalize* helpers, which fill in defaults. */
+  notifications?: NotificationPrefs | undefined;
+  streak?: StreakPrefs | undefined;
+  profiles?: ProfilePrefs | undefined;
 };
 
 export type AppState = {
@@ -233,6 +249,11 @@ export function normalize(raw: unknown, now: string = new Date().toISOString()):
         ? input.settings.weeklyTargetMinutes
         : base.settings.weeklyTargetMinutes,
     theme: input.settings?.theme === "dark" ? "dark" : "light",
+    ...(input.settings?.notifications
+      ? { notifications: normalizeNotifications(input.settings.notifications) }
+      : {}),
+    ...(input.settings?.streak ? { streak: normalizeStreak(input.settings.streak) } : {}),
+    ...(input.settings?.profiles ? { profiles: normalizeProfiles(input.settings.profiles) } : {}),
   };
 
   // The plan is never invented for someone who has data: a payload that has progress but no
@@ -275,6 +296,8 @@ type Ctx = {
   hydrated: boolean;
   lastSaved: string | null;
   storage: StorageStatus;
+  /** Today in Asia/Kolkata. Part of the context so screens re-render when the day changes. */
+  today: string;
   setItemStatus: (trackKey: string, itemId: string, status: ItemStatus) => void;
   patchItem: (trackKey: string, itemId: string, patch: Partial<ItemRecord>) => void;
   record: (trackKey: string, itemId: string) => ItemRecord | undefined;
@@ -292,7 +315,7 @@ type Ctx = {
   /** Backs up first, then clears progress and returns to onboarding. */
   resetState: () => ActionResult;
   /** Backs up the stored copy, then replaces everything with a state merged from the cloud. */
-  adoptState: (next: AppState) => ActionResult;
+  adoptState: (next: AppState, options?: { backup?: boolean }) => ActionResult;
   /** First-run: pick a start date and daily hours, generate the 180-day roadmap. */
   completeOnboarding: (input: { startDate?: string; hours?: Partial<HoursProfile> }) => ActionResult;
   /** Regenerates the days after today for new hours; earlier days stay exactly as they were. */
@@ -345,6 +368,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [lastSaved, setLastSaved] = useState<string | null>(null);
   const [storage, setStorage] = useState<StorageStatus>({ kind: "loading" });
+  const [today, setToday] = useState(() => localDateKey());
 
   const storeRef = useRef<KeyValueStore | null>(null);
   /** Latest state, so actions can validate synchronously instead of inside an updater. */
@@ -352,16 +376,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   stateRef.current = state;
   /** Saving is switched off while the original payload could not be read. */
   const persistEnabled = useRef(true);
-  /** Only changes made through the store's own actions are ever written back. */
-  const dirty = useRef(false);
+  /**
+   * States produced by the store's own actions: only these are ever written back. Marking the
+   * state itself (not a shared flag) keeps an update made while another one is being saved.
+   */
+  const unsaved = useRef(new WeakSet<AppState>());
 
   // Point the calendar at this user's plan *during render*, so every consumer reads the right
   // window in the same pass (the call is idempotent and cheap when nothing changed).
   if (state.plan) configurePlan(state.plan.startDate, state.plan.endDate);
 
   const update = useCallback((fn: (prev: AppState) => AppState) => {
-    dirty.current = true;
-    setState(fn);
+    setState((prev) => {
+      const next = fn(prev);
+      if (next !== prev) unsaved.current.add(next);
+      return next;
+    });
   }, []);
 
   const hydrate = useCallback(() => {
@@ -412,7 +442,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         });
         break;
     }
-    dirty.current = false;
     setHydrated(true);
   }, []);
 
@@ -422,8 +451,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // Write back only user-driven changes, and only when it is safe to.
   useEffect(() => {
-    if (!hydrated || !dirty.current || !persistEnabled.current) return;
-    dirty.current = false;
+    if (!hydrated || !unsaved.current.has(state) || !persistEnabled.current) return;
     const result = persistState(storeRef.current, state);
     if (result.ok) {
       setLastSaved(new Date().toLocaleTimeString());
@@ -436,7 +464,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [state, hydrated]);
 
-  // Adopt changes made in another tab (never marks the state dirty, so nothing is echoed back).
+  // Adopt changes made in another tab (not marked as unsaved, so nothing is echoed back).
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY || event.newValue === null || !persistEnabled.current) return;
@@ -457,6 +485,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("dark", state.settings.theme === "dark");
   }, [state.settings.theme]);
 
+  // Follow the Asia/Kolkata day: re-read the server time on return, and roll over at midnight.
+  useEffect(() => {
+    const refresh = () => setToday(localDateKey());
+    const onVisible = () => {
+      refresh();
+      if (document.visibilityState === "visible") void syncClock();
+    };
+    const off = onClockChange(refresh);
+    const timer = window.setInterval(refresh, 30_000);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onVisible);
+    void syncClock();
+    return () => {
+      off();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onVisible);
+    };
+  }, []);
+
   const stamp = () => new Date().toISOString();
 
   const setItemStatus = useCallback(
@@ -465,7 +513,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const track = prev.items[trackKey] ?? {};
         const existing = track[itemId];
         if (existing?.status === status) return prev;
-        const now = todayKey(new Date());
+        const now = todayKey();
         const at = stamp();
         const done = isDoneStatus(status);
         const next: ItemRecord = {
@@ -633,8 +681,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [update]);
 
   const adoptState = useCallback(
-    (next: AppState): ActionResult => {
-      if (!backupBeforeChange(storeRef.current, stamp())) {
+    (next: AppState, options?: { backup?: boolean }): ActionResult => {
+      if (options?.backup !== false && !backupBeforeChange(storeRef.current, stamp())) {
         return {
           ok: false,
           error: "Could not back up the data on this device first, so it was not replaced.",
@@ -774,6 +822,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       hydrated,
       lastSaved,
       storage,
+      today,
       setItemStatus,
       patchItem,
       record,
@@ -800,6 +849,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       hydrated,
       lastSaved,
       storage,
+      today,
       setItemStatus,
       patchItem,
       record,

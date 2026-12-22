@@ -36,3 +36,9 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Android release signing (never commit)
+*.jks
+*.keystore
+keystore.properties
+emulator-results

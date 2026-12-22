@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DailyTaskManager</string>
+    <string name="channel_daily">Daily task reminders</string>
+    <string name="channel_hourly">Funny hourly reminders</string>
+    <string name="channel_dsa">DSA reminders</string>
+    <string name="offline_title">No internet connection</string>
+    <string name="offline_text">Your tasks load as soon as you are back online. Reminders keep working.</string>
+    <string name="retry">Try again</string>
+    <string name="connection_lost">You are offline. Changes are saved on this phone and sync later.</string>
+    <string name="press_back_again">Press back again to leave</string>
+</resources>

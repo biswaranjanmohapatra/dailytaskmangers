@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import { Btn, Chip, Panel, SectionHead, Stat, inputClass } from "@/components/ui/primitives";
+import { NotificationSettings } from "@/components/NotificationSettings";
+import { android, isAndroidApp } from "@/lib/android";
 import { APP_NAME } from "@/lib/brand";
 import { addDays, dayNumber, localDateKey, planEndFor, prettyDate, todayKey } from "@/lib/date";
 import { BACKUP_PREFIX, listBackupKeys } from "@/lib/migrations";
@@ -38,6 +40,11 @@ const PLAN_SOURCE_LABEL: Record<string, string> = {
 };
 
 function download(filename: string, text: string) {
+  if (isAndroidApp()) {
+    // Web views cannot save blob: links, so the app opens Android's "save file" screen.
+    void android.saveFile(filename, text).catch(() => undefined);
+    return;
+  }
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
@@ -305,6 +312,8 @@ function SettingsPage() {
       </Panel>
 
       <PlanPanel onMessage={(text) => { setProblem(null); setMessage(text); }} />
+
+      <NotificationSettings />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Weekday target" value={fmtHours(weekday)} accent="sky" />

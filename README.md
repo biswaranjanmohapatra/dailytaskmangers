@@ -21,3 +21,8 @@ npx tsx --test tests/*.test.ts   # unit tests
 - Saved data is versioned and migrated without losing progress; a backup copy is written
   before any upgrade or reset.
 - In development builds, `window.__sdeStorage.inspect()` prints a redacted storage report.
+
+## Android app
+
+The installable app is on the [releases page](https://github.com/biswaranjanmohapatra/dailytaskmangers/releases/latest).
+Source and build steps: [mobile/README.md](mobile/README.md).

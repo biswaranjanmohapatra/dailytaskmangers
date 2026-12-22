@@ -426,6 +426,21 @@ export function planMode(state: AppState): "roadmap" | "roadmap-missing" | "lega
   return "legacy";
 }
 
+/**
+ * The state with items finished on `dayKey` still open. Choosing the day's list from it keeps the
+ * list fixed all day: a finished task stays visible instead of being replaced from the backlog.
+ */
+function asOfDayStart(state: AppState, dayKey: string): AppState {
+  const items: AppState["items"] = {};
+  for (const [track, records] of Object.entries(state.items)) {
+    const kept = Object.entries(records).filter(
+      ([, rec]) => !(isDoneStatus(rec.status) && rec.completed === dayKey),
+    );
+    items[track] = Object.fromEntries(kept);
+  }
+  return { ...state, items };
+}
+
 export type TodayPlan = { tasks: TodayTask[]; overdueTotal: number; mode: ReturnType<typeof planMode> };
 
 /**
@@ -433,7 +448,8 @@ export type TodayPlan = { tasks: TodayTask[]; overdueTotal: number; mode: Return
  *  - 180-day roadmap users: the day's scheduled tasks plus unfinished earlier tasks.
  *  - Everyone else (the original fixed plan): the original 4-slot plan with carry-forward.
  */
-export function getTodayPlan(dayKey: string, state: AppState): TodayPlan {
+export function getTodayPlan(dayKey: string, current: AppState): TodayPlan {
+  const state = asOfDayStart(current, dayKey);
   const mode = planMode(state);
   if (mode === "roadmap") {
     const { tasks, overdueTotal } = roadmapTodayPlan(

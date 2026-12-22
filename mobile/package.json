@@ -1,0 +1,15 @@
+{
+  "name": "dailytaskmanager-android",
+  "private": true,
+  "description": "Android app shell for DailyTaskManager. Kept apart from the website's package.json.",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

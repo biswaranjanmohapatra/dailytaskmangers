@@ -6,6 +6,8 @@
  * window that every pre-onboarding version of this app used, so existing users keep their
  * original start date when their saved data is migrated.
  */
+import { istDateKey } from "./clock";
+
 export const LEGACY_START_DATE = "2026-09-28";
 export const LEGACY_END_DATE = "2027-03-28";
 
@@ -45,9 +47,9 @@ export function isValidDateKey(value: unknown): value is string {
   return toKey(parseKey(value)) === value;
 }
 
-/** The user's local calendar date (device time zone), as YYYY-MM-DD. */
-export function localDateKey(now: Date = new Date()): string {
-  return toKey(now);
+/** Today's calendar date in Asia/Kolkata (see clock.ts), as YYYY-MM-DD. */
+export function localDateKey(now?: Date): string {
+  return now ? toKey(now) : istDateKey();
 }
 
 /** Last day of a plan that starts on `startDate` and runs for `totalDays` days inclusive. */
@@ -165,8 +167,8 @@ export function monthLabel(key: string): string {
 }
 
 /** Today clamped into the plan window, so the app is usable before/after the window. */
-export function todayKey(now: Date = new Date()): string {
-  const k = toKey(now);
+export function todayKey(now?: Date): string {
+  const k = localDateKey(now);
   if (k < START_DATE) return START_DATE;
   if (k > END_DATE) return END_DATE;
   return k;

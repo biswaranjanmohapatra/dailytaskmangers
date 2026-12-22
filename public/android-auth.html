@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Returning to DailyTaskManager</title>
+  </head>
+  <body style="font-family: system-ui, sans-serif; text-align: center; padding: 20vh 24px">
+    <p>Signed in. Returning to the app…</p>
+    <p><a id="open" href="#">Open DailyTaskManager</a></p>
+    <script>
+      // Hands Google's one-time code back to the Android app. The code is useless without the
+      // PKCE verifier, which never leaves the app that started the sign-in.
+      var link = document.getElementById("open");
+      link.href = "dailytaskmanager://auth" + location.search;
+      location.replace(link.href);
+    </script>
+  </body>
+</html>

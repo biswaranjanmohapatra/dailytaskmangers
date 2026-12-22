@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#2563EB</color>
+    <color name="splash_background">#0B1220</color>
+    <color name="colorPrimary">@color/brand</color>
+    <color name="colorPrimaryDark">@color/splash_background</color>
+    <color name="colorAccent">@color/brand</color>
+</resources>

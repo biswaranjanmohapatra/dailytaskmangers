@@ -1,7 +1,10 @@
-import { ALL_DAYS, addDays, monthKey, todayKey, weekDays } from "./date";
+import { ALL_DAYS, monthKey, todayKey, weekDays } from "./date";
 import { dayTargetMinutes, weekTargetMinutes } from "./plan";
 import type { AppState } from "./store";
+import { streaks } from "./streak";
 import { TRACKS, type Track, isAttemptedStatus, isDoneStatus, needsRevision } from "./tracks";
+
+export { streaks };
 
 export type TrackStats = {
   track: Track;
@@ -115,32 +118,6 @@ export function loggedMinutes(state: AppState, dayKey: string): number {
 
 export function loggedMinutesIn(state: AppState, days: string[]): number {
   return days.reduce((s, d) => s + loggedMinutes(state, d), 0);
-}
-
-/** A day counts for the streak when something was completed or hours were logged. */
-export function isActiveDay(state: AppState, dayKey: string): boolean {
-  return countOn(state, dayKey) > 0 || loggedMinutes(state, dayKey) > 0;
-}
-
-export function streaks(state: AppState): { current: number; longest: number } {
-  const today = todayKey();
-  let current = 0;
-  let cursor = today;
-  while (isActiveDay(state, cursor)) {
-    current += 1;
-    cursor = addDays(cursor, -1);
-  }
-  let longest = 0;
-  let run = 0;
-  for (const day of ALL_DAYS) {
-    if (isActiveDay(state, day)) {
-      run += 1;
-      longest = Math.max(longest, run);
-    } else {
-      run = 0;
-    }
-  }
-  return { current, longest: Math.max(longest, current) };
 }
 
 export function dashboardSummary(state: AppState, day = todayKey()) {

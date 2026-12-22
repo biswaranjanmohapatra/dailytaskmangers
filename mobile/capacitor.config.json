@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.biswaranjanmohapatra.dailytaskmanager",
+  "appName": "DailyTaskManager",
+  "webDir": "www",
+  "server": {
+    "url": "https://dailytaskmangers.vercel.app/today",
+    "cleartext": false
+  },
+  "android": {
+    "path": "../android",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

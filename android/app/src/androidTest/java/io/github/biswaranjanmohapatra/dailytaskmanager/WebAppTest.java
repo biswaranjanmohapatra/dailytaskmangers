@@ -1,0 +1,124 @@
+package io.github.biswaranjanmohapatra.dailytaskmanager;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
+
+import android.Manifest;
+import android.os.Build;
+import android.webkit.WebView;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+/**
+ * Drives the real website inside the app: plan, finish tasks, streak, reminders. Runs only against
+ * a local copy of the site (see .github/workflows/android.yml), never against real accounts.
+ */
+@RunWith(AndroidJUnit4.class)
+public class WebAppTest {
+
+    private ActivityScenario<MainActivity> scenario;
+
+    private String js(String expression) throws Exception {
+        AtomicReference<String> result = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        scenario.onActivity((a) -> {
+            WebView web = a.getBridge().getWebView();
+            web.evaluateJavascript("(function(){try{return String(" + expression + ")}catch(e){return 'ERR '+e}})()", (r) -> {
+                result.set(r);
+                done.countDown();
+            });
+        });
+        assertTrue("JavaScript timed out", done.await(10, TimeUnit.SECONDS));
+        String r = result.get();
+        return r != null && r.startsWith("\"") ? r.substring(1, r.length() - 1) : r;
+    }
+
+    private void waitFor(String condition) throws Exception {
+        for (int i = 0; i < 120; i++) {
+            if ("true".equals(js(condition))) {
+                return;
+            }
+            Thread.sleep(500);
+        }
+        throw new AssertionError("Never true: " + condition + "\nPage: " + js("document.body.innerText.slice(0,600)"));
+    }
+
+    @Test
+    public void planTasksStreakAndReminders() throws Exception {
+        if (Build.VERSION.SDK_INT >= 33) {
+            InstrumentationRegistry.getInstrumentation()
+                .getUiAutomation()
+                .grantRuntimePermission(
+                    InstrumentationRegistry.getInstrumentation().getTargetContext().getPackageName(),
+                    Manifest.permission.POST_NOTIFICATIONS
+                );
+        }
+        scenario = ActivityScenario.launch(MainActivity.class);
+        AtomicReference<String> url = new AtomicReference<>();
+        scenario.onActivity((a) -> url.set(a.getBridge().getAppUrl()));
+        assumeTrue(url.get().startsWith("http://localhost"));
+
+        waitFor("window.Capacitor.isNativePlatform() && document.body.innerText.length > 50");
+        String start = "[...document.querySelectorAll('button')].find(b=>/start my/i.test(b.textContent))";
+        waitFor("!!(" + start + "||document.querySelector('[aria-label=\"Daily streak\"]'))");
+        js(start + "&&" + start + ".click()");
+        waitFor("!!document.querySelector('[aria-label=\"Daily streak\"]')");
+        waitFor("document.querySelectorAll('tbody tr').length > 0");
+
+        // The unfinished plan reached the native scheduler.
+        for (int i = 0; i < 40 && ReminderScheduler.nextAt(context()) == null; i++) {
+            Thread.sleep(250);
+        }
+        assertNotNull(ReminderScheduler.nextAt(context()));
+        String pending = store();
+        assertTrue(pending, pending.contains("\"pending\":[\""));
+
+        // Finish every task of the day.
+        String open = "[...document.querySelectorAll('tbody tr')].find(r=>!/emerald/.test(r.className))";
+        for (int i = 0; i < 80 && "true".equals(js("!!(" + open + ")")); i++) {
+            js(open + ".querySelector('button').click()");
+            Thread.sleep(150);
+        }
+        waitFor("/100%/.test(document.querySelector('[aria-label=\"Daily streak\"]').innerText)");
+        waitFor("/1 day\\b/.test(document.querySelector('[aria-label=\"Daily streak\"]').innerText)");
+
+        // Nothing is left today, so the next reminder is on a later day.
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < 40 && sameDay(ReminderScheduler.nextAt(context()), now); i++) {
+            Thread.sleep(250);
+        }
+        assertTrue(!sameDay(ReminderScheduler.nextAt(context()), now));
+
+        // Progress survives closing the app; back navigation returns to the previous page.
+        scenario.recreate();
+        waitFor("/100%/.test((document.querySelector('[aria-label=\"Daily streak\"]')||{}).innerText||'')");
+        js("[...document.querySelectorAll('button')].find(b=>/Menu/.test(b.textContent)).click()");
+        waitFor("!!document.querySelector('.fixed a[href=\"/settings\"]')");
+        js("document.querySelector('.fixed a[href=\"/settings\"]').click()");
+        waitFor("location.pathname==='/settings' && /Notifications allowed/i.test(document.body.innerText)");
+        scenario.onActivity((a) -> a.getOnBackPressedDispatcher().onBackPressed());
+        waitFor("location.pathname==='/today'");
+        assertEquals("1", js("JSON.parse(localStorage['sde-planner-v1']).settings.streak.best"));
+    }
+
+    private static boolean sameDay(Long at, long now) {
+        // A midnight reminder belongs to the day before it.
+        return at != null && ReminderPlanner.dayAt(at - 1).equals(ReminderPlanner.dayAt(now));
+    }
+
+    private static android.content.Context context() {
+        return InstrumentationRegistry.getInstrumentation().getTargetContext();
+    }
+
+    private static String store() {
+        return context().getSharedPreferences("reminders", 0).getString("snapshot", "");
+    }
+}

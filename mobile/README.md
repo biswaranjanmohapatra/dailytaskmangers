@@ -1,0 +1,69 @@
+# DailyTaskManager for Android
+
+A Capacitor app around the live website, with native reminders. Website changes appear in the app
+without a new APK; only changes under `android/` or `mobile/` need one.
+
+| Part | Where |
+| --- | --- |
+| Android project | `android/` |
+| Capacitor config (site address, app ID) | `mobile/capacitor.config.json` |
+| When and what to remind | `ReminderPlanner.java` |
+| Alarms, notifications, history | `ReminderScheduler.java` |
+| Functions the website can call | `DailyTaskPlugin.java` and `src/lib/android.ts` |
+| Streak rules | `src/lib/streak.ts` |
+
+## Build
+
+Needs Node 24, JDK 21 and the Android SDK (`ANDROID_HOME`).
+
+```bash
+cd mobile && npm ci && npx cap sync android
+```
+
+```bash
+cd android && ./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+The debug APK is `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Signed release
+
+1. Create a key once and keep it safe. Updates install only when signed with the same key.
+
+   ```bash
+   keytool -genkeypair -v -keystore dailytaskmanager.jks -alias dailytaskmanager -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+2. Create `android/keystore.properties` (ignored by Git, like the keystore):
+
+   ```properties
+   storeFile=/full/path/to/dailytaskmanager.jks
+   storePassword=...
+   keyAlias=dailytaskmanager
+   keyPassword=...
+   ```
+
+3. Raise `versionCode` and `versionName` in `android/app/build.gradle`, then run
+   `./gradlew assembleRelease`. The APK is `android/app/build/outputs/apk/release/app-release.apk`.
+
+## How reminders work
+
+- The website sends the app the settings and the unfinished tasks of the next 14 days.
+- The app keeps one Android alarm for the next useful reminder, checks the tasks again when it
+  rings, and plans the following one. It also re-plans after a reboot, an app update and a clock or
+  time zone change, and every six hours in case the phone dropped the alarm.
+- Alarms are inexact on purpose: Android may deliver a few minutes late, more on phones with strict
+  battery managers. An hourly reminder over 45 minutes late is skipped.
+- Tasks finished on another device are known to the phone after the app is next opened. Changing
+  that needs server push (Firebase Cloud Messaging), which is not set up.
+
+## Google sign-in
+
+Google does not allow sign-in inside an app's web view, so it opens in the browser and returns
+through `public/android-auth.html`. In Supabase, Authentication > URL Configuration > Redirect URLs
+must allow `https://dailytaskmangers.vercel.app/android-auth.html**`. Email sign-in needs nothing.
+
+## Tests
+
+`.github/workflows/android.yml` builds the APK and runs `mobile/emulator-test.sh` on an emulator:
+install, plan, tasks, streak, a real reminder with the app closed, reboot, update and offline use.
