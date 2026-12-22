@@ -274,7 +274,10 @@ adb exec-out screencap -p >"$OUT/1-first-screen.png"
 make_plan() {
   plan_stored && return
   answer_dialogs
-  tap_text "Start my 180-day roadmap" || scroll_down
+  if ! tap_text "Start my 180-day roadmap"; then
+    # The part below the button is visible: a slow screen made the test scroll past it.
+    if on_screen "What the 180 days look like"; then adb shell input swipe 540 900 540 1500 600; else scroll_down; fi
+  fi
   sleep 3
   plan_stored
 }
