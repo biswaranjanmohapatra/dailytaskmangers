@@ -30,8 +30,12 @@ state() {
   adb shell dumpsys notification --noredact | grep "NotificationRecord(" | head -10 || true
   echo "--- stored reminders"
   adb shell cat "/data/data/$APP/shared_prefs/reminders.xml" | cut -c1-900 || true
+  echo "--- what Android did with the app"
+  adb logcat -d -b events | grep -E "am_|wm_" | grep "$APP" | tail -40 | cut -c1-260 || true
+  echo "--- crashes"
+  adb logcat -d -b crash | tail -40 | cut -c1-260 || true
   echo "--- log"
-  adb logcat -d | grep -iE "$APP|Reminders|AlarmManager|AndroidRuntime" | tail -40 | cut -c1-300 || true
+  adb logcat -d | grep -iE "$APP|Reminders|Capacitor|ActivityTaskManager|lowmemorykiller" | grep -v "AppsFilter" | tail -50 | cut -c1-300 || true
 }
 fail() {
   echo "FAIL: $1" | tee -a "$OUT/summary.txt"
@@ -172,7 +176,7 @@ close_app() {
   sleep 3
   until_true 60 closed || fail "app could not be closed"
 }
-launch() { adb shell am start -W -n "$APP/.MainActivity" >/dev/null; }
+launch() { adb shell am start -W -n "$APP/.MainActivity" | grep -E "Status|LaunchState|Error|Warning" | tr '\n' ' ' && echo; }
 # The connection can drop while the emulator is still settling after its start.
 rooted() {
   [ "$(timeout 20 adb shell id -u 2>/dev/null | tr -d '\r')" = 0 ] && return
