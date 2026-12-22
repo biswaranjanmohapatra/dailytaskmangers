@@ -153,15 +153,23 @@ started_for_alarm() {
   events | grep "am_proc_start.*$APP.*ReminderReceiver" | tail -1 | cut -c1-200 | sed 's/^/    /'
   events | grep "am_proc_start.*$APP.*ReminderReceiver" >/dev/null || fail "$1: the app was not started for the alarm"
 }
+# Swipes the app's card out of the recent apps, as a person would.
 swipe_away() {
-  adb shell input keyevent KEYCODE_HOME && sleep 2
-  adb shell input keyevent KEYCODE_APP_SWITCH && sleep 4
-  adb exec-out screencap -p >"$OUT/recents.png"
-  local w h
-  read -r w h < <(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1 | tr x ' ')
-  adb shell input swipe $((w / 2)) $((h / 2)) $((w / 2)) $((h / 20)) 150
-  sleep 3
-  adb shell input keyevent KEYCODE_HOME
+  local x y try
+  for try in 1 2 3; do
+    adb shell input keyevent KEYCODE_HOME && sleep 3
+    adb shell input keyevent KEYCODE_APP_SWITCH && sleep 5
+    adb exec-out screencap -p >"$OUT/recents-$try.png"
+    if read -r x y < <(find_text "DailyTaskManager"); then
+      adb shell input swipe "$x" "$y" "$x" 60 200
+      sleep 4
+    fi
+    adb shell input keyevent KEYCODE_HOME && sleep 2
+    in_recents || return 0
+    echo "    note: swipe $try from ${x:-?},${y:-?} did not remove the app"
+    adb shell dumpsys activity recents | grep -E "Recent #" | cut -c1-160 | head -5
+  done
+  return 1
 }
 in_recents() { adb shell dumpsys activity recents | grep -E "Recent #[0-9]+:.*$APP" >/dev/null; }
 # Plans a reminder for each of the next minutes through the production scheduler (debug build only).
@@ -215,8 +223,20 @@ adb shell pm clear "$APP" >/dev/null
 adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$APP" | grep MainActivity >/dev/null || fail "launcher icon"
 pass "app has a launcher entry"
+# Google Play services restarts itself soon after the emulator's start, and Android then closes the
+# apps connected to it. Only for that recorded reason is the app opened again.
+first_screen() {
+  on_screen "Plan your 180-day" && return
+  if events | grep "am_kill.*$APP.*in dying proc com.google.android.gms" | cut -c1-260; then
+    echo "    note: closed by a restart of Google Play services; opening the app again"
+    adb logcat -c -b events
+    launch
+  fi
+  return 1
+}
+adb logcat -c -b events
 launch
-until_true 90 on_screen "Plan your 180-day" || fail "first screen"
+until_true 120 first_screen || fail "first screen"
 adb exec-out screencap -p >"$OUT/1-first-screen.png"
 # As a person would: scroll to the button, tap it. It may be drawn before the page reacts to it.
 make_plan() {
@@ -280,7 +300,7 @@ delivered DAILY 1 170 "1-minute reminder, app in the background"
 launch && sleep 4
 minute_plan 8 true
 in_recents || fail "the app is missing from recent apps before the swipe"
-swipe_away
+swipe_away || fail "the app could not be swiped away"
 in_recents && fail "the app is still in recent apps after the swipe"
 until_true 60 closed || fail "app could not be closed"
 clear_log
