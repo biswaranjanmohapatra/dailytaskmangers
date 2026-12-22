@@ -58,12 +58,19 @@ public class WebAppTest {
     /** A real touch: Chromium leaves pages opened by scripted clicks out of the back history. */
     private void tap(String element) throws Exception {
         js(element + ".scrollIntoView({block:'center'})");
-        Thread.sleep(500);
-        String[] point = js(
+        String centre =
             "(function(r){return (r.x+r.width/2)*devicePixelRatio+','+(r.y+r.height/2)*devicePixelRatio})(" +
-                element +
-                ".getBoundingClientRect())"
-        ).split(",");
+            element +
+            ".getBoundingClientRect())";
+        // The page still moves while it loads: tap only what has stayed in place for a second.
+        String place = js(centre);
+        for (int i = 0, still = 0; i < 40 && still < 4; i++) {
+            Thread.sleep(250);
+            String next = js(centre);
+            still = next.equals(place) ? still + 1 : 0;
+            place = next;
+        }
+        String[] point = place.split(",");
         int[] origin = new int[2];
         scenario.onActivity((a) -> a.getBridge().getWebView().getLocationOnScreen(origin));
         float x = origin[0] + Float.parseFloat(point[0]);

@@ -28,6 +28,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false # keep downloads for the next run; Maven limits repeated ones
       - run: npm ci && npx cap sync android
         working-directory: mobile
       - run: ./gradlew testDebugUnitTest lintDebug assembleDebug
@@ -58,6 +60,8 @@ jobs:
         with: { node-version: 24 }
       - uses: oven-sh/setup-bun@v2
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false # keep downloads for the next run; Maven limits repeated ones
       - name: Allow hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

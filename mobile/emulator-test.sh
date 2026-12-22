@@ -382,6 +382,11 @@ adb shell settings put global auto_time 0
 close_app
 clear_log
 set_india_time "$((H - 1)):59:00"
+# Moving the clock by hours also makes the 6-hour watchdog due. It runs now, before the full hour, so
+# that the reminder has to come from the alarm.
+JOB=$(adb shell dumpsys jobscheduler | grep "JOB #.*$APP" | grep -oE "/[0-9]+:" | head -1 | tr -d '/:' || true)
+[ -z "$JOB" ] || adb shell cmd jobscheduler run -f "$APP" "$JOB" || true
+until_true 25 logged "run reason=watchdog" || echo "    note: the watchdog did not run before the hour"
 logged "shown HOURLY" && fail "hourly reminder came before the hour"
 before_delivery HOURLY
 delivered HOURLY 2 900 "$H:00 hourly reminder of the real plan, app closed"
