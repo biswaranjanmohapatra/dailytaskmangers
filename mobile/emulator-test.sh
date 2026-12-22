@@ -116,8 +116,14 @@ pass "app has a launcher entry"
 launch
 until_true 90 on_screen "Start my 180-day roadmap" || fail "first screen"
 adb exec-out screencap -p >"$OUT/1-first-screen.png"
-tap_text "Start my 180-day roadmap"
-until_true 60 plan_stored || fail "the plan did not reach the reminder scheduler"
+# The button is visible before the page reacts to it, so tap again while it is still there.
+make_plan() {
+  plan_stored && return
+  on_screen "Start my 180-day roadmap" && tap_text "Start my 180-day roadmap"
+  sleep 3
+  plan_stored
+}
+until_true 120 make_plan || fail "the plan did not reach the reminder scheduler"
 alarm_set || fail "reminder alarm after making a plan"
 adb exec-out screencap -p >"$OUT/2-today.png"
 pass "making a plan schedules a reminder"
