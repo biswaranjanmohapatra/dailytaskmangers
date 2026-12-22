@@ -7,6 +7,10 @@ import static org.junit.Assume.assumeTrue;
 
 import android.Manifest;
 import android.os.Build;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -49,6 +53,29 @@ public class WebAppTest {
             Thread.sleep(500);
         }
         throw new AssertionError("Never true: " + condition + "\nPage: " + js("document.body.innerText.slice(0,600)"));
+    }
+
+    /** A real touch: Chromium leaves pages opened by scripted clicks out of the back history. */
+    private void tap(String element) throws Exception {
+        js(element + ".scrollIntoView({block:'center'})");
+        Thread.sleep(500);
+        String[] point = js(
+            "(function(r){return (r.x+r.width/2)*devicePixelRatio+','+(r.y+r.height/2)*devicePixelRatio})(" +
+                element +
+                ".getBoundingClientRect())"
+        ).split(",");
+        int[] origin = new int[2];
+        scenario.onActivity((a) -> a.getBridge().getWebView().getLocationOnScreen(origin));
+        float x = origin[0] + Float.parseFloat(point[0]);
+        float y = origin[1] + Float.parseFloat(point[1]);
+        long down = SystemClock.uptimeMillis();
+        for (int action : new int[] { MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP }) {
+            MotionEvent event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0);
+            event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+            assertTrue(InstrumentationRegistry.getInstrumentation().getUiAutomation().injectInputEvent(event, true));
+            event.recycle();
+            Thread.sleep(60);
+        }
     }
 
     @Test
@@ -100,11 +127,11 @@ public class WebAppTest {
         // Progress survives closing the app; back navigation returns to the previous page.
         scenario.recreate();
         waitFor("/100%/.test((document.querySelector('[aria-label=\"Daily streak\"]')||{}).innerText||'')");
-        js("[...document.querySelectorAll('button')].find(b=>/Menu/.test(b.textContent)).click()");
+        tap("[...document.querySelectorAll('button')].find(b=>/Menu/.test(b.textContent))");
         waitFor("!!document.querySelector('.fixed a[href=\"/settings\"]')");
-        js("document.querySelector('.fixed a[href=\"/settings\"]').click()");
+        tap("document.querySelector('.fixed a[href=\"/settings\"]')");
         waitFor("location.pathname==='/settings' && /Notifications allowed/i.test(document.body.innerText)");
-        scenario.onActivity((a) -> a.getOnBackPressedDispatcher().onBackPressed());
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
         waitFor("location.pathname==='/today'");
         assertEquals("1", js("JSON.parse(localStorage['sde-planner-v1']).settings.streak.best"));
     }
