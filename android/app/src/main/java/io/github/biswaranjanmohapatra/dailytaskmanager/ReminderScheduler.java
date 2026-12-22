@@ -350,7 +350,7 @@ final class ReminderScheduler {
     /** @param ringing repeats the alarm sound until the user reacts, at most {@link #RING_MS} */
     private static boolean showAlarm(Context context, ReminderPlanner.Message message, boolean ringing) {
         String channel = channel(ReminderPlanner.Kind.ALARM);
-        Intent stop = new Intent(context, ReminderReceiver.class).setAction(ACTION_STOP);
+        Intent stop = button(context, ACTION_STOP);
         NotificationCompat.Builder builder = builder(context, channel, message, "/today")
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setSilent(!ringing)
@@ -359,8 +359,7 @@ final class ReminderScheduler {
         if (!ringing) {
             return post(context, ALARM_ID, channel, builder);
         }
-        Intent gone = new Intent(context, ReminderReceiver.class)
-            .setAction(ACTION_GONE)
+        Intent gone = button(context, ACTION_GONE)
             .putExtra(EXTRA_AT, System.currentTimeMillis())
             .putExtra(EXTRA_TITLE, message.title())
             .putExtra(EXTRA_TEXT, message.text());
@@ -384,13 +383,12 @@ final class ReminderScheduler {
             .setOnlyAlertOnce(silent)
             .addAction(0, context.getString(R.string.start), openApp(context, pick.path(), HOURLY_ID));
         if (picks.size() > 1) {
-            Intent another = new Intent(context, ReminderReceiver.class)
-                .setAction(ACTION_ANOTHER)
+            Intent another = button(context, ACTION_ANOTHER)
                 .putExtra(EXTRA_DAY, day.toString())
                 .putExtra(EXTRA_INDEX, index);
             builder.addAction(0, context.getString(R.string.another), PendingIntent.getBroadcast(context, 0, another, FLAGS));
         }
-        Intent later = new Intent(context, ReminderReceiver.class).setAction(ACTION_LATER).putExtra(EXTRA_DAY, day.toString());
+        Intent later = button(context, ACTION_LATER).putExtra(EXTRA_DAY, day.toString());
         builder.addAction(0, context.getString(R.string.later), PendingIntent.getBroadcast(context, 0, later, FLAGS));
         if (!post(context, HOURLY_ID, channel, builder)) {
             return false;
@@ -407,6 +405,11 @@ final class ReminderScheduler {
         if (id != 0) {
             NotificationManagerCompat.from(context).cancel(id);
         }
+    }
+
+    /** Android delivers other broadcasts with a delay while the phone is busy; a button must act at once. */
+    private static Intent button(Context context, String action) {
+        return new Intent(context, ReminderReceiver.class).setAction(action).addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
     }
 
     /** @param dismiss the notification to remove then, or 0 */
