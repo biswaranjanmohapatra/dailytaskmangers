@@ -13,7 +13,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-pr-${{ github.event.number || github.ref }}
+  # Per commit: a new push must not cancel a real-hour test of the previous one.
+  group: android-${{ github.event.pull_request.head.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -69,13 +70,15 @@ jobs:
           mkdir "$RUNNER_TEMP/supabase" && cd "$RUNNER_TEMP/supabase"
           npm init -y >/dev/null && npm install supabase@3.7.0
           npx supabase init --force
+          # The default ports are in the range Linux uses for outgoing connections and may be taken.
+          sed -i -E 's/\b54(32[0-9])\b/24\1/' supabase/config.*
           mkdir -p supabase/migrations && cp "$GITHUB_WORKSPACE"/supabase/migrations/* supabase/migrations/
           npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
           npx supabase status -o json | python3 -c '
           import json, sys
           keys = json.loads(sys.stdin.read())
-          print("VITE_SUPABASE_URL=http://localhost:54321")
-          print("SUPABASE_URL=http://localhost:54321")
+          print("VITE_SUPABASE_URL=http://localhost:24321")
+          print("SUPABASE_URL=http://localhost:24321")
           print("VITE_SUPABASE_PUBLISHABLE_KEY=" + keys["PUBLISHABLE_KEY"])
           print("SERVICE_KEY=" + keys["SECRET_KEY"])' >>"$GITHUB_ENV"
           cd "$GITHUB_WORKSPACE/mobile" && npm ci && npm install --no-save playwright@1.63.0 && npx playwright install chromium

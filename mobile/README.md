@@ -3,14 +3,14 @@
 A Capacitor app around the live website, with native reminders. Website changes appear in the app
 without a new APK; only changes under `android/` or `mobile/` need one.
 
-| Part | Where |
-| --- | --- |
-| Android project | `android/` |
-| Capacitor config (site address, app ID) | `mobile/capacitor.config.json` |
-| When and what to remind | `ReminderPlanner.java` |
-| Alarms, notifications, history | `ReminderScheduler.java` |
-| Functions the website can call | `DailyTaskPlugin.java` and `src/lib/android.ts` |
-| Streak rules | `src/lib/streak.ts` |
+| Part                                    | Where                                           |
+| --------------------------------------- | ----------------------------------------------- |
+| Android project                         | `android/`                                      |
+| Capacitor config (site address, app ID) | `mobile/capacitor.config.json`                  |
+| When and what to remind                 | `ReminderPlanner.java`                          |
+| Alarms, notifications, history          | `ReminderScheduler.java`                        |
+| Functions the website can call          | `DailyTaskPlugin.java` and `src/lib/android.ts` |
+| Streak rules                            | `src/lib/streak.ts`                             |
 
 ## Build
 

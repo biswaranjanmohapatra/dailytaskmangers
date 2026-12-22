@@ -170,7 +170,7 @@ adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-android
 pass "APK installs"
 
 if [ "$MODE" = account ]; then
-  adb reverse tcp:54321 tcp:54321
+  adb reverse tcp:24321 tcp:24321
   node mobile/account-test.mjs || fail "account test"
   pass "sign-in and synchronization between the app and the website"
   exit 0
