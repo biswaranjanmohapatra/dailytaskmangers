@@ -50,12 +50,20 @@ export function DailyTracker() {
       return;
     }
     if (!ready) return;
-    const timer = setTimeout(
-      () =>
-        void android.sync(buildReminderSnapshot(state, today)).then(askOnce).catch(console.error),
-      300,
-    );
-    return () => clearTimeout(timer);
+    let sent = false;
+    const send = () => {
+      if (sent) return;
+      sent = true;
+      void android.sync(buildReminderSnapshot(state, today)).then(askOnce).catch(console.error);
+    };
+    const timer = setTimeout(send, 300);
+    // Leaving the app may be the last moment this page runs.
+    const onHide = () => document.visibilityState === "hidden" && send();
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onHide);
+    };
   }, [ready, signedOut, state, today]);
 
   useEffect(() => {
