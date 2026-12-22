@@ -383,16 +383,27 @@ clear_log
 before_delivery DAILY 1
 delivered DAILY 1 170 "1-minute reminder, exact alarms switched off again, app closed"
 
-# Finishing the tasks cancels what was planned and removes what is visible.
+# Finishing the tasks cancels what was planned and removes what is visible. The test plan covers today
+# and tomorrow; for a day without a plan the app keeps one alarm, its "open the app" reminder.
+alarms_today() {
+  adb shell dumpsys alarm | python3 -c '
+import re, sys, time
+app, now, dump = sys.argv[1], int(sys.argv[2]), sys.stdin.read()
+at = re.findall(r"#\d+: Alarm\{\S+ type 0 origWhen (\d+) [^}]*" + re.escape(app) + r"\}\s+tag=\*walarm\*:" + re.escape(app) + r"/\.ReminderReceiver", dump)
+print(sum(int(t) < (now + 86400) * 1000 for t in at))' "$APP" "$(adb shell date +%s | tr -d '\r')"
+}
 minute_plan 2 true
+sleep 2
+[ "$(alarms_today)" = 2 ] || fail "no alarm for today before the tasks were completed"
+notified 1 || fail "no visible notification before the tasks were completed"
 minute_plan 2 false
 sleep 2
-[ "$(alarms)" = 0 ] || fail "alarm left after all tasks were completed"
+[ "$(alarms_today)" = 0 ] || fail "alarm left for today after all tasks were completed"
 notified 1 && fail "notification left after all tasks were completed"
 clear_log
 sleep 130
 events | grep "notification_enqueue.*$APP" >/dev/null && fail "a reminder came after all tasks were completed"
-pass "completing the tasks cancels the alarm and the visible reminder, and none came in 2 minutes"
+pass "completing the tasks cancels today's alarms and the visible reminder, and none came in 2 minutes"
 
 adb shell pm revoke "$APP" android.permission.POST_NOTIFICATIONS
 clear_log
