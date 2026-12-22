@@ -92,6 +92,16 @@ public class DailyTaskPlugin extends Plugin {
         open(call, new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
     }
 
+    @PluginMethod
+    public void openExactAlarmSettings(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 31) {
+            call.resolve(); // always allowed there
+            return;
+        }
+        Uri app = Uri.fromParts("package", getContext().getPackageName(), null);
+        open(call, new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, app));
+    }
+
     private void open(PluginCall call, Intent intent) {
         try {
             getActivity().startActivity(intent);
@@ -170,6 +180,7 @@ public class DailyTaskPlugin extends Plugin {
         return new JSObject()
             .put("permission", permission())
             .put("batteryOptimized", !power.isIgnoringBatteryOptimizations(getContext().getPackageName()))
+            .put("exactAlarms", ReminderScheduler.canBeExact(getContext()))
             .put("appVersion", BuildConfig.VERSION_NAME)
             .put("nextAt", next == null ? JSONObject.NULL : next)
             .put("history", ReminderScheduler.history(getContext()));

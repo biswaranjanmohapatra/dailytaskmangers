@@ -49,11 +49,13 @@ The debug APK is `android/app/build/outputs/apk/debug/app-debug.apk`.
 ## How reminders work
 
 - The website sends the app the settings and the unfinished tasks of the next 14 days.
-- The app keeps one Android alarm for the next useful reminder, checks the tasks again when it
+- The app keeps an Android alarm for the next useful reminder, checks the tasks again when it
   rings, and plans the following one. It also re-plans after a reboot, an app update and a clock or
   time zone change, and every six hours in case the phone dropped the alarm.
-- Alarms are inexact on purpose: Android may deliver a few minutes late, more on phones with strict
-  battery managers. An hourly reminder over 45 minutes late is skipped.
+- With "Alarms & reminders" access (Settings page of the app, "Allow on-time reminders") alarms are
+  exact. Without it Android may be about 10 minutes late, and up to 45 when the phone lies unused.
+  Strict battery managers can delay either kind. An hourly reminder over 45 minutes late is skipped.
+- To watch decisions on a connected phone: `adb logcat -s Reminders`.
 - Tasks finished on another device are known to the phone after the app is next opened. Changing
   that needs server push (Firebase Cloud Messaging), which is not set up.
 

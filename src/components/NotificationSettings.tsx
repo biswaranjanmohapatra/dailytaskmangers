@@ -82,6 +82,15 @@ function AndroidStatus() {
             {status.permission === "prompt" ? "Allow notifications" : "Open Android settings"}
           </Btn>
         )}
+        {granted && !status.exactAlarms ? (
+          <Btn
+            size="sm"
+            variant="outline"
+            onClick={() => void android.openExactAlarmSettings().catch(() => undefined)}
+          >
+            Allow on-time reminders
+          </Btn>
+        ) : null}
         {status.batteryOptimized ? (
           <Btn
             size="sm"
@@ -98,8 +107,11 @@ function AndroidStatus() {
         </p>
       ) : null}
       <p className="text-xs text-muted-foreground">
-        {status.nextAt ? `Next check around ${when(status.nextAt)}. ` : ""}Android may deliver
-        reminders a few minutes late to save battery. App version {status.appVersion}.
+        {status.nextAt ? `Next check around ${when(status.nextAt)}. ` : ""}
+        {status.exactAlarms
+          ? "Reminders are set for the exact minute."
+          : "Android may deliver reminders about 10 minutes late, or later when the phone lies unused. Allow on-time reminders to avoid that."}{" "}
+        App version {status.appVersion}.
       </p>
       {status.history.length ? (
         <details className="text-xs">

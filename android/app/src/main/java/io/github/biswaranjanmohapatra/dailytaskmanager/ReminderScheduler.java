@@ -8,12 +8,14 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.util.Log;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -25,7 +27,10 @@ import org.json.JSONObject;
 /**
  * Shows due reminders and wakes the phone for the next one.
  *
- * One inexact alarm is pending at any time; it may ring in Doze and needs no special permission.
+ * Two alarms are pending for the same moment, and whichever rings first shows the reminder. The main
+ * one is exact with Android's "Alarms & reminders" access, otherwise up to ten minutes late and
+ * silent in Doze. The second may be much later, but it also rings in Doze and it survives when the
+ * user withdraws that access, which deletes exact alarms without telling the app.
  * A six-hourly WorkManager job restores the alarm if the system dropped it. All entry points end
  * in {@link #run}, which is safe to call at any moment and never shows the same slot twice.
  *
@@ -42,6 +47,10 @@ final class ReminderScheduler {
     private static final String SHOWN = "shown";
     private static final String RECENT = "recentLines";
     private static final String HISTORY = "history";
+    /** The shortest window Android accepts for an inexact alarm. */
+    private static final long WINDOW_MS = 10 * 60_000L;
+    private static final int MAIN_ALARM = 0;
+    private static final int DOZE_ALARM = 1;
     private static final int KEEP_HISTORY = 30;
     private static final int KEEP_SHOWN = 60;
     private static final int KEEP_RECENT = 200;
@@ -69,7 +78,7 @@ final class ReminderScheduler {
     /** Signed out: forget everything about the account. */
     static synchronized void clear(Context context) {
         store(context).edit().clear().commit();
-        alarms(context).cancel(alarmIntent(context));
+        arm(context, null);
         WorkManager.getInstance(context).cancelUniqueWork(WATCHDOG);
         NotificationManagerCompat.from(context).cancelAll();
         Log.i(TAG, "cancelled all: signed out");
@@ -121,14 +130,33 @@ final class ReminderScheduler {
     }
 
     private static void arm(Context context, ReminderPlanner.Slot next) {
-        PendingIntent intent = alarmIntent(context);
+        AlarmManager alarms = context.getSystemService(AlarmManager.class);
+        PendingIntent main = alarmIntent(context, MAIN_ALARM);
+        PendingIntent doze = alarmIntent(context, DOZE_ALARM);
         if (next == null) {
-            alarms(context).cancel(intent);
+            alarms.cancel(main);
+            alarms.cancel(doze);
             Log.i(TAG, "no next reminder: alarm cancelled");
-        } else {
-            alarms(context).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at(), intent);
-            Log.i(TAG, "scheduled " + next.key() + " at " + java.time.Instant.ofEpochMilli(next.at()));
+            return;
         }
+        boolean exact = canBeExact(context);
+        if (exact) {
+            try {
+                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at(), main);
+            } catch (SecurityException e) {
+                exact = false; // access was withdrawn a moment ago
+            }
+        }
+        if (!exact) {
+            alarms.setWindow(AlarmManager.RTC_WAKEUP, next.at(), WINDOW_MS, main);
+        }
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at(), doze);
+        Log.i(TAG, "scheduled " + next.key() + " at " + Instant.ofEpochMilli(next.at()) + " exact=" + exact);
+    }
+
+    /** Before Android 12 every app may set exact alarms; since then the user decides. */
+    static boolean canBeExact(Context context) {
+        return Build.VERSION.SDK_INT < 31 || context.getSystemService(AlarmManager.class).canScheduleExactAlarms();
     }
 
     /** Epoch ms of the next reminder, or null when none is planned. */
@@ -268,13 +296,9 @@ final class ReminderScheduler {
         return new JSONArray(list.subList(Math.max(0, list.size() - keep), list.size()));
     }
 
-    private static PendingIntent alarmIntent(Context context) {
+    private static PendingIntent alarmIntent(Context context, int code) {
         Intent intent = new Intent(context, ReminderReceiver.class);
-        return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    }
-
-    private static AlarmManager alarms(Context context) {
-        return context.getSystemService(AlarmManager.class);
+        return PendingIntent.getBroadcast(context, code, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static SharedPreferences store(Context context) {

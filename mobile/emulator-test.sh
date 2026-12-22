@@ -63,6 +63,18 @@ import re, sys
 app, dump = sys.argv[1], sys.stdin.read()
 print(len(re.findall(r"#\d+: Alarm\{[^}]*" + re.escape(app) + r"\}\s+tag=\*walarm\*:" + re.escape(app) + r"/\.ReminderReceiver", dump)))' "$APP"
 }
+# Minutes by which Android may delay the most punctual pending alarm.
+window() {
+  adb shell dumpsys alarm | python3 -c '
+import re, sys
+app, dump = sys.argv[1], sys.stdin.read()
+found = re.findall(r"#\d+: Alarm\{[^}]*" + re.escape(app) + r"\}\s+tag=[^\n]*ReminderReceiver\s+type=[^\n]*?window=\+?(\S+)", dump)
+def minutes(t):
+    n = {u: int(v) for v, u in re.findall(r"(\d+)(ms|[dhms])", t)}
+    return n.get("d", 0) * 1440 + n.get("h", 0) * 60 + n.get("m", 0)
+print(min(map(minutes, found), default=9999))' "$APP"
+}
+exact_access() { adb shell cmd appops set "$APP" SCHEDULE_EXACT_ALARM "$1"; sleep 3; }
 alarm_set() { [ "$(alarms)" -ge 1 ]; }
 plan_stored() { adb shell cat "/data/data/$APP/shared_prefs/reminders.xml" 2>/dev/null | grep "pending&quot;:\[&quot;" >/dev/null; }
 # logged <text>: the app logged this since the last clear_log.
@@ -109,9 +121,35 @@ until_true 60 plan_stored || fail "the plan did not reach the reminder scheduler
 alarm_set || fail "reminder alarm after making a plan"
 adb exec-out screencap -p >"$OUT/2-today.png"
 pass "making a plan schedules a reminder"
+[ "$(alarms)" = 2 ] || fail "expected the punctual and the Doze alarm, found $(alarms)"
 launch && sleep 5 && launch && sleep 5
-[ "$(alarms)" = 1 ] || fail "reopening the app left $(alarms) alarms instead of one"
-pass "reopening the app keeps exactly one alarm"
+[ "$(alarms)" = 2 ] || fail "reopening the app changed the number of alarms to $(alarms)"
+pass "reopening the app adds no alarms"
+(($(window) <= 10)) || fail "without exact access Android may delay by $(window) minutes"
+exact_access allow
+[ "$(alarms)" = 2 ] && [ "$(window)" = 0 ] || fail "exact access: $(alarms) alarms, window $(window) minutes"
+exact_access deny
+alarm_set || fail "withdrawing exact access left no alarm"
+launch && sleep 5
+[ "$(alarms)" = 2 ] || fail "$(alarms) alarms after withdrawing exact access"
+pass "alarms: at most 10 minutes late by default, exact when allowed"
+
+# With REAL_HOUR=1: no clock changes and no shortcuts, just wait for the next full hour.
+if [ "${REAL_HOUR:-}" = 1 ]; then
+  NOW=$((10#$(TZ=Asia/Kolkata date +%H)))
+  ((NOW >= 9 && NOW <= 23)) || fail "start this between 9 AM and midnight India time"
+  close_app
+  adb shell dumpsys battery unplug
+  adb shell input keyevent KEYCODE_SLEEP
+  clear_log
+  echo "=== state before the real hour" && state
+  until_true 4500 logged "shown HOURLY" || fail "real hourly reminder"
+  notified 2 || fail "the real hourly reminder is not in the notification list"
+  state
+  adb logcat -d -s Reminders
+  pass "real hourly reminder: app closed, screen off, clock untouched"
+  exit 0
+fi
 
 # Accelerated: a reminder every minute, same scheduling and delivery code as the hourly one.
 clear_log
@@ -132,6 +170,19 @@ clear_log
 until_true 170 logged "shown DAILY" || fail "one-minute reminder with the app closed"
 logged "run reason=alarm" || fail "the reminder did not come from the alarm"
 pass "1-minute reminder arrives with the app closed"
+
+adb shell dumpsys battery unplug
+minute_plan 4 true
+close_app
+adb shell input keyevent KEYCODE_SLEEP
+adb shell dumpsys deviceidle force-idle | grep -i "forced in to deep idle" || fail "could not enter Doze"
+clear_log
+until_true 230 logged "shown DAILY" || fail "one-minute reminder in Doze"
+adb shell dumpsys deviceidle unforce >/dev/null
+adb shell dumpsys battery reset
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+pass "1-minute reminder arrives in Doze (screen off, unplugged, app closed)"
 
 # Finishing the tasks cancels what was planned and removes what is visible.
 minute_plan 2 true

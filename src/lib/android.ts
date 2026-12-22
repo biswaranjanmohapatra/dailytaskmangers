@@ -14,6 +14,8 @@ export type NotificationStatus = {
   /** "prompt" means Android can still show the permission dialog. */
   permission: "granted" | "denied" | "prompt";
   batteryOptimized: boolean;
+  /** Android lets reminders ring at the exact minute ("Alarms & reminders" access). */
+  exactAlarms: boolean;
   appVersion: string;
   nextAt: number | null;
   history: { at: number; title: string; text: string }[];
@@ -40,6 +42,7 @@ export const android = {
   requestPermission: () => call<NotificationStatus>("requestNotifications"),
   openNotificationSettings: () => call<void>("openNotificationSettings"),
   openBatterySettings: () => call<void>("openBatterySettings"),
+  openExactAlarmSettings: () => call<void>("openExactAlarmSettings"),
   test: () => call<void>("testNotification"),
   /** Page a tapped notification asked for; returned once. */
   launchPath: () => call<{ path?: string }>("launchPath"),

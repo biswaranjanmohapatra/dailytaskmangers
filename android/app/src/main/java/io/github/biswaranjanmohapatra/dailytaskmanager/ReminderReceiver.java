@@ -7,7 +7,7 @@ import android.content.Intent;
 
 /**
  * Rings for a planned reminder, and re-plans after the things that drop or shift alarms: a reboot,
- * an app update, and a change of clock or time zone (see the manifest).
+ * an app update, a change of clock or time zone, and new alarm access (see the manifest).
  */
 // The receiver is not exported, and every broadcast is handled the same harmless way.
 @SuppressLint("UnsafeProtectedBroadcastReceiver")
