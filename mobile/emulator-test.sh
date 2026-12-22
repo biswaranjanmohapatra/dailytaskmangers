@@ -138,8 +138,12 @@ alarm_set() { [ "$(alarms)" -ge 1 ]; }
 plan_stored() { adb shell cat "/data/data/$APP/shared_prefs/reminders.xml" 2>/dev/null | grep "pending&quot;:\[&quot;" >/dev/null; }
 # logged <text>: the app logged this since the last clear_log.
 logged() { adb logcat -d -s Reminders | grep -- "$1" >/dev/null; }
-clear_log() { adb logcat -c; adb logcat -c -b main -b events; }
+clear_log() { healthy; adb logcat -c; adb logcat -c -b main -b events; }
 events() { adb logcat -d -b events; }
+# Error dialogs are switched off, so a hang or crash of our app is looked up in Android's records.
+healthy() {
+  if events | grep -E "(am_anr|am_crash).*$APP"; then fail "the app hung or crashed"; fi
+}
 # before_delivery <KIND>: what must be true before a wait. The log starts empty, so everything
 # checked afterwards happened during the wait.
 before_delivery() {
@@ -160,6 +164,7 @@ delivered() {
   events | grep "notification_enqueue.*$APP" >/dev/null || fail "$4: Android did not record the notification"
   adb logcat -d -s Reminders | grep -E "shown $1" | tail -1 | sed 's/^/    /'
   events | grep "notification_enqueue.*$APP" | tail -1 | cut -c1-170 | sed 's/^/    /'
+  healthy
   pass "$4"
 }
 # The app must be started by Android for the alarm, not still be running.
@@ -181,12 +186,18 @@ swipe_away() {
     read -r x y < <(find_text "DailyTaskManager") || { x=540; y=1100; }
     ((y > 700 && y < 1600)) || y=1100
     adb shell input swipe "$x" "$y" "$x" 100 $((try * 150))
-    sleep 4
+    sleep 3
+    show_screen "after swipe $try"
     adb shell input keyevent KEYCODE_HOME && sleep 2
     in_recents || return 0
     echo "    note: swipe $try from $x,$y did not remove the app"
   done
-  return 1
+  # What the recent-apps screen itself calls for a swiped card: ActivityTaskManager.removeTask().
+  try=$(adb shell dumpsys activity recents | grep -E "Recent #[0-9]+:.*$APP" | grep -oE "#[0-9]+ type" | grep -oE "[0-9]+" | head -1)
+  echo "    note: removing task $try through Android's own call instead of a swipe"
+  adb shell am stack remove "$try"
+  sleep 2
+  ! in_recents
 }
 in_recents() { adb shell dumpsys activity recents | grep -E "Recent #[0-9]+:.*$APP" >/dev/null; }
 # Plans a reminder for each of the next minutes through the production scheduler (debug build only).
@@ -215,7 +226,11 @@ until_true 60 curl -sf -o /dev/null http://127.0.0.1:5199/today || fail "local w
 until_true 120 rooted || fail "no root access to the emulator"
 adb reverse tcp:5199 tcp:5199
 # On a slow emulator "app isn't responding" dialogs of other apps would cover the screen.
+# The emulator's own home screen often hangs after its start, and the dialog about it takes the taps
+# meant for the app. Android only reads this setting when its configuration changes, hence night mode.
 adb shell settings put global hide_error_dialogs 1
+adb shell cmd uimode night yes >/dev/null && sleep 2
+adb shell cmd uimode night no >/dev/null && sleep 2
 
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
@@ -224,6 +239,7 @@ pass "APK installs"
 if [ "$MODE" = account ]; then
   adb reverse tcp:24321 tcp:24321
   node mobile/account-test.mjs || fail "account test"
+  healthy
   pass "sign-in and synchronization between the app and the website"
   exit 0
 fi
@@ -246,12 +262,12 @@ first_screen() {
   on_screen "Plan your 180-day" && return
   if events | grep "am_kill.*$APP.*in dying proc com.google.android.gms" | cut -c1-260; then
     echo "    note: closed by a restart of Google Play services; opening the app again"
-    adb logcat -c -b events
+    clear_log
     launch
   fi
   return 1
 }
-adb logcat -c -b events
+clear_log
 launch
 until_true 120 first_screen || fail "first screen"
 adb exec-out screencap -p >"$OUT/1-first-screen.png"
@@ -387,6 +403,7 @@ notified 1 && fail "notification shown without permission"
 events | grep "notification_enqueue.*$APP" >/dev/null && fail "Android recorded a notification without permission"
 adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 pass "without permission nothing is shown and nothing breaks"
+healthy
 exit 0
 fi
 
@@ -450,4 +467,5 @@ adb reverse tcp:5199 tcp:5199
 tap_text "Try again"
 until_true 90 on_screen "Menu" || fail "recovery after being offline"
 adb exec-out screencap -p >"$OUT/5-back-online.png"
+healthy
 pass "offline screen appears and recovers"
