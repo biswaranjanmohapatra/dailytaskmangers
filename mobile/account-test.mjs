@@ -60,9 +60,10 @@ const browser = await chromium.launch(process.env.CHROME ? { channel: process.en
 const web = await (await browser.newContext()).newPage();
 
 let app;
+let device;
 async function openApp() {
   adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
-  const [device] = await _android.devices();
+  [device] = await _android.devices();
   const view = await device.webView({ pkg: APP }, { timeout: 60000 });
   app = await view.page();
 }
@@ -114,19 +115,22 @@ await until("the website's task is in the account", async () =>
 );
 if (withPhone) {
   // The way a user meets it: the app was in the background and is opened again.
-  // Playwright pretends that a page is always in front; the app must see the real state.
-  const cdp = await app.context().newCDPSession(app);
-  await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: false });
+  // A connected Playwright pretends that the page is always in front, so it is disconnected here.
   await app.evaluate(() => {
     window.seen = [];
     document.addEventListener("visibilitychange", () =>
       window.seen.push([document.visibilityState, Date.now()]),
     );
   });
+  await device.close();
+  await sleep(2000);
   adb("shell", "input", "keyevent", "KEYCODE_HOME");
   await sleep(25000);
   adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
-  await sleep(2000);
+  await reminders("the website's task is in the reminders", (s) =>
+    s.includes("Added on the website"),
+  );
+  await openApp();
   const seen = await app.evaluate(() => window.seen);
   console.log("    the app's page was:", JSON.stringify(seen));
   if (seen[0]?.[0] !== "hidden" || seen[1]?.[0] !== "visible") {
@@ -136,9 +140,6 @@ if (withPhone) {
   await app.goto(`${SITE}/tasks`);
 }
 await taskRow(app, "Added on the website").waitFor({ timeout: 30000 });
-await reminders("the website's task is in the reminders", (s) =>
-  s.includes("Added on the website"),
-);
 pass("a task added on the website appears in the app and its reminders after returning to it");
 
 await taskRow(app, "Added on the website").locator("button").first().click();
