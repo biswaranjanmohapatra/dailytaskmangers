@@ -15,8 +15,21 @@ finish() {
 trap finish EXIT
 
 pass() { echo "PASS: $1" | tee -a "$OUT/summary.txt"; }
+# What the phone knows about our reminders; printed when a check fails.
+state() {
+  echo "--- phone clock: $(adb shell TZ=Asia/Kolkata date)"
+  echo "--- alarms"
+  adb shell dumpsys alarm | grep -A 8 "$APP" | head -60 || true
+  echo "--- notifications"
+  adb shell dumpsys notification --noredact | grep "NotificationRecord(" | head -10 || true
+  echo "--- stored reminders"
+  adb shell cat "/data/data/$APP/shared_prefs/reminders.xml" | cut -c1-900 || true
+  echo "--- log"
+  adb logcat -d | grep -iE "$APP|Reminders|AlarmManager|AndroidRuntime" | tail -40 | cut -c1-300 || true
+}
 fail() {
   echo "FAIL: $1" | tee -a "$OUT/summary.txt"
+  state || true
   adb exec-out screencap -p >"$OUT/failure.png" || true
   exit 1
 }
@@ -82,6 +95,7 @@ adb shell "date @$(TZ=Asia/Kolkata date -d "$DAY 09:58:30" +%s)" >/dev/null
 adb shell am broadcast -a android.intent.action.TIME_SET -p "$APP" >/dev/null
 until_true 60 closed || fail "app could not be closed"
 notified 2 && fail "hourly reminder came before 10 AM"
+state
 until_true 900 notified 2 || fail "hourly reminder with the app closed"
 echo "delivered at $(adb shell TZ=Asia/Kolkata date)" | tee -a "$OUT/summary.txt"
 adb shell cmd statusbar expand-notifications && sleep 3
