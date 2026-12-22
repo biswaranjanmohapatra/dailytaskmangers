@@ -13,6 +13,10 @@ export type DailyTask = {
   dsa: boolean;
   /** Set for plan tasks; custom tasks have none. */
   item?: { trackKey: string; itemId: string } | undefined;
+  /** Left over from an earlier day. */
+  overdue?: boolean;
+  /** Custom tasks only. */
+  priority?: "Low" | "Medium" | "High";
 };
 
 /** Custom tasks store the label of the track they belong to. */
@@ -28,11 +32,31 @@ export function dailyTasks(state: AppState, day: string): DailyTask[] {
       done: isDoneStatus(state.items[t.trackKey]?.[t.originalItemId]?.status),
       dsa: t.category === "DSA" || (DSA_TRACKS as readonly string[]).includes(t.trackKey),
       item: { trackKey: t.trackKey, itemId: t.originalItemId },
+      overdue: t.carriedForward,
     })),
     ...state.tasks
       .filter((t) => t.date === day)
-      .map((t) => ({ title: t.title, done: t.done, dsa: isDsaSubject(t.subject) })),
+      .map((t) => ({
+        title: t.title,
+        done: t.done,
+        dsa: isDsaSubject(t.subject),
+        priority: t.priority,
+      })),
   ];
+}
+
+/**
+ * The unfinished tasks, best one to do now first: the user's own high-priority tasks, then DSA while
+ * it is unfinished, then what is left from earlier days, then the rest; low priority comes last.
+ */
+export function suggestTasks(tasks: DailyTask[], dsaPending: boolean): DailyTask[] {
+  const rank = (t: DailyTask) => {
+    if (t.priority === "High") return 0;
+    if (t.priority === "Low") return 5;
+    if (t.dsa && dsaPending) return t.overdue ? 1 : 2;
+    return t.overdue ? 3 : 4;
+  };
+  return tasks.filter((t) => !t.done).sort((a, b) => rank(a) - rank(b));
 }
 
 export type DayProgress = { done: number; total: number; percent: number; allDone: boolean };

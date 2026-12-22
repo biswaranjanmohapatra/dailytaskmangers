@@ -170,6 +170,7 @@ public class DailyTaskPlugin extends Plugin {
         String path = intent.getStringExtra(ReminderScheduler.EXTRA_PATH);
         if (path != null && path.matches("/[A-Za-z0-9/-]*") && !path.startsWith("//")) {
             pendingPath = path;
+            ReminderScheduler.dismiss(getContext(), intent);
             bridge.triggerWindowJSEvent(OPEN_EVENT);
         }
     }

@@ -48,6 +48,9 @@ final class ReminderPlanner {
 
     record Message(String title, String text) {}
 
+    /** A task to do now and the page of the website that has it. */
+    record Pick(String title, String path) {}
+
     private ReminderPlanner() {}
 
     /** Every slot the preferences define for a day, whatever the state of its tasks. */
@@ -90,6 +93,41 @@ final class ReminderPlanner {
         }
         JSONArray pending = day.optJSONArray("pending");
         return pending != null && pending.length() > 0;
+    }
+
+    /** What to do now, best first; ordered by the website. Empty when the day is done or unknown. */
+    static List<Pick> picks(JSONObject snapshot, LocalDate date) {
+        List<Pick> picks = new ArrayList<>();
+        JSONObject day = dayOf(snapshot, date);
+        JSONArray best = day == null ? null : day.optJSONArray("picks");
+        for (int i = 0; best != null && i < best.length(); i++) {
+            JSONObject pick = best.optJSONObject(i);
+            if (pick != null && !pick.optString("title").isEmpty()) {
+                picks.add(new Pick(pick.optString("title"), pick.optString("path", "/today")));
+            }
+        }
+        JSONArray pending = day == null ? null : day.optJSONArray("pending");
+        if (picks.isEmpty()) { // a plan stored before the website sent picks
+            for (int i = 0; pending != null && i < pending.length(); i++) {
+                picks.add(new Pick(pending.optString(i), "/today"));
+            }
+        }
+        return picks;
+    }
+
+    static String pickTitle(Pick pick) {
+        return "Do this now: " + pick.title();
+    }
+
+    /** The hourly reminder "Later" asks for, or null when the reminders of that day end before it. */
+    static Slot later(JSONObject snapshot, LocalDate day, long at) {
+        long end = 0;
+        for (Slot slot : slotsOn(prefs(snapshot), day)) {
+            if (slot.kind() == Kind.HOURLY) {
+                end = Math.max(end, slot.at());
+            }
+        }
+        return at <= end ? new Slot(Kind.HOURLY, day, at) : null;
     }
 
     private static Slot firstDaily(JSONObject snapshot, LocalDate day) {
@@ -163,7 +201,7 @@ final class ReminderPlanner {
             }
             default: {
                 boolean dsa = day.optBoolean("dsaPending") && prefs(snapshot).optBoolean("dsa");
-                return new Message(dsa ? "DSA time, bhai!" : "Task time, bhai!", pick(pool(snapshot, dsa), recent, random));
+                return new Message(pickTitle(picks(snapshot, slot.day()).get(0)), pick(pool(snapshot, dsa), recent, random));
             }
         }
     }

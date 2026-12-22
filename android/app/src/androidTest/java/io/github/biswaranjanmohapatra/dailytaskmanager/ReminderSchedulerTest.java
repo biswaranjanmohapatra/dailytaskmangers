@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.Manifest;
+import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.net.Uri;
@@ -99,6 +100,58 @@ public class ReminderSchedulerTest {
         Thread.sleep(500);
         assertNull(visible(HOURLY_ID));
         assertNull(ReminderScheduler.nextAt(context));
+    }
+
+    private Notification hourly(String title) throws Exception {
+        for (int i = 0; i < 25; i++) {
+            StatusBarNotification n = visible(HOURLY_ID);
+            if (n != null && title.equals(n.getNotification().extras.getCharSequence("android.title").toString())) {
+                return n.getNotification();
+            }
+            Thread.sleep(200);
+        }
+        throw new AssertionError("no reminder \"" + title + "\"");
+    }
+
+    @Test
+    public void buttonsSuggestAnotherTaskAndAskAgainLater() throws Exception {
+        JSONObject plan = new JSONObject(snapshot(true));
+        JSONArray picks = new JSONArray()
+            .put(new JSONObject().put("title", "Two Sum").put("path", "/today"))
+            .put(new JSONObject().put("title", "Mock test").put("path", "/tasks"));
+        for (int i = -1; i < 5; i++) {
+            plan.getJSONObject("days").getJSONObject(today.plusDays(i).toString()).put("picks", picks);
+        }
+        // All day long, so that the test does not depend on the hour it runs at.
+        plan.getJSONObject("prefs").put("startHour", 0);
+        ReminderScheduler.sync(context, plan.toString());
+        ReminderScheduler.run(context, "test", tomorrowTen);
+
+        Notification first = hourly("Do this now: Two Sum");
+        assertTrue(first.extras.getCharSequence("android.bigText").toString().endsWith("What do you want to do?"));
+        assertEquals(3, first.actions.length);
+        assertEquals("Start", first.actions[0].title.toString());
+
+        int logged = ReminderScheduler.history(context).length();
+        first.actions[1].actionIntent.send();
+        Notification second = hourly("Do this now: Mock test");
+        second.actions[1].actionIntent.send();
+        Notification again = hourly("Do this now: Two Sum"); // after the last one it starts over
+        assertEquals("changing the task is not a new reminder", logged, ReminderScheduler.history(context).length());
+
+        long before = System.currentTimeMillis();
+        again.actions[2].actionIntent.send();
+        for (int i = 0; i < 25 && visible(HOURLY_ID) != null; i++) {
+            Thread.sleep(200);
+        }
+        assertNull("Later takes the reminder away", visible(HOURLY_ID));
+        long at = before + ReminderScheduler.LATER_MS;
+        assertTrue("planned no later than in half an hour", ReminderScheduler.nextAt(context) <= at + 10_000);
+        ReminderScheduler.run(context, "test", at + 10_000);
+        hourly("Do this now: Two Sum");
+        int afterLater = ReminderScheduler.history(context).length();
+        ReminderScheduler.run(context, "test", at + 20_000);
+        assertEquals("no duplicates", afterLater, ReminderScheduler.history(context).length());
     }
 
     @Test

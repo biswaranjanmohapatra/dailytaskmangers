@@ -1,7 +1,6 @@
 package io.github.biswaranjanmohapatra.dailytaskmanager;
 
 import android.app.AlarmManager;
-import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -16,6 +15,7 @@ import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -40,6 +40,14 @@ final class ReminderScheduler {
 
     static final String EXTRA_PATH = "path";
     static final int TEST_ID = 9;
+    static final int HOURLY_ID = ReminderPlanner.Kind.HOURLY.ordinal() + 1;
+    static final String ACTION_ANOTHER = "dailytask.ANOTHER";
+    static final String ACTION_LATER = "dailytask.LATER";
+    static final long LATER_MS = 30 * 60_000L;
+    private static final String EXTRA_DAY = "day";
+    private static final String EXTRA_INDEX = "index";
+    private static final String EXTRA_LINE = "line";
+    private static final String EXTRA_DISMISS = "dismiss";
     static final String TAG = "Reminders";
     private static final String WATCHDOG = "reminder-watchdog";
     private static final String SNAPSHOT = "snapshot";
@@ -47,8 +55,12 @@ final class ReminderScheduler {
     private static final String SHOWN = "shown";
     private static final String RECENT = "recentLines";
     private static final String HISTORY = "history";
+    /** The reminder the "Later" button asked for: its day and time. */
+    private static final String LATER_DAY = "laterDay";
+    private static final String LATER_AT = "laterAt";
     /** The shortest window Android accepts for an inexact alarm. */
     private static final long WINDOW_MS = 10 * 60_000L;
+    private static final int FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
     private static final int MAIN_ALARM = 0;
     private static final int DOZE_ALARM = 1;
     private static final int KEEP_HISTORY = 30;
@@ -101,6 +113,14 @@ final class ReminderScheduler {
         List<String> shown = strings(store, SHOWN);
         List<String> recent = strings(store, RECENT);
         List<ReminderPlanner.Slot> due = ReminderPlanner.due(snapshot, from, now);
+        ReminderPlanner.Slot later = later(store, snapshot);
+        if (later != null && later.at() <= now) {
+            boolean stale = now - later.at() > ReminderPlanner.Kind.HOURLY.graceMs;
+            if (!stale && due.stream().noneMatch((slot) -> slot.kind() == ReminderPlanner.Kind.HOURLY)) {
+                due.add(later);
+            }
+            forgetLater(store);
+        }
         Log.i(TAG, "run reason=" + reason + " due=" + due.size());
         for (ReminderPlanner.Slot slot : due) {
             if (shown.contains(slot.key())) {
@@ -112,13 +132,18 @@ final class ReminderScheduler {
                 continue;
             }
             ReminderPlanner.Message message = ReminderPlanner.compose(snapshot, slot, recent, new Random());
-            if (!show(context, slot.kind().ordinal() + 1, channel(slot.kind()), message)) {
+            boolean hourly = slot.kind() == ReminderPlanner.Kind.HOURLY;
+            boolean visible = hourly
+                ? showPick(context, snapshot, slot.day(), 0, message.text(), false)
+                : show(context, slot.kind().ordinal() + 1, channel(slot.kind()), message);
+            if (!visible) {
                 continue;
             }
             Log.i(TAG, "shown " + slot.key() + " lateMs=" + (now - slot.at()));
             shown.add(slot.key());
-            if (slot.kind() == ReminderPlanner.Kind.HOURLY) {
+            if (hourly) {
                 recent.add(message.text());
+                forgetLater(store); // this one asks again already
             }
         }
         store.edit()
@@ -126,7 +151,50 @@ final class ReminderScheduler {
             .putString(SHOWN, tail(shown, KEEP_SHOWN).toString())
             .putString(RECENT, tail(recent, KEEP_RECENT).toString())
             .commit();
-        arm(context, ReminderPlanner.next(snapshot, now));
+        arm(context, next(store, snapshot, now));
+    }
+
+    /** "Another task": the same reminder with the next suggestion, without a new sound. */
+    static synchronized void another(Context context, Intent button) {
+        JSONObject snapshot = snapshot(store(context));
+        LocalDate day = LocalDate.parse(button.getStringExtra(EXTRA_DAY));
+        int index = button.getIntExtra(EXTRA_INDEX, 0) + 1;
+        Log.i(TAG, "button: another task");
+        if (snapshot == null || !showPick(context, snapshot, day, index, button.getStringExtra(EXTRA_LINE), true)) {
+            NotificationManagerCompat.from(context).cancel(HOURLY_ID);
+        }
+    }
+
+    /** "Later": takes the reminder away and brings it back in half an hour if work is left then. */
+    static synchronized void later(Context context, Intent button) {
+        NotificationManagerCompat.from(context).cancel(HOURLY_ID);
+        SharedPreferences store = store(context);
+        JSONObject snapshot = snapshot(store);
+        LocalDate day = LocalDate.parse(button.getStringExtra(EXTRA_DAY));
+        long at = System.currentTimeMillis() + LATER_MS;
+        ReminderPlanner.Slot slot = snapshot == null ? null : ReminderPlanner.later(snapshot, day, at);
+        Log.i(TAG, "button: later" + (slot == null ? ", but today's reminders end before that" : ""));
+        if (slot != null) {
+            store.edit().putString(LATER_DAY, day.toString()).putLong(LATER_AT, at).commit();
+        }
+        run(context, "later");
+    }
+
+    /** The pending "Later" reminder; null when there is none or hourly reminders were switched off. */
+    private static ReminderPlanner.Slot later(SharedPreferences store, JSONObject snapshot) {
+        String day = store.getString(LATER_DAY, null);
+        return day == null ? null : ReminderPlanner.later(snapshot, LocalDate.parse(day), store.getLong(LATER_AT, 0));
+    }
+
+    private static void forgetLater(SharedPreferences store) {
+        store.edit().remove(LATER_DAY).remove(LATER_AT).commit();
+    }
+
+    private static ReminderPlanner.Slot next(SharedPreferences store, JSONObject snapshot, long now) {
+        ReminderPlanner.Slot next = ReminderPlanner.next(snapshot, now);
+        ReminderPlanner.Slot later = later(store, snapshot);
+        boolean useful = later != null && later.at() > now && ReminderPlanner.isNeeded(snapshot, later);
+        return useful && (next == null || later.at() < next.at()) ? later : next;
     }
 
     private static void arm(Context context, ReminderPlanner.Slot next) {
@@ -162,7 +230,7 @@ final class ReminderScheduler {
     /** Epoch ms of the next reminder, or null when none is planned. */
     static Long nextAt(Context context) {
         JSONObject snapshot = snapshot(store(context));
-        ReminderPlanner.Slot next = snapshot == null ? null : ReminderPlanner.next(snapshot, System.currentTimeMillis());
+        ReminderPlanner.Slot next = snapshot == null ? null : next(store(context), snapshot, System.currentTimeMillis());
         return next == null ? null : next.at();
     }
 
@@ -215,6 +283,80 @@ final class ReminderScheduler {
 
     /** False when the user has notifications or this channel switched off, so nothing is logged as delivered. */
     private static boolean show(Context context, int id, String channel, ReminderPlanner.Message message) {
+        if (!post(context, id, channel, builder(context, channel, message, "/today"))) {
+            return false;
+        }
+        log(context, message);
+        return true;
+    }
+
+    /** The hourly reminder: one task to do now and the question what to do, answered by its buttons. */
+    private static boolean showPick(Context context, JSONObject snapshot, LocalDate day, int index, String line, boolean silent) {
+        List<ReminderPlanner.Pick> picks = ReminderPlanner.picks(snapshot, day);
+        if (picks.isEmpty()) {
+            return false;
+        }
+        int current = index % picks.size();
+        ReminderPlanner.Pick pick = picks.get(current);
+        ReminderPlanner.Message message = new ReminderPlanner.Message(ReminderPlanner.pickTitle(pick), line);
+        String channel = channel(ReminderPlanner.Kind.HOURLY);
+        NotificationCompat.Builder builder = builder(context, channel, message, pick.path())
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(line + "\n" + context.getString(R.string.ask)))
+            .setOnlyAlertOnce(silent)
+            .addAction(0, context.getString(R.string.start), openApp(context, pick.path(), true));
+        if (picks.size() > 1) {
+            Intent another = new Intent(context, ReminderReceiver.class)
+                .setAction(ACTION_ANOTHER)
+                .putExtra(EXTRA_DAY, day.toString())
+                .putExtra(EXTRA_INDEX, current)
+                .putExtra(EXTRA_LINE, line);
+            builder.addAction(0, context.getString(R.string.another), PendingIntent.getBroadcast(context, 0, another, FLAGS));
+        }
+        Intent later = new Intent(context, ReminderReceiver.class).setAction(ACTION_LATER).putExtra(EXTRA_DAY, day.toString());
+        builder.addAction(0, context.getString(R.string.later), PendingIntent.getBroadcast(context, 0, later, FLAGS));
+        if (!post(context, HOURLY_ID, channel, builder)) {
+            return false;
+        }
+        if (!silent) {
+            log(context, message);
+        }
+        return true;
+    }
+
+    /** Buttons do not remove their notification, so "Start" lets the app do it. */
+    static void dismiss(Context context, Intent opened) {
+        if (opened.getBooleanExtra(EXTRA_DISMISS, false)) {
+            NotificationManagerCompat.from(context).cancel(HOURLY_ID);
+        }
+    }
+
+    private static PendingIntent openApp(Context context, String path, boolean dismiss) {
+        Intent open = new Intent(context, MainActivity.class)
+            .setAction(Intent.ACTION_VIEW)
+            .putExtra(EXTRA_PATH, path)
+            .putExtra(EXTRA_DISMISS, dismiss)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        // One request code per page and button: extras alone do not tell two intents apart.
+        return PendingIntent.getActivity(context, (path + dismiss).hashCode(), open, FLAGS);
+    }
+
+    private static NotificationCompat.Builder builder(
+        Context context,
+        String channel,
+        ReminderPlanner.Message message,
+        String path
+    ) {
+        return new NotificationCompat.Builder(context, channel)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(context.getColor(R.color.brand))
+            .setContentTitle(message.title())
+            .setContentText(message.text())
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(message.text()))
+            .setContentIntent(openApp(context, path, false))
+            .setAutoCancel(true);
+    }
+
+    private static boolean post(Context context, int id, String channel, NotificationCompat.Builder builder) {
         NotificationManagerCompat manager = NotificationManagerCompat.from(context);
         if (!manager.areNotificationsEnabled()) {
             Log.w(TAG, "not shown: notification permission denied");
@@ -226,27 +368,12 @@ final class ReminderScheduler {
             Log.w(TAG, "not shown: channel " + channel + " is switched off in Android settings");
             return false;
         }
-        Intent open = new Intent(context, MainActivity.class)
-            .setAction(Intent.ACTION_VIEW)
-            .putExtra(EXTRA_PATH, "/today")
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-        Notification notification = new NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setColor(context.getColor(R.color.brand))
-            .setContentTitle(message.title())
-            .setContentText(message.text())
-            .setStyle(new NotificationCompat.BigTextStyle().bigText(message.text()))
-            .setContentIntent(PendingIntent.getActivity(context, 0, open, flags))
-            .setAutoCancel(true)
-            .build();
         try {
-            manager.notify(id, notification);
+            manager.notify(id, builder.build());
         } catch (SecurityException e) {
             Log.w(TAG, "Notification permission was revoked", e);
             return false;
         }
-        log(context, message);
         return true;
     }
 

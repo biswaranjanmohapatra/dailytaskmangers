@@ -439,6 +439,7 @@ delivered HOURLY 2 900 "$H:00 hourly reminder of the real plan, app closed"
 adb shell cmd statusbar expand-notifications && sleep 3
 title_on_screen || fail "the hourly reminder is not visible in the notification shade"
 adb exec-out screencap -p >"$OUT/3-notification.png"
+show_screen "the hourly reminder"
 adb shell cmd statusbar collapse
 pass "the hourly reminder is visible on the phone's screen"
 close_app

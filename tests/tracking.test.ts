@@ -3,7 +3,13 @@ import test from "node:test";
 
 import { DSA_MESSAGES, GENERAL_MESSAGES } from "../src/data/motivation-messages";
 import { istDateKey, setServerTime, trustedNow } from "../src/lib/clock";
-import { dailyTasks, dayProgress, dsaStatus, matchAccepted } from "../src/lib/daily-status";
+import {
+  dailyTasks,
+  dayProgress,
+  dsaStatus,
+  suggestTasks,
+  matchAccepted,
+} from "../src/lib/daily-status";
 import { addDays, configurePlan } from "../src/lib/date";
 import { parseLeetCode } from "../src/lib/leetcode";
 import { legacyPlanConfig } from "../src/lib/migrations";
@@ -210,6 +216,30 @@ test("custom tasks dated today are part of the day", () => {
     },
   ];
   assert.deepEqual([dayProgress(dailyTasks(s, DAY)).done, dailyTasks(s, DAY).length], [1, 5]);
+});
+
+test("the reminder suggests own urgent tasks, then DSA, then the rest, and never a finished one", () => {
+  const s = start();
+  const own = { date: DAY, subject: "Java", category: "Study", done: false } as const;
+  s.tasks = [
+    { ...own, id: "l", title: "Low", priority: "Low" },
+    { ...own, id: "h", title: "Urgent", priority: "High" },
+    { ...own, id: "d", title: "Done", priority: "High", done: true },
+  ];
+  const day = buildReminderSnapshot(s, DAY).days[DAY]!;
+  assert.deepEqual(day.picks[0], { title: "Urgent", path: "/tasks" });
+  assert.equal(day.dsaPending, true);
+  const second = dailyTasks(s, DAY).find((t) => t.title === day.picks[1]!.title)!;
+  assert.equal(second.dsa, true);
+  assert.equal(day.picks[1]!.path, "/today");
+  assert.ok(day.picks.every((p) => p.title !== "Done"));
+  assert.equal(suggestTasks(dailyTasks(s, DAY), true).at(-1)!.title, "Low");
+  assert.deepEqual(
+    buildReminderSnapshot(finishDay(s, DAY), DAY).days[DAY]!.picks.filter(
+      (p) => p.path === "/today",
+    ),
+    [],
+  );
 });
 
 test("at least 100 unique messages, and general ones never nag about DSA", () => {

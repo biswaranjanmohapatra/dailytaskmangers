@@ -55,6 +55,10 @@ The debug APK is `android/app/build/outputs/apk/debug/app-debug.apk`.
 - With "Alarms & reminders" access (Settings page of the app, "Allow on-time reminders") alarms are
   exact. Without it Android may be about 10 minutes late, and up to 45 when the phone lies unused.
   Strict battery managers can delay either kind. An hourly reminder over 45 minutes late is skipped.
+- The hourly reminder names one task to do now and asks what to do. The website orders the tasks
+  (`suggestTasks` in `src/lib/daily-status.ts`): own high-priority tasks, DSA while it is unfinished,
+  overdue ones, the rest. "Start" opens the page with the task, "Another task" shows the next one and
+  "Later" asks again after 30 minutes, unless the next hourly reminder comes first.
 - To watch decisions on a connected phone: `adb logcat -s Reminders`.
 - Tasks finished on another device are known to the phone after the app is next opened. Changing
   that needs server push (Firebase Cloud Messaging), which is not set up.

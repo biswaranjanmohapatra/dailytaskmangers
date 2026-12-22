@@ -4,6 +4,10 @@
     <string name="channel_daily">Daily task reminders</string>
     <string name="channel_hourly">Funny hourly reminders</string>
     <string name="channel_dsa">DSA reminders</string>
+    <string name="ask">What do you want to do?</string>
+    <string name="start">Start</string>
+    <string name="another">Another task</string>
+    <string name="later">Later</string>
     <string name="offline_title">No internet connection</string>
     <string name="offline_text">Your tasks load as soon as you are back online. Reminders keep working.</string>
     <string name="retry">Try again</string>

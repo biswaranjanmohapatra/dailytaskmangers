@@ -6,13 +6,15 @@
  */
 import { DSA_MESSAGES, GENERAL_MESSAGES } from "@/data/motivation-messages";
 import { istDateKey } from "./clock";
-import { dailyTasks, dayProgress, dsaStatus } from "./daily-status";
+import { dailyTasks, dayProgress, dsaStatus, suggestTasks } from "./daily-status";
 import { addDays } from "./date";
 import type { AppState } from "./store";
 import { normalizeNotifications, type NotificationPrefs } from "./tracking-prefs";
 
 /** Days covered if the app is not opened again; it is refreshed on every open. */
 export const SNAPSHOT_DAYS = 14;
+/** Tasks the "Another task" button of a reminder goes through. */
+const MAX_PICKS = 8;
 
 export type ReminderDay = {
   total: number;
@@ -20,6 +22,8 @@ export type ReminderDay = {
   pending: string[];
   dsaPending: boolean;
   dsaTitle?: string | undefined;
+  /** What to do now, best first, with the page that has the task. */
+  picks: { title: string; path: string }[];
 };
 
 export type ReminderSnapshot = {
@@ -37,11 +41,15 @@ export function buildReminderSnapshot(state: AppState, today = istDateKey()): Re
     const tasks = dailyTasks(state, day);
     const pending = tasks.filter((t) => !t.done);
     const allDone = dayProgress(tasks).allDone || tasks.length === 0;
+    const dsaPending = !allDone && !dsaStatus(state, day, tasks).done;
     days[day] = {
       total: tasks.length,
       pending: pending.map((t) => t.title),
-      dsaPending: !allDone && !dsaStatus(state, day, tasks).done,
+      dsaPending,
       dsaTitle: pending.find((t) => t.dsa)?.title,
+      picks: suggestTasks(tasks, dsaPending)
+        .slice(0, MAX_PICKS)
+        .map((t) => ({ title: t.title, path: t.item ? "/today" : "/tasks" })),
     };
   }
   return {

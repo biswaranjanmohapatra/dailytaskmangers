@@ -178,6 +178,29 @@ public class ReminderPlannerTest {
     }
 
     @Test
+    public void hourlyNamesTheBestTaskToDoNow() throws Exception {
+        JSONObject today = day(true, "One", "Two");
+        Slot slot = new Slot(Kind.HOURLY, DAY, ist("2026-12-22T15:00"));
+        assertEquals("Do this now: One", ReminderPlanner.compose(snapshot(today), slot, List.of(), new Random(1)).title());
+        JSONArray picks = new JSONArray()
+            .put(new JSONObject().put("title", "Two").put("path", "/tasks"))
+            .put(new JSONObject().put("title", "One").put("path", "/today"));
+        JSONObject s = snapshot(today.put("picks", picks));
+        assertEquals("Do this now: Two", ReminderPlanner.compose(s, slot, List.of(), new Random(1)).title());
+        assertEquals("/tasks", ReminderPlanner.picks(s, DAY).get(0).path());
+        assertEquals(List.of(), ReminderPlanner.picks(snapshot(day(false)), DAY));
+    }
+
+    @Test
+    public void laterStaysInsideTheHoursOfItsDay() throws Exception {
+        JSONObject s = snapshot(day(true, "A"));
+        assertEquals(ist("2026-12-22T15:30"), ReminderPlanner.later(s, DAY, ist("2026-12-22T15:30")).at());
+        assertNull(ReminderPlanner.later(s, DAY, ist("2026-12-23T00:20")));
+        s.getJSONObject("prefs").put("hourly", false);
+        assertNull(ReminderPlanner.later(s, DAY, ist("2026-12-22T15:30")));
+    }
+
+    @Test
     public void withoutFreshDataOnlyOneReminderADayAsksToOpenTheApp() throws Exception {
         JSONObject s = snapshot(day(true, "A"));
         assertEquals(List.of(Kind.DAILY), dueAt(s, "2027-01-20T09:01"));
