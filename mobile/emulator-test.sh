@@ -459,7 +459,7 @@ reminder_at() {
   if [ "$1" = 22 ]; then
     before_delivery ALARM
     delivered ALARM 4 900 "10 PM alarm of the real plan $2"
-    logged "shown HOURLY" && fail "an hourly reminder came with the alarm"
+    if logged "shown HOURLY"; then fail "an hourly reminder came with the alarm"; fi
   else
     before_delivery HOURLY
     delivered HOURLY 2 900 "hourly reminder $2"
