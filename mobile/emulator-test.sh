@@ -144,12 +144,12 @@ events() { adb logcat -d -b events; }
 healthy() {
   if events | grep -E "(am_anr|am_crash).*$APP"; then fail "the app hung or crashed"; fi
 }
-# before_delivery <KIND>: what must be true before a wait. The log starts empty, so everything
+# before_delivery <KIND> [alarms, normally 2]: what must be true before a wait. The log starts empty, so everything
 # checked afterwards happened during the wait.
 before_delivery() {
   plan_stored || fail "$1: no reminder data is stored"
-  [ "$(alarms)" = 2 ] || fail "$1: $(alarms) pending alarms instead of 2"
-  echo "    stored plan, 2 pending alarms, phone clock $(adb shell TZ=Asia/Kolkata date +%H:%M:%S)"
+  [ "$(alarms)" = "${2:-2}" ] || fail "$1: $(alarms) pending alarms instead of ${2:-2}"
+  echo "    stored plan, ${2:-2} pending alarm(s), phone clock $(adb shell TZ=Asia/Kolkata date +%H:%M:%S)"
 }
 # delivered <KIND> <id> <seconds> <description>: waits, then checks the whole chain. The last two
 # checks use Android's own records, not the app's log.
@@ -378,10 +378,12 @@ before_delivery DAILY
 delivered DAILY 1 100 "1-minute reminder, exact alarms allowed, app closed"
 LATE=$(adb logcat -d -s Reminders | grep "shown DAILY" | head -1 | grep -oE "lateMs=[0-9]+" | cut -d= -f2)
 ((LATE < 10000)) || fail "an exact alarm was $LATE ms late"
+# When the user withdraws the access, Android deletes the exact alarm and tells no one. The second,
+# inexact alarm must stay and deliver; "delivered" then checks that both are planned again.
 exact_access deny
 close_app
 clear_log
-before_delivery DAILY
+before_delivery DAILY 1
 delivered DAILY 1 170 "1-minute reminder, exact alarms switched off again, app closed"
 
 # Finishing the tasks cancels what was planned and removes what is visible.
