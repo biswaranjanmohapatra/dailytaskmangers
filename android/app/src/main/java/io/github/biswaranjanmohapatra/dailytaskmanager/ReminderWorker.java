@@ -15,7 +15,7 @@ public class ReminderWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-        ReminderScheduler.run(getApplicationContext());
+        ReminderScheduler.run(getApplicationContext(), "watchdog");
         return Result.success();
     }
 }

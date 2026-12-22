@@ -120,7 +120,10 @@ final class ReminderPlanner {
         return best;
     }
 
-    /** Reminders that came due in (from, now]: at most the latest one of each kind. */
+    /**
+     * Slots that came due in (from, now]: at most the latest one of each kind. Whether one still
+     * has something to say is {@link #isNeeded}.
+     */
     static List<Slot> due(JSONObject snapshot, long from, long now) {
         Map<Kind, Slot> latest = new EnumMap<>(Kind.class);
         LocalDate today = dayAt(now);
@@ -132,13 +135,7 @@ final class ReminderPlanner {
                 }
             }
         }
-        List<Slot> due = new ArrayList<>();
-        for (Slot slot : latest.values()) {
-            if (isNeeded(snapshot, slot)) {
-                due.add(slot);
-            }
-        }
-        return due;
+        return new ArrayList<>(latest.values());
     }
 
     /** @param recent hourly lines already used, oldest first; those are avoided */

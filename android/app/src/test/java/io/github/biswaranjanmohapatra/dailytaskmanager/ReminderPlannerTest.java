@@ -66,9 +66,13 @@ public class ReminderPlannerTest {
             .put("messages", new JSONObject().put("dsa", dsa).put("general", general));
     }
 
+    private static List<Slot> neededDue(JSONObject snapshot, long from, long now) {
+        return ReminderPlanner.due(snapshot, from, now).stream().filter((slot) -> ReminderPlanner.isNeeded(snapshot, slot)).toList();
+    }
+
     private static List<Kind> dueAt(JSONObject snapshot, String time) {
         long now = ist(time);
-        return ReminderPlanner.due(snapshot, now - 5 * MINUTE, now).stream().map(Slot::kind).collect(Collectors.toList());
+        return neededDue(snapshot, now - 5 * MINUTE, now).stream().map(Slot::kind).collect(Collectors.toList());
     }
 
     @Test
@@ -134,11 +138,11 @@ public class ReminderPlannerTest {
     @Test
     public void aLongDelayShowsOneReminderNotABacklog() throws Exception {
         JSONObject s = snapshot(day(true, "A"));
-        List<Slot> due = ReminderPlanner.due(s, ist("2026-12-22T09:30"), ist("2026-12-22T17:10"));
+        List<Slot> due = neededDue(s, ist("2026-12-22T09:30"), ist("2026-12-22T17:10"));
         assertEquals(1, due.size());
         assertEquals(ist("2026-12-22T17:00"), due.get(0).at());
-        assertEquals(List.of(), ReminderPlanner.due(s, ist("2026-12-22T17:00"), ist("2026-12-22T17:10")));
-        assertEquals("too late to show", List.of(), ReminderPlanner.due(s, ist("2026-12-22T16:59"), ist("2026-12-22T17:50")));
+        assertEquals(List.of(), neededDue(s, ist("2026-12-22T17:00"), ist("2026-12-22T17:10")));
+        assertEquals("too late to show", List.of(), neededDue(s, ist("2026-12-22T16:59"), ist("2026-12-22T17:50")));
     }
 
     @Test

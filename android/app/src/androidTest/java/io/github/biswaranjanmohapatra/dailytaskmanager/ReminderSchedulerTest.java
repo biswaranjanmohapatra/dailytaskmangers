@@ -83,16 +83,16 @@ public class ReminderSchedulerTest {
     @Test
     public void showsOnceAndIsWithdrawnWhenTasksAreFinished() throws Exception {
         ReminderScheduler.sync(context, snapshot(true));
-        ReminderScheduler.run(context, tomorrowTen);
+        ReminderScheduler.run(context, "test", tomorrowTen);
         StatusBarNotification shown = visible(HOURLY_ID);
         assertNotNull(shown);
         assertEquals("Bhai, ek task!", shown.getNotification().extras.getCharSequence("android.text").toString());
         assertEquals("reminders_hourly", shown.getNotification().getChannelId());
 
         int logged = ReminderScheduler.history(context).length();
-        ReminderScheduler.run(context, tomorrowTen + 1000);
-        ReminderScheduler.run(context, tomorrowTen - 7_200_000); // clock moved back
-        ReminderScheduler.run(context, tomorrowTen + 1000);
+        ReminderScheduler.run(context, "test", tomorrowTen + 1000);
+        ReminderScheduler.run(context, "test", tomorrowTen - 7_200_000); // clock moved back
+        ReminderScheduler.run(context, "test", tomorrowTen + 1000);
         assertEquals("no duplicates", logged, ReminderScheduler.history(context).length());
 
         ReminderScheduler.sync(context, snapshot(false));
@@ -107,7 +107,7 @@ public class ReminderSchedulerTest {
         assertNotNull(ReminderScheduler.nextAt(context));
         ReminderScheduler.clear(context);
         assertNull(ReminderScheduler.nextAt(context));
-        ReminderScheduler.run(context, tomorrowTen);
+        ReminderScheduler.run(context, "test", tomorrowTen);
         assertNull(visible(HOURLY_ID));
     }
 

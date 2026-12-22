@@ -4,5 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools">
     <application
         android:networkSecurityConfig="@xml/debug_network"
-        tools:ignore="UnusedAttribute" />
+        tools:ignore="UnusedAttribute">
+        <receiver
+            android:name=".MinuteReminderReceiver"
+            android:exported="false" />
+    </application>
 </manifest>

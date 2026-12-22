@@ -56,7 +56,7 @@ public class MainActivity extends BridgeActivity {
             return;
         }
         ReminderScheduler.createChannels(this);
-        ReminderScheduler.run(getApplicationContext());
+        ReminderScheduler.run(getApplicationContext(), "app-start");
 
         offline = getLayoutInflater().inflate(R.layout.offline, findViewById(android.R.id.content), false);
         addContentView(offline, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

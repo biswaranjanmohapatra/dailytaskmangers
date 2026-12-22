@@ -134,6 +134,31 @@ public class WebAppTest {
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
         waitFor("location.pathname==='/today'");
         assertEquals("1", js("JSON.parse(localStorage['sde-planner-v1']).settings.streak.best"));
+
+        // A new task reaches the reminders, and so does a changed setting.
+        js("location.assign('/tasks')");
+        String input = "document.querySelector('input[placeholder^=\"Task title\"]')";
+        waitFor("!!" + input);
+        Thread.sleep(3000); // server-rendered page: wait until it reacts to input
+        js(
+            "(function(i){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,'Emulator task');" +
+                "i.dispatchEvent(new Event('input',{bubbles:true}))})(" + input + ")"
+        );
+        tap("[...document.querySelectorAll('button')].find(b=>/Add Task/.test(b.textContent))");
+        waitForStore("Emulator task");
+        js("location.assign('/settings')");
+        String hourly = "[...document.querySelectorAll('input[role=switch]')].find(i=>/hourly/i.test(i.closest('label').textContent))";
+        waitFor("!!" + hourly + " && /Notifications allowed/i.test(document.body.innerText)");
+        assertEquals("true", js(hourly + ".checked"));
+        tap(hourly);
+        waitForStore("\"hourly\":false");
+    }
+
+    private static void waitForStore(String text) throws Exception {
+        for (int i = 0; i < 40 && !store().contains(text); i++) {
+            Thread.sleep(250);
+        }
+        assertTrue(store(), store().contains(text));
     }
 
     private static boolean sameDay(Long at, long now) {

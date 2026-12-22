@@ -15,6 +15,7 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        ReminderScheduler.run(context);
+        String action = intent.getAction();
+        ReminderScheduler.run(context, action == null ? "alarm" : action);
     }
 }

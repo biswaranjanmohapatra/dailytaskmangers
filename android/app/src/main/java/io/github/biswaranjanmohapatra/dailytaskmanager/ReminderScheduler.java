@@ -28,12 +28,14 @@ import org.json.JSONObject;
  * One inexact alarm is pending at any time; it may ring in Doze and needs no special permission.
  * A six-hourly WorkManager job restores the alarm if the system dropped it. All entry points end
  * in {@link #run}, which is safe to call at any moment and never shows the same slot twice.
+ *
+ * To follow it on a phone: adb logcat -s Reminders. Task titles are never logged.
  */
 final class ReminderScheduler {
 
     static final String EXTRA_PATH = "path";
     static final int TEST_ID = 9;
-    private static final String TAG = "Reminders";
+    static final String TAG = "Reminders";
     private static final String WATCHDOG = "reminder-watchdog";
     private static final String SNAPSHOT = "snapshot";
     private static final String LAST_RUN = "lastRun";
@@ -56,7 +58,7 @@ final class ReminderScheduler {
         }
         edit.commit();
         withdrawFinished(context, snapshot);
-        run(context);
+        run(context, "app-sync");
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             WATCHDOG,
             ExistingPeriodicWorkPolicy.KEEP,
@@ -70,30 +72,41 @@ final class ReminderScheduler {
         alarms(context).cancel(alarmIntent(context));
         WorkManager.getInstance(context).cancelUniqueWork(WATCHDOG);
         NotificationManagerCompat.from(context).cancelAll();
+        Log.i(TAG, "cancelled all: signed out");
     }
 
-    static void run(Context context) {
-        run(context, System.currentTimeMillis());
+    /** @param reason what woke the scheduler; only used in the log */
+    static void run(Context context, String reason) {
+        run(context, reason, System.currentTimeMillis());
     }
 
-    static synchronized void run(Context context, long now) {
+    static synchronized void run(Context context, String reason, long now) {
         SharedPreferences store = store(context);
         JSONObject snapshot = snapshot(store);
         if (snapshot == null) {
+            Log.i(TAG, "run reason=" + reason + ": no plan stored yet");
             return;
         }
         // If the clock was moved back, start again from now; `shown` still prevents repeats.
         long from = Math.min(store.getLong(LAST_RUN, now), now);
         List<String> shown = strings(store, SHOWN);
         List<String> recent = strings(store, RECENT);
-        for (ReminderPlanner.Slot slot : ReminderPlanner.due(snapshot, from, now)) {
+        List<ReminderPlanner.Slot> due = ReminderPlanner.due(snapshot, from, now);
+        Log.i(TAG, "run reason=" + reason + " due=" + due.size());
+        for (ReminderPlanner.Slot slot : due) {
             if (shown.contains(slot.key())) {
+                Log.i(TAG, "skipped " + slot.key() + ": already shown");
+                continue;
+            }
+            if (!ReminderPlanner.isNeeded(snapshot, slot)) {
+                Log.i(TAG, "skipped " + slot.key() + ": tasks completed");
                 continue;
             }
             ReminderPlanner.Message message = ReminderPlanner.compose(snapshot, slot, recent, new Random());
             if (!show(context, slot.kind().ordinal() + 1, channel(slot.kind()), message)) {
                 continue;
             }
+            Log.i(TAG, "shown " + slot.key() + " lateMs=" + (now - slot.at()));
             shown.add(slot.key());
             if (slot.kind() == ReminderPlanner.Kind.HOURLY) {
                 recent.add(message.text());
@@ -111,8 +124,10 @@ final class ReminderScheduler {
         PendingIntent intent = alarmIntent(context);
         if (next == null) {
             alarms(context).cancel(intent);
+            Log.i(TAG, "no next reminder: alarm cancelled");
         } else {
             alarms(context).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at(), intent);
+            Log.i(TAG, "scheduled " + next.key() + " at " + java.time.Instant.ofEpochMilli(next.at()));
         }
     }
 
@@ -146,6 +161,7 @@ final class ReminderScheduler {
             ReminderPlanner.Slot today = new ReminderPlanner.Slot(kind, ReminderPlanner.dayAt(now), now);
             if (!ReminderPlanner.isNeeded(snapshot, today)) {
                 NotificationManagerCompat.from(context).cancel(kind.ordinal() + 1);
+                Log.i(TAG, "withdrawn " + kind + ": nothing left to do");
             }
         }
     }
@@ -169,13 +185,19 @@ final class ReminderScheduler {
         return "reminders_" + kind.name().toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** False when the user has notifications switched off, so nothing is logged as delivered. */
+    /** False when the user has notifications or this channel switched off, so nothing is logged as delivered. */
     private static boolean show(Context context, int id, String channel, ReminderPlanner.Message message) {
         NotificationManagerCompat manager = NotificationManagerCompat.from(context);
         if (!manager.areNotificationsEnabled()) {
+            Log.w(TAG, "not shown: notification permission denied");
             return false;
         }
         createChannels(context);
+        NotificationChannel target = manager.getNotificationChannel(channel);
+        if (target != null && target.getImportance() == NotificationManager.IMPORTANCE_NONE) {
+            Log.w(TAG, "not shown: channel " + channel + " is switched off in Android settings");
+            return false;
+        }
         Intent open = new Intent(context, MainActivity.class)
             .setAction(Intent.ACTION_VIEW)
             .putExtra(EXTRA_PATH, "/today")
