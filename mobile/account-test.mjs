@@ -114,9 +114,24 @@ await until("the website's task is in the account", async () =>
 );
 if (withPhone) {
   // The way a user meets it: the app was in the background and is opened again.
+  // Playwright pretends that a page is always in front; the app must see the real state.
+  const cdp = await app.context().newCDPSession(app);
+  await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: false });
+  await app.evaluate(() => {
+    window.seen = [];
+    document.addEventListener("visibilitychange", () =>
+      window.seen.push([document.visibilityState, Date.now()]),
+    );
+  });
   adb("shell", "input", "keyevent", "KEYCODE_HOME");
-  await sleep(17000);
+  await sleep(25000);
   adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
+  await sleep(2000);
+  const seen = await app.evaluate(() => window.seen);
+  console.log("    the app's page was:", JSON.stringify(seen));
+  if (seen[0]?.[0] !== "hidden" || seen[1]?.[0] !== "visible") {
+    throw new Error("FAIL: the page did not notice that the app was left and opened again");
+  }
 } else {
   await app.goto(`${SITE}/tasks`);
 }
