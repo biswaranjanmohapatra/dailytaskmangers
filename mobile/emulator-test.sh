@@ -63,7 +63,23 @@ for node in re.findall(r"<node [^>]*>", sys.stdin.read()):
         sys.exit()
 sys.exit(1)' "$1"
 }
-on_screen() { find_text "$1" >/dev/null; }
+# The emulator's own apps (launcher, System UI) sometimes hang after its start, and Android's dialog
+# about it covers the screen: choose "Wait". If our app hangs, that is a failure.
+answer_dialogs() {
+  local windows
+  windows=$(adb shell dumpsys window windows | grep -o "Application Not Responding: [A-Za-z0-9_.]*" || true)
+  [ -n "$windows" ] || return 0
+  if grep "$APP" <<<"$windows" >/dev/null; then
+    fail "the app stopped responding"
+  fi
+  echo "    note: $(sort -u <<<"$windows" | tr '\n' ' ')"
+  tap_text "Wait" || true
+  sleep 2
+}
+on_screen() {
+  answer_dialogs
+  find_text "$1" >/dev/null
+}
 tap_text() {
   local x y
   read -r x y < <(find_text "$1") && adb shell input tap "$x" "$y"
@@ -201,6 +217,7 @@ adb exec-out screencap -p >"$OUT/1-first-screen.png"
 # As a person would: scroll to the button, tap it. It may be drawn before the page reacts to it.
 make_plan() {
   plan_stored && return
+  answer_dialogs
   tap_text "Start my 180-day roadmap" || scroll_down
   sleep 3
   plan_stored
