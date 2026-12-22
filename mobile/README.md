@@ -57,8 +57,13 @@ The debug APK is `android/app/build/outputs/apk/debug/app-debug.apk`.
   Strict battery managers can delay either kind. An hourly reminder over 45 minutes late is skipped.
 - The hourly reminder names one task to do now and asks what to do. The website orders the tasks
   (`suggestTasks` in `src/lib/daily-status.ts`): own high-priority tasks, DSA while it is unfinished,
-  overdue ones, the rest. "Start" opens the page with the task, "Another task" shows the next one and
+  overdue ones, the rest. From hour to hour the topics of the day take turns (DSA, React, Java, …),
+  together with the next unfinished React and JavaScript lesson, each with its own jokes from `src/data/motivation-messages.ts`. DSA jokes name the problem, with its
+  number where the tracks of the website contain it. "Start" opens the page with the task, "Another task" shows the next one and
   "Later" asks again after 30 minutes, unless the next hourly reminder comes first.
+- At 10 PM (adjustable) an alarm rings if any task of the day is unfinished, in place of the hourly
+  reminder of that minute. It uses the phone's alarm sound and volume for up to two minutes and then
+  stays as a silent notification.
 - To watch decisions on a connected phone: `adb logcat -s Reminders`.
 - Tasks finished on another device are known to the phone after the app is next opened. Changing
   that needs server push (Firebase Cloud Messaging), which is not set up.

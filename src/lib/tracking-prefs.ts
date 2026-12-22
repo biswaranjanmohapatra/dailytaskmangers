@@ -15,6 +15,9 @@ export type NotificationPrefs = {
   dsaTime: string;
   /** DSA problems to finish per day. */
   dsaTarget: number;
+  /** Rings like an alarm at `alarmTime` if any task of the day is unfinished. */
+  alarm: boolean;
+  alarmTime: string;
 };
 
 export type StreakPrefs = {
@@ -40,6 +43,8 @@ export const DEFAULT_NOTIFICATIONS: NotificationPrefs = {
   dsa: true,
   dsaTime: "19:30",
   dsaTarget: 1,
+  alarm: true,
+  alarmTime: "22:00",
 };
 
 /** Default rule: every task of the day must be finished. */
@@ -76,6 +81,8 @@ export function normalizeNotifications(raw: unknown): NotificationPrefs {
     dsa: bool(r["dsa"], d.dsa),
     dsaTime: isTime(r["dsaTime"]) ? r["dsaTime"] : d.dsaTime,
     dsaTarget: int(r["dsaTarget"], d.dsaTarget, 1, 20),
+    alarm: bool(r["alarm"], d.alarm),
+    alarmTime: isTime(r["alarmTime"]) ? r["alarmTime"] : d.alarmTime,
   };
 }
 

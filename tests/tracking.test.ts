@@ -1,14 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { DSA_MESSAGES, GENERAL_MESSAGES } from "../src/data/motivation-messages";
+import {
+  ALARM_MESSAGES,
+  DSA_MESSAGES,
+  GENERAL_MESSAGES,
+  PROBLEM_MESSAGES,
+  TOPIC_MESSAGES,
+} from "../src/data/motivation-messages";
 import { istDateKey, setServerTime, trustedNow } from "../src/lib/clock";
 import {
   dailyTasks,
   dayProgress,
   dsaStatus,
-  suggestTasks,
   matchAccepted,
+  problemName,
+  suggestTasks,
 } from "../src/lib/daily-status";
 import { addDays, configurePlan } from "../src/lib/date";
 import { parseLeetCode } from "../src/lib/leetcode";
@@ -24,6 +31,7 @@ import {
   streakSummary,
 } from "../src/lib/streak";
 import { getTrack } from "../src/lib/tracks";
+import { normalizeNotifications } from "../src/lib/tracking-prefs";
 
 const DAY = "2026-10-20";
 
@@ -227,7 +235,12 @@ test("the reminder suggests own urgent tasks, then DSA, then the rest, and never
     { ...own, id: "d", title: "Done", priority: "High", done: true },
   ];
   const day = buildReminderSnapshot(s, DAY).days[DAY]!;
-  assert.deepEqual(day.picks[0], { title: "Urgent", path: "/tasks" });
+  assert.deepEqual(day.picks[0], {
+    title: "Urgent",
+    path: "/tasks",
+    topic: "java",
+    problem: undefined,
+  });
   assert.equal(day.dsaPending, true);
   const second = dailyTasks(s, DAY).find((t) => t.title === day.picks[1]!.title)!;
   assert.equal(second.dsa, true);
@@ -240,6 +253,88 @@ test("the reminder suggests own urgent tasks, then DSA, then the rest, and never
     ),
     [],
   );
+});
+
+test("every topic of the day gets its turn, and a DSA pick names its problem", () => {
+  const s = start();
+  const own = {
+    date: DAY,
+    category: "Study",
+    done: false,
+    priority: "Medium",
+  } as const;
+  s.tasks = [
+    { ...own, id: "r", title: "Hooks", subject: "React" },
+    { ...own, id: "j", title: "Closures", subject: "JavaScript" },
+    { ...own, id: "o", title: "Call home", subject: "Family" },
+  ];
+  const { picks } = buildReminderSnapshot(s, DAY).days[DAY]!;
+  const topics = picks.map((p) => p.topic);
+  const distinct = new Set(topics);
+  assert.deepEqual(topics.slice(0, distinct.size), [...distinct], "one of each topic first");
+  for (const topic of ["dsa", "react", "javascript", "general"] as const)
+    assert.ok(distinct.has(topic), topic);
+  for (const p of picks) assert.equal(Boolean(p.problem), p.topic === "dsa", p.title);
+});
+
+test("React and JavaScript are suggested without being in the plan, until finished", () => {
+  const s = start();
+  const lesson = (state: AppState, topic: string) =>
+    buildReminderSnapshot(state, DAY).days[DAY]!.picks.find((p) => p.topic === topic);
+  const [first, second] = getTrack("react")!.items;
+  assert.deepEqual(lesson(s, "react"), {
+    title: `React - ${first!.name}`,
+    path: "/tracks/react",
+    topic: "react",
+  });
+  assert.equal(
+    lesson(solve(s, "react", first!.id, DAY), "react")!.title,
+    `React - ${second!.name}`,
+  );
+  assert.equal(lesson(s, "javascript")!.path, "/tracks/javascript");
+  const day = buildReminderSnapshot(s, DAY).days[DAY]!;
+  assert.ok(!day.pending.some((t) => t.startsWith("React - ")), "not counted as a task of today");
+  assert.deepEqual(buildReminderSnapshot(finishDay(s, DAY), DAY).days[DAY]!.picks, []);
+});
+
+test("problem numbers come from the tracks, and are never made up", () => {
+  const find = (trackKey: string, test: (i: { name: string; lcUrl?: unknown }) => boolean) => ({
+    trackKey,
+    itemId: getTrack(trackKey)!.items.find(test)!.id,
+  });
+  const merge = find("leetcode", (i) => i.name.startsWith("88. "));
+  assert.equal(problemName(merge), "LeetCode 88");
+  const sameOnStriver = find("striver-a2z", (i) => /merge-sorted-array/.test(String(i.lcUrl)));
+  assert.equal(problemName(sameOnStriver), "LeetCode 88");
+  const unnumbered = find("striver-a2z", (i) => /problems\/rotate-list/.test(String(i.lcUrl)));
+  assert.doesNotMatch(problemName(unnumbered)!, /\d/);
+  assert.match(
+    problemName(find("codeforces", (i) => i.name.startsWith("CF ")))!,
+    /^CF \d+[A-Z]\d?$/,
+  );
+});
+
+test("the alarm is on at 10 PM unless the user chose otherwise", () => {
+  const { alarm, alarmTime } = buildReminderSnapshot(start(), DAY).prefs;
+  assert.deepEqual([alarm, alarmTime], [true, "22:00"]);
+  const own = normalizeNotifications({ alarm: false, alarmTime: "23:15" });
+  assert.deepEqual([own.alarm, own.alarmTime], [false, "23:15"]);
+  assert.equal(normalizeNotifications({ alarmTime: "25:00" }).alarmTime, "22:00");
+});
+
+test("jokes: enough for a day of every main topic, and no line twice", () => {
+  for (const topic of ["javascript", "react", "java"] as const)
+    assert.ok(TOPIC_MESSAGES[topic].length >= 15, topic);
+  const all = [
+    ...DSA_MESSAGES,
+    ...GENERAL_MESSAGES,
+    ...PROBLEM_MESSAGES,
+    ...ALARM_MESSAGES,
+    ...Object.values(TOPIC_MESSAGES).flat(),
+  ];
+  assert.equal(new Set(all.map((m) => m.toLowerCase())).size, all.length);
+  for (const m of PROBLEM_MESSAGES) assert.ok(m.includes("{p}"), m);
+  for (const m of all) assert.ok(m.length <= 110, m);
 });
 
 test("at least 100 unique messages, and general ones never nag about DSA", () => {

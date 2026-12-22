@@ -2,7 +2,7 @@
 import { isInPlan } from "./date";
 import { getTodayPlanForDate } from "./plan";
 import type { AppState } from "./store";
-import { getTrack, isDoneStatus } from "./tracks";
+import { getTrack, isDoneStatus, TRACKS } from "./tracks";
 import { normalizeNotifications } from "./tracking-prefs";
 
 export const DSA_TRACKS = ["striver-a2z", "striver-cp", "leetcode", "codeforces"] as const;
@@ -11,6 +11,8 @@ export type DailyTask = {
   title: string;
   done: boolean;
   dsa: boolean;
+  /** The subject; none if a custom task's subject is not a track. */
+  trackKey?: string | undefined;
   /** Set for plan tasks; custom tasks have none. */
   item?: { trackKey: string; itemId: string } | undefined;
   /** Left over from an earlier day. */
@@ -22,6 +24,7 @@ export type DailyTask = {
 /** Custom tasks store the label of the track they belong to. */
 const isDsaSubject = (subject: string) =>
   DSA_TRACKS.some((key) => getTrack(key)?.label === subject);
+const trackOfSubject = (subject: string) => TRACKS.find((t) => t.label === subject)?.key;
 
 /** The day's plan plus the custom tasks dated that day. */
 export function dailyTasks(state: AppState, day: string): DailyTask[] {
@@ -31,6 +34,7 @@ export function dailyTasks(state: AppState, day: string): DailyTask[] {
       title: t.title,
       done: isDoneStatus(state.items[t.trackKey]?.[t.originalItemId]?.status),
       dsa: t.category === "DSA" || (DSA_TRACKS as readonly string[]).includes(t.trackKey),
+      trackKey: t.trackKey,
       item: { trackKey: t.trackKey, itemId: t.originalItemId },
       overdue: t.carriedForward,
     })),
@@ -40,6 +44,7 @@ export function dailyTasks(state: AppState, day: string): DailyTask[] {
         title: t.title,
         done: t.done,
         dsa: isDsaSubject(t.subject),
+        trackKey: trackOfSubject(t.subject),
         priority: t.priority,
       })),
   ];
@@ -103,14 +108,37 @@ export function dsaStatus(state: AppState, day: string, tasks = dailyTasks(state
 const slugOf = (url: string | null | undefined) =>
   url?.match(/leetcode\.com\/problems\/([a-z0-9-]+)/i)?.[1]?.toLowerCase();
 
+const itemOf = (item: { trackKey: string; itemId: string }) =>
+  getTrack(item.trackKey)?.items.find((i) => i.id === item.itemId);
+
+/** LeetCode's problem numbers by slug, as far as the LeetCode track names them ("88. Merge …"). */
+let numbers: Map<string, string> | undefined;
+function leetcodeNumber(slug: string | undefined): string | undefined {
+  numbers ??= new Map(
+    (getTrack("leetcode")?.items ?? []).flatMap((i) => {
+      const itemSlug = slugOf(i.lcUrl) ?? slugOf(i.link);
+      const number = /^(\d+)\./.exec(i.name)?.[1];
+      return itemSlug && number ? [[itemSlug, number] as const] : [];
+    }),
+  );
+  return slug ? numbers.get(slug) : undefined;
+}
+
+/** "LeetCode 88", "CF 151A", or just the name of a problem whose number is not known. */
+export function problemName(item: { trackKey: string; itemId: string }): string | undefined {
+  const problem = itemOf(item);
+  const number = leetcodeNumber(slugOf(problem?.lcUrl) ?? slugOf(problem?.link));
+  return number ? `LeetCode ${number}` : problem?.name;
+}
+
 /** Today's unfinished plan tasks whose LeetCode problem is in `acceptedSlugs`. */
 export function matchAccepted(state: AppState, day: string, acceptedSlugs: string[]) {
   const accepted = new Set(acceptedSlugs.map((s) => s.toLowerCase()));
   return dailyTasks(state, day).flatMap((t) => {
     if (t.done || !t.item) return [];
     const { trackKey, itemId } = t.item;
-    const track = getTrack(trackKey)?.items.find((i) => i.id === itemId);
-    const slug = slugOf(track?.lcUrl) ?? slugOf(track?.link);
+    const problem = itemOf(t.item);
+    const slug = slugOf(problem?.lcUrl) ?? slugOf(problem?.link);
     return slug && accepted.has(slug) ? [{ title: t.title, trackKey, itemId, slug }] : [];
   });
 }

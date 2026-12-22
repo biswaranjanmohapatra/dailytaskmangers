@@ -142,7 +142,7 @@ export function NotificationSettings() {
   const dsa = dsaStatus(state, today);
   const streak = streakSummary(state, today);
 
-  const toggle = (key: "daily" | "hourly" | "dsa", label: string) => (
+  const toggle = (key: "daily" | "hourly" | "dsa" | "alarm", label: string) => (
     <Row label={label}>
       <input
         type="checkbox"
@@ -225,6 +225,8 @@ export function NotificationSettings() {
           {select("DSA problems per day", prefs.dsaTarget, range(1, 10), String, (dsaTarget) =>
             patch({ dsaTarget }),
           )}
+          {toggle("alarm", "Alarm if today is unfinished")}
+          {time("Alarm", prefs.alarmTime, (alarmTime) => patch({ alarmTime }))}
         </div>
         <div className="space-y-3">
           {toggle("hourly", "Funny hourly reminders")}

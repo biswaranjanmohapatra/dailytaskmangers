@@ -29,7 +29,8 @@ final class ReminderPlanner {
     enum Kind {
         DAILY(180),
         HOURLY(45),
-        DSA(180);
+        DSA(180),
+        ALARM(60);
 
         /** A reminder that Android delays longer than this is skipped instead of shown late. */
         final long graceMs;
@@ -46,10 +47,18 @@ final class ReminderPlanner {
         }
     }
 
-    record Message(String title, String text) {}
+    /** @param line the joke as it is in the list, to avoid repeating it; null if there is none */
+    record Message(String title, String text, String line) {
+        Message(String title, String text) {
+            this(title, text, null);
+        }
+    }
 
-    /** A task to do now and the page of the website that has it. */
-    record Pick(String title, String path) {}
+    /**
+     * A task to do now, the page of the website that has it, the subject its jokes are about, and
+     * for DSA what a joke calls the problem ("LeetCode 88"). The last two can be empty.
+     */
+    record Pick(String title, String path, String topic, String problem) {}
 
     private ReminderPlanner() {}
 
@@ -73,6 +82,11 @@ final class ReminderPlanner {
                 slots.add(new Slot(Kind.HOURLY, day, at));
             }
         }
+        if (prefs.optBoolean("alarm")) {
+            Slot alarm = new Slot(Kind.ALARM, day, at(day, prefs.optString("alarmTime")));
+            slots.removeIf((slot) -> slot.at() == alarm.at()); // the alarm says it all
+            slots.add(alarm);
+        }
         slots.sort(Comparator.comparingLong(Slot::at));
         return slots;
     }
@@ -95,7 +109,10 @@ final class ReminderPlanner {
         return pending != null && pending.length() > 0;
     }
 
-    /** What to do now, best first; ordered by the website. Empty when the day is done or unknown. */
+    /**
+     * What to do now, ordered by the website: the best task of every topic, then the others. Empty
+     * when the day is done or unknown.
+     */
     static List<Pick> picks(JSONObject snapshot, LocalDate date) {
         List<Pick> picks = new ArrayList<>();
         JSONObject day = dayOf(snapshot, date);
@@ -103,20 +120,47 @@ final class ReminderPlanner {
         for (int i = 0; best != null && i < best.length(); i++) {
             JSONObject pick = best.optJSONObject(i);
             if (pick != null && !pick.optString("title").isEmpty()) {
-                picks.add(new Pick(pick.optString("title"), pick.optString("path", "/today")));
+                String path = pick.optString("path", "/today");
+                picks.add(new Pick(pick.optString("title"), path, pick.optString("topic"), pick.optString("problem")));
             }
         }
         JSONArray pending = day == null ? null : day.optJSONArray("pending");
         if (picks.isEmpty()) { // a plan stored before the website sent picks
             for (int i = 0; pending != null && i < pending.length(); i++) {
-                picks.add(new Pick(pending.optString(i), "/today"));
+                picks.add(new Pick(pending.optString(i), "/today", "", ""));
             }
         }
         return picks;
     }
 
-    static String pickTitle(Pick pick) {
-        return "Do this now: " + pick.title();
+    /** Where in {@link #picks} an hourly reminder starts: every topic with work left gets its turn. */
+    static int turn(JSONObject snapshot, Slot slot) {
+        long topics = picks(snapshot, slot.day()).stream().map(Pick::topic).filter((topic) -> !topic.isEmpty()).distinct().count();
+        // A "Later" reminder counts as the hour it belongs to, and so brings back the same topic.
+        long hours = slotsOn(prefs(snapshot), slot.day()).stream()
+            .filter((other) -> other.kind() == Kind.HOURLY && other.at() <= slot.at())
+            .count();
+        return topics == 0 ? 0 : (int) (Math.max(0, hours - 1) % topics);
+    }
+
+    /** One task to do now with a joke about it. */
+    static Message suggest(JSONObject snapshot, LocalDate day, Pick pick, List<String> recent, Random random) {
+        boolean dsa = dayOf(snapshot, day).optBoolean("dsaPending") && prefs(snapshot).optBoolean("dsa");
+        boolean aboutDsa = pick.topic().isEmpty() ? dsa : pick.topic().equals("dsa");
+        List<String> lines = new ArrayList<>();
+        if (!aboutDsa) {
+            lines.addAll(lines(snapshot, pick.topic()));
+        } else if (dsa) {
+            lines.addAll(lines(snapshot, "dsa"));
+            if (!pick.problem().isEmpty()) {
+                lines.addAll(lines(snapshot, "problem"));
+            }
+        }
+        String line = pick(lines, lines(snapshot, "general"), recent, random);
+        String text = line.replace("{p}", pick.problem());
+        // The number belongs to every line about a problem, unless the title has it already.
+        boolean named = pick.problem().isEmpty() || line.contains("{p}") || pick.title().contains(pick.problem());
+        return new Message("Do this now: " + pick.title(), named ? text : pick.problem() + ": " + text, line);
     }
 
     /** The hourly reminder "Later" asks for, or null when the reminders of that day end before it. */
@@ -184,49 +228,62 @@ final class ReminderPlanner {
         }
         JSONArray pending = day.optJSONArray("pending");
         switch (slot.kind()) {
-            case DAILY: {
-                int count = pending.length();
-                StringBuilder text = new StringBuilder();
-                for (int i = 0; i < Math.min(count, MAX_TITLES); i++) {
-                    text.append(i == 0 ? "" : "\n").append("• ").append(pending.optString(i));
-                }
-                if (count > MAX_TITLES) {
-                    text.append("\n+ ").append(count - MAX_TITLES).append(" more");
-                }
-                return new Message(count == 1 ? "1 task left today" : count + " tasks left today", text.toString());
+            case DAILY:
+                return new Message(tasksLeft(pending), list(pending));
+            case ALARM: {
+                String line = pick(lines(snapshot, "alarm"), List.of("Aaj ke tasks baaki hain!"), recent, random);
+                return new Message("⏰ " + tasksLeft(pending), list(pending) + "\n" + line, line);
             }
             case DSA: {
                 String title = day.optString("dsaTitle");
                 return new Message("DSA is still pending", title.isEmpty() ? "Finish today's DSA target." : title);
             }
-            default: {
-                boolean dsa = day.optBoolean("dsaPending") && prefs(snapshot).optBoolean("dsa");
-                return new Message(pickTitle(picks(snapshot, slot.day()).get(0)), pick(pool(snapshot, dsa), recent, random));
-            }
+            default:
+                return suggest(snapshot, slot.day(), picks(snapshot, slot.day()).get(turn(snapshot, slot)), recent, random);
         }
     }
 
-    private static List<String> pool(JSONObject snapshot, boolean dsa) {
-        List<String> pool = new ArrayList<>();
+    private static String tasksLeft(JSONArray pending) {
+        return pending.length() == 1 ? "1 task left today" : pending.length() + " tasks left today";
+    }
+
+    private static String list(JSONArray pending) {
+        int count = pending.length();
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < Math.min(count, MAX_TITLES); i++) {
+            text.append(i == 0 ? "" : "\n").append("• ").append(pending.optString(i));
+        }
+        if (count > MAX_TITLES) {
+            text.append("\n+ ").append(count - MAX_TITLES).append(" more");
+        }
+        return text.toString();
+    }
+
+    private static List<String> lines(JSONObject snapshot, String key) {
+        List<String> out = new ArrayList<>();
         JSONObject messages = snapshot.optJSONObject("messages");
-        for (String key : dsa ? List.of("dsa", "general") : List.of("general")) {
-            JSONArray lines = messages == null ? null : messages.optJSONArray(key);
-            for (int i = 0; lines != null && i < lines.length(); i++) {
-                pool.add(lines.optString(i));
-            }
+        JSONArray lines = messages == null ? null : messages.optJSONArray(key);
+        for (int i = 0; lines != null && i < lines.length(); i++) {
+            out.add(lines.optString(i));
         }
-        if (pool.isEmpty()) {
-            pool.add("Aaj ke tasks baaki hain. Chal, ek nipta de!");
-        }
-        return pool;
+        return out;
     }
 
-    /** A line comes back only after two thirds of the list has been used. */
-    private static String pick(List<String> pool, List<String> recent, Random random) {
-        int avoid = Math.min(recent.size(), pool.size() * 2 / 3);
-        List<String> fresh = new ArrayList<>(pool);
-        fresh.removeAll(recent.subList(recent.size() - avoid, recent.size()));
-        return fresh.get(random.nextInt(fresh.size()));
+    /**
+     * A line about the subject while it has fresh ones, otherwise a general one. A line comes back
+     * only after two thirds of both lists have been used.
+     */
+    private static String pick(List<String> subject, List<String> general, List<String> recent, Random random) {
+        int avoid = Math.min(recent.size(), (subject.size() + general.size()) * 2 / 3);
+        List<String> used = recent.subList(recent.size() - avoid, recent.size());
+        for (List<String> list : List.of(subject, general)) {
+            List<String> fresh = new ArrayList<>(list);
+            fresh.removeAll(used);
+            if (!fresh.isEmpty()) {
+                return fresh.get(random.nextInt(fresh.size()));
+            }
+        }
+        return "Aaj ke tasks baaki hain. Chal, ek nipta de!";
     }
 
     static LocalDate dayAt(long ms) {

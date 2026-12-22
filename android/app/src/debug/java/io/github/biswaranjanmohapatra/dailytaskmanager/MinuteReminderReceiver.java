@@ -16,6 +16,7 @@ import org.json.JSONObject;
  * It only replaces the plan the website normally sends. Scheduling, the alarm, the receiver and the
  * notification are the production code. Not exported; usable from a root shell (emulator):
  * am broadcast -n APP/.MinuteReminderReceiver --ei minutes 4 --ez pending true
+ * With --ez alarm true the alarm for an unfinished day rings in the next minute instead.
  */
 public class MinuteReminderReceiver extends BroadcastReceiver {
 
@@ -35,7 +36,9 @@ public class MinuteReminderReceiver extends BroadcastReceiver {
                 .put("dsaPending", false);
             // Only today and tomorrow (for a test around midnight), so nothing rings later.
             JSONObject days = new JSONObject().put(today.toString(), day).put(today.plusDays(1).toString(), day);
-            JSONObject prefs = new JSONObject().put("daily", true).put("dailyTimes", times);
+            JSONObject prefs = intent.getBooleanExtra("alarm", false)
+                ? new JSONObject().put("alarm", true).put("alarmTime", times.getString(0))
+                : new JSONObject().put("daily", true).put("dailyTimes", times);
             ReminderScheduler.sync(context, new JSONObject().put("prefs", prefs).put("days", days).toString());
         } catch (JSONException e) {
             Log.e(ReminderScheduler.TAG, "Test plan failed", e);

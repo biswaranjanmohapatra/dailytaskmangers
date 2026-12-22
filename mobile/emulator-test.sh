@@ -385,6 +385,34 @@ clear_log
 before_delivery DAILY 1
 delivered DAILY 1 170 "1-minute reminder, exact alarms switched off again, app closed"
 
+# The alarm for an unfinished day: rings with the phone's alarm sound, app closed and screen off. Nobody
+# answers it here, so after two minutes it has to be silent but still there.
+adb shell input keyevent KEYCODE_HOME
+adb shell am broadcast -n "$APP/.MinuteReminderReceiver" --ei minutes 1 --ez pending true --ez alarm true >/dev/null
+close_app
+adb shell input keyevent KEYCODE_SLEEP
+clear_log
+before_delivery ALARM
+delivered ALARM 4 170 "alarm for an unfinished day, app closed, screen off"
+# The sound itself, from Android's list of audio players.
+ringing() { adb shell dumpsys audio | grep -E "AudioPlaybackConfiguration.*state:started.*USAGE_ALARM" >/dev/null; }
+until_true 20 ringing || fail "no alarm sound is playing"
+adb shell dumpsys audio | grep -E "AudioPlaybackConfiguration.*USAGE_ALARM" | tail -1 | cut -c1-200 | sed 's/^/    /'
+until_true 170 logged "alarm unanswered" || fail "the alarm did not end by itself"
+sleep 3
+ringing && fail "the alarm still sounds after two minutes"
+notified 4 || fail "the unanswered alarm is not visible any more"
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell input keyevent 82
+adb shell cmd statusbar expand-notifications && sleep 3
+show_screen "the alarm"
+adb exec-out screencap -p >"$OUT/4-alarm.png"
+adb shell cmd statusbar collapse
+minute_plan 2 false
+sleep 2
+notified 4 && fail "the alarm stayed after all tasks were completed"
+pass "the alarm sounded, fell silent after two minutes, stayed visible and left with the finished tasks"
+
 # Finishing the tasks cancels what was planned and removes what is visible. The test plan covers today
 # and tomorrow; for a day without a plan the app keeps one alarm, its "open the app" reminder.
 alarms_today() {
@@ -418,6 +446,18 @@ pass "without permission nothing is shown and nothing breaks"
 healthy
 exit 0
 fi
+
+# reminder_at <hour> <description>: at 22:00 the alarm for an unfinished day replaces the hourly reminder.
+reminder_at() {
+  if [ "$1" = 22 ]; then
+    before_delivery ALARM
+    delivered ALARM 4 900 "10 PM alarm of the real plan $2"
+    logged "shown HOURLY" && fail "an hourly reminder came with the alarm"
+  else
+    before_delivery HOURLY
+    delivered HOURLY 2 900 "hourly reminder $2"
+  fi
+}
 
 # The real hourly reminder of the real plan. Only the clock moves: one minute to the full hour, app closed.
 # Hours far from the present one, so that a reminder of the real time cannot be mistaken for them.
@@ -458,16 +498,17 @@ adb shell settings put global auto_time 0
 close_app
 clear_log
 set_india_time "$((H + 1)):59:00"
-before_delivery HOURLY
-delivered HOURLY 2 900 "hourly reminder after a restart, app not opened since"
+reminder_at $((H + 2)) "after a restart, app not opened since"
 
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 until_true 60 alarm_set || fail "reminder alarm after an app update"
 close_app
 clear_log
-set_india_time "$((H + 2)):59:00"
-before_delivery HOURLY
-delivered HOURLY 2 900 "hourly reminder after an app update, app not opened since"
+# 10 PM, unless the alarm of that hour may have rung already.
+LAST=$((H + 3))
+if ((H == 10 && NOW < 21)); then LAST=22; fi
+set_india_time "$((LAST - 1)):59:00"
+reminder_at $LAST "after an app update, app not opened since"
 
 # Without a connection the app explains itself, and recovers on its own button.
 adb shell input keyevent 82 || true

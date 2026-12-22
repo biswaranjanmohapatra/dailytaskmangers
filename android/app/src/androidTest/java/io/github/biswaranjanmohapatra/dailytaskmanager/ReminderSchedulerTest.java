@@ -7,8 +7,10 @@ import static org.junit.Assert.assertTrue;
 
 import android.Manifest;
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
 import android.service.notification.StatusBarNotification;
@@ -152,6 +154,49 @@ public class ReminderSchedulerTest {
         int afterLater = ReminderScheduler.history(context).length();
         ReminderScheduler.run(context, "test", at + 20_000);
         assertEquals("no duplicates", afterLater, ReminderScheduler.history(context).length());
+    }
+
+    /** Tomorrow 22:01, with the alarm on. */
+    private long ringAlarm() throws Exception {
+        JSONObject plan = new JSONObject(snapshot(true));
+        plan.getJSONObject("prefs").put("alarm", true).put("alarmTime", "22:00");
+        ReminderScheduler.sync(context, plan.toString());
+        long ten = tomorrowTen + 12 * 3_600_000L;
+        ReminderScheduler.run(context, "test", ten);
+        return ten;
+    }
+
+    private void assertGone(int id) throws Exception {
+        for (int i = 0; i < 25 && visible(id) != null; i++) {
+            Thread.sleep(200);
+        }
+        assertNull(visible(id));
+    }
+
+    @Test
+    public void alarmRingsInsteadOfTheHourlyReminderAndStops() throws Exception {
+        ringAlarm();
+        StatusBarNotification alarm = visible(ReminderScheduler.ALARM_ID);
+        assertNotNull(alarm);
+        Notification n = alarm.getNotification();
+        assertEquals("⏰ 1 task left today", n.extras.getCharSequence("android.title").toString());
+        assertTrue("rings until answered", (n.flags & Notification.FLAG_INSISTENT) != 0);
+        assertEquals(ReminderScheduler.RING_MS, n.getTimeoutAfter());
+        assertNull(visible(HOURLY_ID));
+        NotificationChannel channel = context.getSystemService(NotificationManager.class).getNotificationChannel(n.getChannelId());
+        assertEquals(AudioAttributes.USAGE_ALARM, channel.getAudioAttributes().getUsage());
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.getImportance());
+        assertEquals("Stop", n.actions[1].title.toString());
+        n.actions[1].actionIntent.send();
+        assertGone(ReminderScheduler.ALARM_ID);
+    }
+
+    @Test
+    public void finishingTheTasksEndsTheAlarm() throws Exception {
+        ringAlarm();
+        assertNotNull(visible(ReminderScheduler.ALARM_ID));
+        ReminderScheduler.sync(context, snapshot(false));
+        assertGone(ReminderScheduler.ALARM_ID);
     }
 
     @Test

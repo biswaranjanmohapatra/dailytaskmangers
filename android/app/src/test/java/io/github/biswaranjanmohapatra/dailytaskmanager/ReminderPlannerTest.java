@@ -191,6 +191,103 @@ public class ReminderPlannerTest {
         assertEquals(List.of(), ReminderPlanner.picks(snapshot(day(false)), DAY));
     }
 
+    private static JSONObject pick(String title, String topic, String problem) throws JSONException {
+        return new JSONObject().put("title", title).put("path", "/today").put("topic", topic).put("problem", problem);
+    }
+
+    /** A plan with DSA, React and Java work. */
+    private static JSONObject topics() throws JSONException {
+        JSONArray picks = new JSONArray()
+            .put(pick("Merge Sorted Array", "dsa", "LeetCode 88"))
+            .put(pick("Hooks", "react", null))
+            .put(pick("Streams", "java", null))
+            .put(pick("CF 151A", "dsa", "CF 151A"));
+        JSONObject s = snapshot(day(true, "Merge Sorted Array", "Hooks", "Streams", "CF 151A").put("picks", picks));
+        JSONObject messages = s.getJSONObject("messages");
+        messages.put("problem", new JSONArray(List.of("{p} is waiting", "Hi from {p}")));
+        messages.put("react", new JSONArray(List.of("react 1", "react 2")));
+        messages.put("java", new JSONArray(List.of("java 1", "java 2")));
+        messages.put("alarm", new JSONArray(List.of("Wake up!")));
+        return s;
+    }
+
+    @Test
+    public void everyTopicGetsItsTurnWithItsOwnJokes() throws Exception {
+        JSONObject s = topics();
+        String[] titles = { "Merge Sorted Array", "Hooks", "Streams", "Merge Sorted Array" };
+        String[] jokes = { "LeetCode 88", "react", "java", "LeetCode 88" };
+        for (int i = 0; i < titles.length; i++) {
+            for (String minute : List.of("00", "30")) { // on the hour, and brought back by "Later"
+                Slot slot = new Slot(Kind.HOURLY, DAY, ist("2026-12-22T" + (10 + i) + ":" + minute));
+                for (int seed = 0; seed < 50; seed++) {
+                    ReminderPlanner.Message m = ReminderPlanner.compose(s, slot, List.of(), new Random(seed));
+                    assertEquals("Do this now: " + titles[i], m.title());
+                    assertTrue(m.text(), m.text().contains(jokes[i]));
+                    assertFalse(m.text(), m.text().contains("{p}"));
+                }
+            }
+        }
+    }
+
+    @Test
+    public void aNumberInTheTitleIsNotRepeatedBeforeTheJoke() throws Exception {
+        ReminderPlanner.Pick cf = ReminderPlanner.picks(topics(), DAY).get(3);
+        for (int seed = 0; seed < 50; seed++) {
+            assertFalse(ReminderPlanner.suggest(topics(), DAY, cf, List.of(), new Random(seed)).text().startsWith("CF 151A:"));
+        }
+    }
+
+    @Test
+    public void aWholeDayOfOneTopicNeverRepeatsAJoke() throws Exception {
+        JSONObject s = topics();
+        ReminderPlanner.Pick java = ReminderPlanner.picks(s, DAY).get(2);
+        List<String> recent = new ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            String line = ReminderPlanner.suggest(s, DAY, java, recent, new Random(i)).line();
+            assertFalse(line, recent.contains(line));
+            assertEquals("subject first, then general lines", i < 2, line.startsWith("java"));
+            recent.add(line);
+        }
+    }
+
+    @Test
+    public void withoutDsaRemindersNoJokeIsAboutDsa() throws Exception {
+        JSONObject s = topics();
+        s.getJSONObject("prefs").put("dsa", false);
+        ReminderPlanner.Pick dsa = ReminderPlanner.picks(s, DAY).get(0);
+        assertTrue(ReminderPlanner.suggest(s, DAY, dsa, List.of(), new Random(1)).line().startsWith("general"));
+    }
+
+    @Test
+    public void alarmRingsAtTenOnlyWhileSomethingIsUnfinished() throws Exception {
+        for (JSONObject day : List.of(day(true, "One", "Two"), day(false, "Java"))) { // DSA or anything else
+            JSONObject s = snapshot(day);
+            s.getJSONObject("prefs").put("alarm", true).put("alarmTime", "22:00");
+            assertEquals("instead of the hourly one", List.of(Kind.ALARM), dueAt(s, "2026-12-22T22:01"));
+            assertEquals(List.of(Kind.HOURLY), dueAt(s, "2026-12-22T21:01"));
+            assertEquals(new Slot(Kind.ALARM, DAY, ist("2026-12-22T22:00")), ReminderPlanner.next(s, ist("2026-12-22T21:45")));
+        }
+        JSONObject done = snapshot(day(false));
+        done.getJSONObject("prefs").put("alarm", true).put("alarmTime", "22:00");
+        assertEquals(List.of(), dueAt(done, "2026-12-22T22:01"));
+        assertEquals("not set by an older website", List.of(Kind.HOURLY), dueAt(snapshot(day(true, "A")), "2026-12-22T22:01"));
+    }
+
+    @Test
+    public void alarmListsWhatIsLeft() throws Exception {
+        Slot slot = new Slot(Kind.ALARM, DAY, ist("2026-12-22T22:00"));
+        ReminderPlanner.Message m = ReminderPlanner.compose(topics(), slot, List.of(), new Random(1));
+        assertEquals("⏰ 4 tasks left today", m.title());
+        assertEquals("• Merge Sorted Array\n• Hooks\n• Streams\n• CF 151A\nWake up!", m.text());
+    }
+
+    @Test
+    public void rejectsAnUnusableAlarmTime() throws Exception {
+        JSONObject bad = snapshot(day(true, "A"));
+        bad.getJSONObject("prefs").put("alarm", true).put("alarmTime", "late");
+        assertThrows(JSONException.class, () -> ReminderPlanner.parse(bad.toString()));
+    }
+
     @Test
     public void laterStaysInsideTheHoursOfItsDay() throws Exception {
         JSONObject s = snapshot(day(true, "A"));

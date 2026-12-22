@@ -4,11 +4,25 @@
  * right before showing anything (see android/.../ReminderPlanner.java), so finished tasks are
  * never announced.
  */
-import { DSA_MESSAGES, GENERAL_MESSAGES } from "@/data/motivation-messages";
+import {
+  ALARM_MESSAGES,
+  DSA_MESSAGES,
+  GENERAL_MESSAGES,
+  PROBLEM_MESSAGES,
+  TOPIC_MESSAGES,
+} from "@/data/motivation-messages";
 import { istDateKey } from "./clock";
-import { dailyTasks, dayProgress, dsaStatus, suggestTasks } from "./daily-status";
+import {
+  dailyTasks,
+  dayProgress,
+  dsaStatus,
+  problemName,
+  suggestTasks,
+  type DailyTask,
+} from "./daily-status";
 import { addDays } from "./date";
 import type { AppState } from "./store";
+import { getTrack, isDoneStatus } from "./tracks";
 import { normalizeNotifications, type NotificationPrefs } from "./tracking-prefs";
 
 /** Days covered if the app is not opened again; it is refreshed on every open. */
@@ -22,16 +36,76 @@ export type ReminderDay = {
   pending: string[];
   dsaPending: boolean;
   dsaTitle?: string | undefined;
-  /** What to do now, best first, with the page that has the task. */
-  picks: { title: string; path: string }[];
+  /** What to do now: the best task of every topic, then the others, best first. */
+  picks: ReminderPick[];
+};
+
+export type ReminderPick = {
+  title: string;
+  /** The page that has the task. */
+  path: string;
+  /** Which jokes fit: a key of `messages`. */
+  topic: ReminderTopic;
+  /** DSA only: what a joke calls the problem, with its number if that is known. */
+  problem?: string | undefined;
 };
 
 export type ReminderSnapshot = {
   v: 1;
   prefs: NotificationPrefs;
   days: Record<string, ReminderDay>;
-  messages: { dsa: readonly string[]; general: readonly string[] };
+  messages: Record<ReminderTopic | "problem" | "alarm", readonly string[]>;
 };
+
+type ReminderTopic = "dsa" | "general" | keyof typeof TOPIC_MESSAGES;
+
+const TOPIC_OF_TRACK: Record<string, ReminderTopic> = {
+  javascript: "javascript",
+  nodejs: "javascript",
+  react: "react",
+  nextjs: "react",
+  java: "java",
+  spring: "java",
+  python: "python",
+  sql: "sql",
+  dbms: "sql",
+  html: "web",
+  css: "web",
+  tailwind: "web",
+  os: "core",
+  cn: "core",
+  oop: "core",
+  "system-design": "core",
+};
+
+function pickOf(task: DailyTask): ReminderPick {
+  return {
+    title: task.title,
+    path: task.item ? "/today" : "/tasks",
+    topic: task.dsa ? "dsa" : (TOPIC_OF_TRACK[task.trackKey ?? ""] ?? "general"),
+    problem: task.dsa && task.item ? problemName(task.item) : undefined,
+  };
+}
+
+/**
+ * The daily plan rarely has React or JavaScript, so the reminders also suggest the next unfinished
+ * lesson of each. This does not change the plan, the streak or what the alarm asks for.
+ */
+function practicePicks(state: AppState): ReminderPick[] {
+  return (["react", "javascript"] as const).flatMap((key) => {
+    const track = getTrack(key);
+    const next = track?.items.find((i) => !isDoneStatus(state.items[key]?.[i.id]?.status));
+    return track && next
+      ? [{ title: `${track.label} - ${next.name}`, path: `/tracks/${key}`, topic: key }]
+      : [];
+  });
+}
+
+/** Every topic gets its turn: the best task of each first, in the given order. */
+function topicsFirst(picks: ReminderPick[]): ReminderPick[] {
+  const isFirst = (p: ReminderPick, i: number) => picks.findIndex((x) => x.topic === p.topic) === i;
+  return [...picks.filter(isFirst), ...picks.filter((p, i) => !isFirst(p, i))];
+}
 
 export function buildReminderSnapshot(state: AppState, today = istDateKey()): ReminderSnapshot {
   const days: Record<string, ReminderDay> = {};
@@ -47,15 +121,24 @@ export function buildReminderSnapshot(state: AppState, today = istDateKey()): Re
       pending: pending.map((t) => t.title),
       dsaPending,
       dsaTitle: pending.find((t) => t.dsa)?.title,
-      picks: suggestTasks(tasks, dsaPending)
-        .slice(0, MAX_PICKS)
-        .map((t) => ({ title: t.title, path: t.item ? "/today" : "/tasks" })),
+      picks: pending.length
+        ? topicsFirst([
+            ...suggestTasks(tasks, dsaPending).map(pickOf),
+            ...practicePicks(state),
+          ]).slice(0, MAX_PICKS)
+        : [],
     };
   }
   return {
     v: 1,
     prefs: normalizeNotifications(state.settings.notifications),
     days,
-    messages: { dsa: DSA_MESSAGES, general: GENERAL_MESSAGES },
+    messages: {
+      dsa: DSA_MESSAGES,
+      general: GENERAL_MESSAGES,
+      problem: PROBLEM_MESSAGES,
+      alarm: ALARM_MESSAGES,
+      ...TOPIC_MESSAGES,
+    },
   };
 }
