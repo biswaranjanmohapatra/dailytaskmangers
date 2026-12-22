@@ -68,4 +68,9 @@ must allow `https://dailytaskmangers.vercel.app/android-auth.html**`. Email sign
 ## Tests
 
 `.github/workflows/android.yml` builds the APK and runs `mobile/emulator-test.sh` on an emulator:
-install, plan, tasks, streak, a real reminder with the app closed, reboot, update and offline use.
+
+- `minutes`: plan, tasks, streak, then one-minute reminders with the app open, in the background,
+  removed from recent apps, locked, in Doze, with and without exact alarms and permission.
+- `hours`: the hourly reminders of a real plan with the clock moved; restart, update, offline use.
+- `account`: sign-in and synchronization with the website, against a throwaway local Supabase.
+- `real-hour` (label the pull request `real-hour`): two full hours with the clock untouched.

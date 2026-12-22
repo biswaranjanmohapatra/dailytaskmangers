@@ -146,6 +146,12 @@ public class WebAppTest {
         );
         tap("[...document.querySelectorAll('button')].find(b=>/Add Task/.test(b.textContent))");
         waitForStore("Emulator task");
+        tap("[...document.querySelectorAll('tr')].find(r=>/Emulator task/.test(r.textContent)).querySelector('[title=\"Delete task\"]')");
+        waitFor("!/Emulator task/.test(document.querySelector('tbody').textContent)");
+        for (int i = 0; i < 40 && store().contains("Emulator task"); i++) {
+            Thread.sleep(250);
+        }
+        assertTrue("a deleted task is still in the reminders", !store().contains("Emulator task"));
         js("location.assign('/settings')");
         String hourly = "[...document.querySelectorAll('input[role=switch]')].find(i=>/hourly/i.test(i.closest('label').textContent))";
         waitFor("!!" + hourly + " && /Notifications allowed/i.test(document.body.innerText)");

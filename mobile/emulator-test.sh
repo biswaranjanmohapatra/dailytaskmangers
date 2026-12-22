@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # End-to-end checks on a running emulator (root needed to move the clock). Used by CI.
+# MODE: minutes (default, a reminder every minute), hours (real plan, clock moved, restart, update,
+# offline), real-hour (two full hours, clock untouched) or account (sign-in and sync).
 set -euo pipefail
 
 APP=io.github.biswaranjanmohapatra.dailytaskmanager
 OUT=emulator-results
+MODE=${MODE:-minutes}
 mkdir -p "$OUT"
 
 PORT=5199 HOST=127.0.0.1 node .output/server/index.mjs >"$OUT/site.log" 2>&1 &
@@ -45,17 +48,36 @@ until_true() {
     sleep 3
   done
 }
-# These read all input (no grep -q): an early exit would fail the pipe and hide a match.
-on_screen() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml | grep -i "$1" >/dev/null; }
-# Taps the element whose text was just found by on_screen.
+# find_text <text>: centre of the first element with this text that is really visible. The dump also
+# lists parts of the page that are scrolled out of view; those have no size.
+find_text() {
+  adb shell rm -f /sdcard/ui.xml
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import re, sys
+for node in re.findall(r"<node [^>]*>", sys.stdin.read()):
+    text = " ".join(re.findall(r"(?:text|content-desc)=\"([^\"]*)\"", node))
+    x1, y1, x2, y2 = map(int, re.search(r"bounds=\"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", node).groups())
+    if sys.argv[1].lower() in text.lower() and x2 - x1 > 20 and y2 - y1 > 20:
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        sys.exit()
+sys.exit(1)' "$1"
+}
+on_screen() { find_text "$1" >/dev/null; }
 tap_text() {
   local x y
-  read -r x y < <(adb shell cat /sdcard/ui.xml | python3 -c '
+  read -r x y < <(find_text "$1") && adb shell input tap "$x" "$y"
+}
+scroll_down() { adb shell input swipe 540 1700 540 700 400; sleep 1; }
+# The hourly notification's own title, visible on the screen.
+title_on_screen() {
+  local title
+  title=$(adb shell dumpsys notification --noredact | python3 -c '
 import re, sys
-found = re.search(re.escape(sys.argv[1]) + r"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", sys.stdin.read(), re.I)
-x1, y1, x2, y2 = map(int, found.groups())
-print((x1 + x2) // 2, (y1 + y2) // 2)' "$1")
-  adb shell input tap "$x" "$y"
+found = re.search(r"NotificationRecord\([^\n]*pkg=" + re.escape(sys.argv[1]) + r" [^\n]*id=2 .*?android\.title=String \((.*?)\)\n", sys.stdin.read(), re.S)
+print(re.findall(r"[A-Za-z0-9 ,]+", found.group(1))[0].strip())' "$APP")
+  echo "    title: $title"
+  on_screen "$title"
 }
 closed() { adb shell am kill "$APP"; [ -z "$(adb shell pidof "$APP" || true)" ]; }
 notified() { adb shell dumpsys notification --noredact | grep "pkg=$APP .*id=$1 " >/dev/null; }
@@ -82,13 +104,52 @@ alarm_set() { [ "$(alarms)" -ge 1 ]; }
 plan_stored() { adb shell cat "/data/data/$APP/shared_prefs/reminders.xml" 2>/dev/null | grep "pending&quot;:\[&quot;" >/dev/null; }
 # logged <text>: the app logged this since the last clear_log.
 logged() { adb logcat -d -s Reminders | grep -- "$1" >/dev/null; }
-clear_log() { adb logcat -c; adb logcat -c -b main; }
+clear_log() { adb logcat -c; adb logcat -c -b main -b events; }
+events() { adb logcat -d -b events; }
+# before_delivery <KIND>: what must be true before a wait. The log starts empty, so everything
+# checked afterwards happened during the wait.
+before_delivery() {
+  plan_stored || fail "$1: no reminder data is stored"
+  [ "$(alarms)" = 2 ] || fail "$1: $(alarms) pending alarms instead of 2"
+  echo "    stored plan, 2 pending alarms, phone clock $(adb shell TZ=Asia/Kolkata date +%H:%M:%S)"
+}
+# delivered <KIND> <id> <seconds> <description>: waits, then checks the whole chain. The last two
+# checks use Android's own records, not the app's log.
+delivered() {
+  until_true "$3" logged "shown $1" || fail "$4: not delivered"
+  sleep 3
+  logged "run reason=alarm" || fail "$4: it did not come from the alarm"
+  logged "scheduled " || fail "$4: no next alarm was planned"
+  [ "$(alarms)" = 2 ] || fail "$4: $(alarms) pending alarms afterwards"
+  [ -z "$(adb logcat -d -s Reminders | grep -o "shown [A-Z]*@[0-9]*" | sort | uniq -d)" ] || fail "$4: shown twice"
+  [ "$(adb shell dumpsys notification --noredact | grep -c "NotificationRecord(.*pkg=$APP .*id=$2 ")" = 1 ] || fail "$4: not exactly one notification in Android's list"
+  events | grep "notification_enqueue.*$APP" >/dev/null || fail "$4: Android did not record the notification"
+  adb logcat -d -s Reminders | grep -E "shown $1" | tail -1 | sed 's/^/    /'
+  events | grep "notification_enqueue.*$APP" | tail -1 | cut -c1-170 | sed 's/^/    /'
+  pass "$4"
+}
+# The app must be started by Android for the alarm, not still be running.
+started_for_alarm() {
+  events | grep "am_proc_start.*$APP.*ReminderReceiver" | tail -1 | cut -c1-200 | sed 's/^/    /'
+  events | grep "am_proc_start.*$APP.*ReminderReceiver" >/dev/null || fail "$1: the app was not started for the alarm"
+}
+swipe_away() {
+  adb shell input keyevent KEYCODE_HOME && sleep 2
+  adb shell input keyevent KEYCODE_APP_SWITCH && sleep 4
+  adb exec-out screencap -p >"$OUT/recents.png"
+  local w h
+  read -r w h < <(adb shell wm size | grep -oE "[0-9]+x[0-9]+" | tail -1 | tr x ' ')
+  adb shell input swipe $((w / 2)) $((h / 2)) $((w / 2)) $((h / 20)) 150
+  sleep 3
+  adb shell input keyevent KEYCODE_HOME
+}
+in_recents() { adb shell dumpsys activity recents | grep -E "Recent #[0-9]+:.*$APP" >/dev/null; }
 # Plans a reminder for each of the next minutes through the production scheduler (debug build only).
 minute_plan() { adb shell am broadcast -n "$APP/.MinuteReminderReceiver" --ei minutes "$1" --ez pending "$2" >/dev/null; }
 # Moves the clock to a time of today in India; the system then re-plans the app's alarm.
 set_india_time() {
   adb shell "date @$(TZ=Asia/Kolkata date -d "$(TZ=Asia/Kolkata date +%Y-%m-%d) $1" +%s)" >/dev/null
-  sleep 5
+  until_true 30 logged "scheduled " || fail "the new time did not reach the scheduler"
 }
 close_app() {
   adb shell input keyevent KEYCODE_HOME
@@ -108,10 +169,19 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 pass "APK installs"
 
+if [ "$MODE" = account ]; then
+  adb reverse tcp:54321 tcp:54321
+  node mobile/account-test.mjs || fail "account test"
+  pass "sign-in and synchronization between the app and the website"
+  exit 0
+fi
+
+if [ "$MODE" = minutes ]; then
 adb shell am instrument -w -r "$APP.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/instrumentation.txt"
 grep -q "^OK (" "$OUT/instrumentation.txt" || fail "instrumented tests"
 grep -q "INSTRUMENTATION_STATUS_CODE: -[34]" "$OUT/instrumentation.txt" && fail "a test was skipped"
 pass "instrumented tests: plan, tasks, streak, reminders, back button, no duplicates, sign-out"
+fi
 
 # Fresh plan with open tasks, then the app is closed.
 adb shell pm clear "$APP" >/dev/null
@@ -119,12 +189,12 @@ adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$APP" | grep MainActivity >/dev/null || fail "launcher icon"
 pass "app has a launcher entry"
 launch
-until_true 90 on_screen "Start my 180-day roadmap" || fail "first screen"
+until_true 90 on_screen "Plan your 180-day" || fail "first screen"
 adb exec-out screencap -p >"$OUT/1-first-screen.png"
-# The button is visible before the page reacts to it, so tap again while it is still there.
+# As a person would: scroll to the button, tap it. It may be drawn before the page reacts to it.
 make_plan() {
   plan_stored && return
-  on_screen "Start my 180-day roadmap" && tap_text "Start my 180-day roadmap"
+  tap_text "Start my 180-day roadmap" || scroll_down
   sleep 3
   plan_stored
 }
@@ -145,70 +215,115 @@ launch && sleep 5
 [ "$(alarms)" = 2 ] || fail "$(alarms) alarms after withdrawing exact access"
 pass "alarms: at most 10 minutes late by default, exact when allowed"
 
-# With REAL_HOUR=1: no clock changes and no shortcuts, just wait for the next full hour.
-if [ "${REAL_HOUR:-}" = 1 ]; then
+# MODE=real-hour: no clock changes and no shortcuts, just wait for the next two full hours.
+if [ "$MODE" = real-hour ]; then
   NOW=$((10#$(TZ=Asia/Kolkata date +%H)))
-  ((NOW >= 9 && NOW <= 23)) || fail "start this between 9 AM and midnight India time"
+  ((NOW >= 9 && NOW <= 22)) || fail "start this between 9 AM and 11 PM India time"
   close_app
   adb shell dumpsys battery unplug
   adb shell input keyevent KEYCODE_SLEEP
-  clear_log
-  echo "=== state before the real hour" && state
-  until_true 4500 logged "shown HOURLY" || fail "real hourly reminder"
-  notified 2 || fail "the real hourly reminder is not in the notification list"
+  for turn in first second; do
+    clear_log
+    before_delivery HOURLY
+    [ $turn = second ] || state
+    delivered HOURLY 2 4500 "$turn real hourly reminder: app closed, screen off, clock untouched"
+    [ $turn = second ] || started_for_alarm "$turn real hour"
+    adb logcat -d -s Reminders
+  done
+  adb shell input keyevent KEYCODE_WAKEUP
+  adb shell cmd statusbar expand-notifications && sleep 3
   state
-  adb logcat -d -s Reminders
-  pass "real hourly reminder: app closed, screen off, clock untouched"
   exit 0
 fi
 
+if [ "$MODE" = minutes ]; then
 # Accelerated: a reminder every minute, same scheduling and delivery code as the hourly one.
+minute_plan 6 true
 clear_log
-minute_plan 2 true
-until_true 170 logged "shown DAILY" || fail "one-minute reminder with the app open"
-notified 1 || fail "the shown reminder is not in the notification list"
-pass "1-minute reminder arrives with the app in the foreground"
+before_delivery DAILY
+delivered DAILY 1 170 "1-minute reminder, app open"
 
 adb shell input keyevent KEYCODE_HOME
+minute_plan 6 true
 clear_log
-minute_plan 2 true
-until_true 170 logged "shown DAILY" || fail "one-minute reminder in the background"
-pass "1-minute reminder arrives with the app in the background"
+before_delivery DAILY
+delivered DAILY 1 170 "1-minute reminder, app in the background"
 
-minute_plan 4 true
-close_app
+launch && sleep 4
+minute_plan 8 true
+in_recents || fail "the app is missing from recent apps before the swipe"
+swipe_away
+in_recents && fail "the app is still in recent apps after the swipe"
+until_true 60 closed || fail "app could not be closed"
 clear_log
-until_true 170 logged "shown DAILY" || fail "one-minute reminder with the app closed"
-logged "run reason=alarm" || fail "the reminder did not come from the alarm"
-pass "1-minute reminder arrives with the app closed"
+before_delivery DAILY
+delivered DAILY 1 170 "1-minute reminder, app removed from recent apps and not running"
+started_for_alarm "removed from recent apps"
+
+# Locked with a PIN, screen off.
+adb shell locksettings set-pin 1234
+minute_plan 8 true
+close_app
+adb shell input keyevent KEYCODE_SLEEP
+locked() { adb shell dumpsys trust | grep "deviceLocked=1" >/dev/null; }
+until_true 40 locked || fail "the phone is not locked"
+clear_log
+before_delivery DAILY
+delivered DAILY 1 170 "1-minute reminder, phone locked with a PIN, app closed"
+locked || fail "the phone was unlocked during the test"
+adb shell locksettings clear --old 1234
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
 
 adb shell dumpsys battery unplug
-minute_plan 4 true
+minute_plan 8 true
 close_app
 adb shell input keyevent KEYCODE_SLEEP
 adb shell dumpsys deviceidle force-idle | grep -i "forced in to deep idle" || fail "could not enter Doze"
 clear_log
-until_true 230 logged "shown DAILY" || fail "one-minute reminder in Doze"
+before_delivery DAILY
+delivered DAILY 1 230 "1-minute reminder, deep sleep (Doze), app closed"
+adb shell dumpsys deviceidle get deep | grep -i idle || fail "the phone left Doze during the test"
 adb shell dumpsys deviceidle unforce >/dev/null
 adb shell dumpsys battery reset
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
-pass "1-minute reminder arrives in Doze (screen off, unplugged, app closed)"
+
+exact_access allow
+minute_plan 8 true
+close_app
+clear_log
+before_delivery DAILY
+delivered DAILY 1 100 "1-minute reminder, exact alarms allowed, app closed"
+LATE=$(adb logcat -d -s Reminders | grep "shown DAILY" | head -1 | grep -oE "lateMs=[0-9]+" | cut -d= -f2)
+((LATE < 10000)) || fail "an exact alarm was $LATE ms late"
+exact_access deny
+close_app
+clear_log
+before_delivery DAILY
+delivered DAILY 1 170 "1-minute reminder, exact alarms switched off again, app closed"
 
 # Finishing the tasks cancels what was planned and removes what is visible.
 minute_plan 2 true
 minute_plan 2 false
+sleep 2
 [ "$(alarms)" = 0 ] || fail "alarm left after all tasks were completed"
 notified 1 && fail "notification left after all tasks were completed"
-pass "completing the tasks cancels the alarm and the visible reminder"
+clear_log
+sleep 130
+events | grep "notification_enqueue.*$APP" >/dev/null && fail "a reminder came after all tasks were completed"
+pass "completing the tasks cancels the alarm and the visible reminder, and none came in 2 minutes"
 
 adb shell pm revoke "$APP" android.permission.POST_NOTIFICATIONS
 clear_log
 minute_plan 2 true
 until_true 170 logged "not shown: notification permission denied" || fail "handling of a denied permission"
 notified 1 && fail "notification shown without permission"
+events | grep "notification_enqueue.*$APP" >/dev/null && fail "Android recorded a notification without permission"
 adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 pass "without permission nothing is shown and nothing breaks"
+exit 0
+fi
 
 # The real hourly reminder of the real plan. Only the clock moves: one minute to the full hour, app closed.
 # Hours far from the present one, so that a reminder of the real time cannot be mistaken for them.
@@ -216,31 +331,22 @@ NOW=$((10#$(TZ=Asia/Kolkata date +%H)))
 H=10
 if ((NOW >= 9 && NOW <= 18)); then H=20; fi
 adb shell settings put global auto_time 0
-launch
-until_true 60 on_screen "Menu" || fail "reopening the app"
-adb shell am broadcast -n "$APP/.MinuteReminderReceiver" --ei minutes 0 --ez pending false >/dev/null
-adb shell am force-stop "$APP" # a fresh start sends the real plan again
-launch
-until_true 60 plan_stored || fail "the real plan did not come back"
 close_app
 clear_log
 set_india_time "$((H - 1)):59:00"
-notified 2 && fail "hourly reminder came before the hour"
-echo "=== state before the hourly reminder" && state
-until_true 900 logged "shown HOURLY" || fail "hourly reminder with the app closed"
-notified 2 || fail "the hourly reminder is not in the notification list"
-logged "run reason=alarm" || fail "the hourly reminder did not come from the alarm"
-adb logcat -d -s Reminders | tail -8
+logged "shown HOURLY" && fail "hourly reminder came before the hour"
+before_delivery HOURLY
+delivered HOURLY 2 900 "$H:00 hourly reminder of the real plan, app closed"
 adb shell cmd statusbar expand-notifications && sleep 3
+title_on_screen || fail "the hourly reminder is not visible in the notification shade"
 adb exec-out screencap -p >"$OUT/3-notification.png"
 adb shell cmd statusbar collapse
-pass "$H:00 hourly reminder arrives with the app closed"
-clear_log
+pass "the hourly reminder is visible on the phone's screen"
 close_app
+clear_log
 set_india_time "$H:59:00"
-until_true 900 logged "shown HOURLY" || fail "next hourly reminder"
-[ "$(adb logcat -d -s Reminders | grep -c "shown HOURLY")" = 1 ] || fail "hourly reminder shown twice"
-pass "$((H + 1)):00 hourly reminder follows, once, with the app still closed"
+before_delivery HOURLY
+delivered HOURLY 2 900 "$((H + 1)):00 hourly reminder follows, app still closed"
 
 adb reboot
 sleep 10
@@ -252,16 +358,16 @@ adb shell settings put global auto_time 0
 close_app
 clear_log
 set_india_time "$((H + 1)):59:00"
-until_true 900 logged "shown HOURLY" || fail "hourly reminder after a reboot"
-pass "hourly reminder arrives after a reboot, without opening the app"
+before_delivery HOURLY
+delivered HOURLY 2 900 "hourly reminder after a restart, app not opened since"
 
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 until_true 60 alarm_set || fail "reminder alarm after an app update"
 close_app
 clear_log
 set_india_time "$((H + 2)):59:00"
-until_true 900 logged "shown HOURLY" || fail "hourly reminder after an app update"
-pass "hourly reminder arrives after an app update, without opening the app"
+before_delivery HOURLY
+delivered HOURLY 2 900 "hourly reminder after an app update, app not opened since"
 
 # Without a connection the app explains itself, and recovers on its own button.
 adb shell input keyevent 82 || true

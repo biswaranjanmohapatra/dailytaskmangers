@@ -38,16 +38,17 @@ jobs:
           if-no-files-found: error
 
   # Installs the app on an emulator and drives it. The website under test is served from this
-  # commit without Supabase keys, so no real account or data is involved.
-  # Add the label "real-hour" to a pull request to also wait for a real full hour.
+  # commit without Supabase keys, or for the account test with a throwaway local Supabase, so no real
+  # account or data is involved.
+  # Add the label "real-hour" to a pull request to also wait for two real full hours.
   emulator:
-    name: emulator${{ matrix.real_hour && ' (real hour)' || '' }}
+    name: emulator (${{ matrix.mode }})
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 160
     strategy:
       fail-fast: false
       matrix:
-        real_hour: ${{ fromJSON(contains(github.event.pull_request.labels.*.name, 'real-hour') && '["", "1"]' || '[""]') }}
+        mode: ${{ fromJSON(contains(github.event.pull_request.labels.*.name, 'real-hour') && '["minutes", "hours", "account", "real-hour"]' || '["minutes", "hours", "account"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -62,14 +63,34 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - run: bun install --frozen-lockfile
+      - name: Start a local Supabase for the account test
+        if: matrix.mode == 'account'
+        run: |
+          mkdir "$RUNNER_TEMP/supabase" && cd "$RUNNER_TEMP/supabase"
+          npm init -y >/dev/null && npm install supabase@3.7.0
+          npx supabase init --force
+          mkdir -p supabase/migrations && cp "$GITHUB_WORKSPACE"/supabase/migrations/* supabase/migrations/
+          npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
+          npx supabase status -o json | python3 -c '
+          import json, sys
+          keys = json.loads(sys.stdin.read())
+          print("VITE_SUPABASE_URL=http://localhost:54321")
+          print("SUPABASE_URL=http://localhost:54321")
+          print("VITE_SUPABASE_PUBLISHABLE_KEY=" + keys["PUBLISHABLE_KEY"])
+          print("SERVICE_KEY=" + keys["SECRET_KEY"])' >>"$GITHUB_ENV"
+          cd "$GITHUB_WORKSPACE/mobile" && npm ci && npm install --no-save playwright@1.63.0 && npx playwright install chromium
       - name: Build the website
         run: npm run build
         env:
           NITRO_PRESET: node-server
       - name: Build the app against the local website
         run: |
-          cd mobile && npm ci
+          cd mobile
+          [ -d node_modules ] || npm ci
           sed -i 's#https://dailytaskmangers.vercel.app#http://localhost:5199#' capacitor.config.json
+          if [ "${{ matrix.mode }}" = account ]; then
+            sed -i 's#"webContentsDebuggingEnabled": false#"webContentsDebuggingEnabled": true#' capacitor.config.json
+          fi
           npx cap sync android
           cd ../android && ./gradlew assembleDebug assembleDebugAndroidTest
       - uses: reactivecircus/android-emulator-runner@v2
@@ -83,9 +104,9 @@ jobs:
           disable-animations: true
           script: bash mobile/emulator-test.sh
         env:
-          REAL_HOUR: ${{ matrix.real_hour }}
+          MODE: ${{ matrix.mode }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: emulator-results${{ matrix.real_hour && '-real-hour' || '' }}
+          name: emulator-results-${{ matrix.mode }}
           path: emulator-results
