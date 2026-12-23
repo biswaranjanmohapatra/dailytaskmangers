@@ -396,19 +396,28 @@ delivered DAILY 1 170 "1-minute reminder, exact alarms switched off again, app c
 # Finishing the tasks cancels what was planned and removes what is visible. The test plan covers today
 # and tomorrow; for a day without a plan the app keeps one alarm, its "open the app" reminder.
 alarms_today() {
-  adb shell dumpsys alarm | python3 -c '
+  adb shell dumpsys alarm | tee "$OUT/alarms-today.txt" | python3 -c '
 import re, sys, time
 app, now, dump = sys.argv[1], int(sys.argv[2]), sys.stdin.read()
 at = re.findall(r"#\d+: Alarm\{\S+ type 0 origWhen (\d+) [^}]*" + re.escape(app) + r"\}\s+tag=\*walarm\*:" + re.escape(app) + r"/\.ReminderReceiver", dump)
 print(sum(int(t) < (now + 86400) * 1000 for t in at))' "$APP" "$(adb shell date +%s | tr -d '\r')"
 }
+# expect_today <count> <when>: one reading, and that same reading is shown if it is wrong.
+expect_today() {
+  local count
+  count=$(alarms_today) || true
+  [ "$count" = "$1" ] && return
+  echo "    the reading had $(wc -l <"$OUT/alarms-today.txt") lines; its alarms of the app:"
+  grep -A 1 "Alarm{.*$APP" "$OUT/alarms-today.txt" | cut -c1-200 || true
+  fail "'$count' alarms for today instead of $1 $2"
+}
 minute_plan 2 true
 sleep 2
-[ "$(alarms_today)" = 2 ] || fail "$(alarms_today) alarms for today instead of 2 before the tasks were completed"
+expect_today 2 "before the tasks were completed"
 notified 1 || fail "no visible notification before the tasks were completed"
 minute_plan 2 false
 sleep 2
-[ "$(alarms_today)" = 0 ] || fail "alarm left for today after all tasks were completed"
+expect_today 0 "after all tasks were completed"
 notified 1 && fail "notification left after all tasks were completed"
 clear_log
 sleep 130
