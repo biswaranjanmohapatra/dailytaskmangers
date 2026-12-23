@@ -84,6 +84,7 @@ const NAV: { group: string; links: NavLink[] }[] = [
       { to: "/tracks/$trackId", params: { trackId: "dbms" }, label: "DBMS" },
       { to: "/tracks/$trackId", params: { trackId: "os" }, label: "OS" },
       { to: "/tracks/$trackId", params: { trackId: "cn" }, label: "CN" },
+      { to: "/tracks/$trackId", params: { trackId: "cybersecurity" }, label: "Cybersecurity" },
       { to: "/tracks/$trackId", params: { trackId: "oop" }, label: "OOP" },
       { to: "/tracks/$trackId", params: { trackId: "system-design" }, label: "System Design" },
       { to: "/tracks/$trackId", params: { trackId: "sde-notes" }, label: "SDE Notes" },

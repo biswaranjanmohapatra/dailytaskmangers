@@ -93,7 +93,16 @@ export function Dashboard() {
     const dsaKeys = ["striver-a2z", "striver-cp", "leetcode", "codeforces"];
     const devKeys = ["html", "css", "javascript", "react", "sql", "python"];
     const aptitudeKeys = ["quant", "logical", "verbal"];
-    const coreKeys = ["java", "dbms", "os", "cn", "oop", "system-design", "sde-notes"];
+    const coreKeys = [
+      "java",
+      "dbms",
+      "os",
+      "cn",
+      "cybersecurity",
+      "oop",
+      "system-design",
+      "sde-notes",
+    ];
     const careerKeys = ["development", "interview", "resume"];
 
     return {

@@ -74,6 +74,7 @@ const TOPIC_OF_TRACK: Record<string, ReminderTopic> = {
   tailwind: "web",
   os: "core",
   cn: "core",
+  cybersecurity: "core",
   oop: "core",
   "system-design": "core",
 };

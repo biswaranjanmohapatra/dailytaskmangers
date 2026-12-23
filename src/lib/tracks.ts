@@ -15,6 +15,7 @@ import { DEV_RESOURCES } from "@/data/development";
 import { INDIABIX_LINKS } from "@/data/indiabix";
 import { CN_LINKS, DBMS_LINKS, OS_LINKS, SYSTEM_DESIGN_LINKS } from "@/data/cs-tracker-links";
 import { OS_EXTRA_ROWS } from "@/data/os-extra";
+import { CYBERSECURITY_ROWS } from "@/data/cybersecurity";
 
 export type StatusKind = "code" | "learn" | "interview";
 
@@ -511,6 +512,18 @@ export const TRACKS: Track[] = [
     unit: "topics",
     description: "Computer networks revision syllabus.",
     items: fromTopics("cn", "CN", SUBJECT_TOPICS["cn"] ?? [], undefined, CN_LINKS),
+  },
+  {
+    key: "cybersecurity",
+    label: "Cybersecurity",
+    short: "Cyber",
+    accent: "lime",
+    kind: "learn",
+    badge: "SEC",
+    unit: "topics",
+    description:
+      "Cybersecurity in separate modules, from the basics to interview prep, with GeeksforGeeks articles.",
+    items: fromRows("cyber", CYBERSECURITY_ROWS),
   },
   {
     key: "oop",
