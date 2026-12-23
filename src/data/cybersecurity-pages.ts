@@ -1,6 +1,6 @@
 /**
- * GeeksforGeeks path -> page title for the Cybersecurity track, copied from web search results
- * limited to geeksforgeeks.org on 2026-12-23. Long titles may be shortened by the search engine.
+ * GeeksforGeeks path -> page title for the Cybersecurity track. Every page was opened on
+ * 2026-12-23, answered without a redirect, and had the title recorded here.
  */
 export const CYBERSECURITY_PAGES: Readonly<Record<string, string>> = {
   "/cybersecurity/what-is-cyber-security/": "Introduction to Cyber Security",
@@ -16,7 +16,7 @@ export const CYBERSECURITY_PAGES: Readonly<Record<string, string>> = {
   "/ethical-hacking/threats-to-information-security/": "Threats to Information Security",
   "/computer-networks/threat-modelling/": "Threat Modelling",
   "/computer-networks/security-architecture-types-elements-framework-and-benefits/":
-    "Security Architecture: Types, Elements, Framework and",
+    "Security Architecture: Types, Elements, Framework and Benefits",
   "/cybersecurity/types-of-cyber-attacks/": "Types of Cyber Attacks",
   "/ethical-hacking/active-and-passive-attacks-in-information-security/":
     "Active and Passive attacks in Information Security",
@@ -80,7 +80,7 @@ export const CYBERSECURITY_PAGES: Readonly<Record<string, string>> = {
   "/ethical-hacking/intrusion-detection-system-ids/": "Intrusion Detection System (IDS)",
   "/ethical-hacking/intrusion-prevention-system-ips/": "Intrusion Prevention System (IPS)",
   "/ethical-hacking/intrusion-detection-systems-ids-vs-intrusion-prevention-systems-ips/":
-    "Intrusion Detection Systems (IDS) vs Intrusion Prevention",
+    "Intrusion Detection Systems (IDS) vs Intrusion Prevention Systems (IPS)",
   "/computer-networks/intruders-in-network-security/": "Intruders in Network Security",
   "/computer-networks/types-of-internet-security-protocols/":
     "Types of Internet Security Protocols",
@@ -97,7 +97,7 @@ export const CYBERSECURITY_PAGES: Readonly<Record<string, string>> = {
   "/sql/sql-injection/": "SQL Injection",
   "/ethical-hacking/what-is-cross-site-scripting-xss/": "What is Cross Site Scripting (XSS)",
   "/computer-networks/difference-between-stored-cross-site-scripting-and-reflected-cross-site-scripting/":
-    "Difference Between Stored Cross Site Scripting and Reflected",
+    "Difference Between Stored Cross Site Scripting and Reflected Cross Site Scripting",
   "/computer-networks/what-is-cross-site-request-forgery-csrf/":
     "What is Cross Site Request Forgery (CSRF)",
   "/computer-networks/difference-between-xss-and-csrf/": "Difference Between XSS and CSRF",
@@ -107,7 +107,7 @@ export const CYBERSECURITY_PAGES: Readonly<Record<string, string>> = {
     "Security Misconfiguration in OWASP Top 10",
   "/ethical-hacking/insecure-design-in-owasp-top-10/": "Insecure Design in OWASP Top 10",
   "/blogs/secure-coding-what-is-it-all-about/":
-    "Secure Coding: Building Software That's Safe by Design",
+    "Secure Coding: Building Software That’s Safe by Design",
   "/dbms/database-security/": "Database Security",
   "/computer-networks/authentication-in-computer-network/": "Authentication",
   "/computer-networks/difference-between-authentication-and-authorization/":
@@ -115,7 +115,7 @@ export const CYBERSECURITY_PAGES: Readonly<Record<string, string>> = {
   "/ethical-hacking/access-control-and-its-types/": "Access Control And Its Types",
   "/computer-networks/multifactor-authentication/": "Multi-Factor Authentication (MFA)",
   "/system-design/session-based-authentication-vs-json-web-tokens-jwts-in-system-design/":
-    "Session-Based Authentication vs. JSON Web Tokens (JWTs) in",
+    "Session-Based Authentication vs. JSON Web Tokens (JWTs) in System Design",
   "/websites-apps/oauth-vs-openid-connect/": "OAuth vs OpenID Connect",
   "/ethical-hacking/what-is-api-authentication-definition-and-working/": "API Authentication",
   "/computer-networks/kerberos/": "Kerberos",
@@ -140,14 +140,14 @@ export const CYBERSECURITY_PAGES: Readonly<Record<string, string>> = {
   "/computer-networks/difference-between-penetration-testing-and-ethical-hacking/":
     "Difference between Penetration Testing and Ethical Hacking",
   "/computer-networks/differences-between-penetration-testing-and-vulnerability-assessments/":
-    "Differences between Penetration Testing and Vulnerability",
+    "Differences between Penetration Testing and Vulnerability Assessments",
   "/cybersecurity/cyber-crime/": "Cyber Crime",
   "/ethical-hacking/information-security-and-cyber-laws/": "Information Security and Cyber Laws",
   "/cybersecurity/introduction-of-computer-forensics/": "Introduction of Computer Forensics",
   "/computer-networks/types-of-computer-forensics/": "Types of Computer Forensics",
   "/cybersecurity/incident-management-in-cyber-security/": "Incident Management in Cyber Security",
   "/devops/identity-and-access-management-iam-vs-security-information-and-event-management-siem/":
-    "Identity and Access Management (IAM) vs Security Information",
+    "Identity and Access Management (IAM) vs Security Information and Event Management (SIEM)",
   "/cloud-computing/what-is-data-backup-and-disaster-recovery/":
     "Data Backup and Disaster Recovery",
   "/software-engineering/cloud-computing-security/": "Cloud Computing Security",
