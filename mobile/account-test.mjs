@@ -255,7 +255,7 @@ if (!real) {
     return s?.displayName === NAME && s?.profiles?.leetcode === "test_handle";
   });
   await web.goto(`${SITE}/profile`);
-  await web.getByText(NAME).first().waitFor({ timeout: 20000 });
+  await web.locator("main").getByText(NAME).waitFor({ timeout: 20000 });
   await web.getByRole("link", { name: /test_handle/ }).waitFor({ timeout: 20000 });
   pass("a name and coding account saved in the app appear on the website");
 
@@ -350,7 +350,7 @@ pass("signing out and in again, in the app and on the website, brings everything
 if (!real) {
   for (const page of [app, web]) {
     await page.goto(`${SITE}/profile`);
-    await page.getByText(NAME).first().waitFor({ timeout: 20000 });
+    await page.locator("main").getByText(NAME).waitFor({ timeout: 20000 });
     await page.getByRole("link", { name: /test_handle/ }).waitFor({ timeout: 20000 });
   }
   pass("the profile is there after signing in again");
@@ -366,7 +366,7 @@ if (withPhone) {
   pass("after an app restart the user is still signed in and the streak is there");
   if (!real) {
     await app.goto(`${SITE}/profile`);
-    await app.getByText(NAME).first().waitFor({ timeout: 20000 });
+    await app.locator("main").getByText(NAME).waitFor({ timeout: 20000 });
     pass("after an app restart the profile is there");
   }
 }
