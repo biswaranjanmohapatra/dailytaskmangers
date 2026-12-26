@@ -83,14 +83,14 @@ function Line({ history, platform }: { history: RatingPoint[]; platform: string 
                 x2={width - PAD.right}
                 y1={y(t)}
                 y2={y(t)}
-                stroke="var(--border)"
+                stroke="var(--color-gray-300)"
               />
-              <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end" fill="var(--muted-foreground)">
+              <text x={PAD.left - 8} y={y(t) + 4} textAnchor="end" fill="var(--color-gray-500)">
                 {t.toLocaleString("en-US")}
               </text>
             </g>
           ))}
-          <text x={PAD.left} y={HEIGHT - 6} fill="var(--muted-foreground)">
+          <text x={PAD.left} y={HEIGHT - 6} fill="var(--color-gray-500)">
             {month(start)}
           </text>
           {end !== start ? (
@@ -98,7 +98,7 @@ function Line({ history, platform }: { history: RatingPoint[]; platform: string 
               x={width - PAD.right}
               y={HEIGHT - 6}
               textAnchor="end"
-              fill="var(--muted-foreground)"
+              fill="var(--color-gray-500)"
             >
               {month(end)}
             </text>
@@ -109,7 +109,7 @@ function Line({ history, platform }: { history: RatingPoint[]; platform: string 
               x2={x(shown.at)}
               y1={PAD.top}
               y2={HEIGHT - PAD.bottom}
-              stroke="var(--muted-foreground)"
+              stroke="var(--color-gray-500)"
             />
           ) : null}
           <path
@@ -165,11 +165,11 @@ export function RatingPanel({ stats }: { stats: PlatformStats }) {
   const id = `rating-${platform}`;
   if (contests.state !== "ok") {
     return (
-      <section aria-labelledby={id} className="panel p-4 sm:p-5">
+      <section aria-labelledby={id} className="card p-4 sm:p-5">
         <h2 id={id} className="text-lg font-bold">
           {PLATFORM_LABEL[platform]} rating
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-gray-500 dark:text-zinc-400">
           {PLATFORM_LABEL[platform]} did not send its contest results. Press Refresh to try again.
         </p>
       </section>
@@ -178,7 +178,7 @@ export function RatingPanel({ stats }: { stats: PlatformStats }) {
   const c = contests.data;
   const rated = c.rating !== null;
   return (
-    <section aria-labelledby={id} className="panel p-4 sm:p-5">
+    <section aria-labelledby={id} className="card p-4 sm:p-5">
       <h2 id={id} className="text-lg font-bold">
         {PLATFORM_LABEL[platform]} rating
       </h2>
@@ -186,13 +186,13 @@ export function RatingPanel({ stats }: { stats: PlatformStats }) {
         <p className="text-3xl font-bold tracking-tight">
           {c.rating ?? "Unrated"}
           {c.title && rated ? (
-            <span className="ml-2 text-sm font-medium tracking-normal text-muted-foreground">
+            <span className="ml-2 text-sm font-medium tracking-normal text-gray-500 dark:text-zinc-400">
               {capital(c.title)}
             </span>
           ) : null}
         </p>
         {rated ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-gray-500 dark:text-zinc-400">
             Highest {c.best ?? c.rating}
             {c.bestTitle && c.bestTitle !== c.title ? ` (${c.bestTitle})` : ""}, {c.rated} rated{" "}
             {c.rated === 1 ? "contest" : "contests"}
@@ -202,7 +202,7 @@ export function RatingPanel({ stats }: { stats: PlatformStats }) {
       {c.history.length ? (
         <Line history={c.history} platform={platform} />
       ) : (
-        <p className="mt-2 max-w-prose text-sm text-muted-foreground">
+        <p className="mt-2 max-w-prose text-sm text-gray-500 dark:text-zinc-400">
           {c.unrated
             ? `Joined ${c.unrated} ${c.unrated === 1 ? "contest" : "contests"} without a rated result. `
             : ""}

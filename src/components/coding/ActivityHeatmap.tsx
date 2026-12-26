@@ -110,7 +110,7 @@ export function ActivityHeatmap({ stats }: { stats: AllStats }) {
   const nothing = !view.used.length;
 
   return (
-    <section aria-labelledby="activity-title" className="panel p-4 sm:p-5">
+    <section aria-labelledby="activity-title" className="card p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="activity-title" className="text-lg font-bold">
           Submission activity
@@ -132,7 +132,10 @@ export function ActivityHeatmap({ stats }: { stats: AllStats }) {
       </div>
 
       {view.missing.map(({ platform, why }) => (
-        <p key={platform} className="mt-3 rounded-lg bg-sun px-3 py-2 text-sm text-sun-foreground">
+        <p
+          key={platform}
+          className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+        >
           {why === "hidden"
             ? `This LeetCode account keeps its activity private, so it is not counted here. Make it public in LeetCode's privacy settings, then press Refresh.`
             : `${PLATFORM_LABEL[platform]} did not send its activity, so it is not counted here. Press Refresh to try again.`}
@@ -161,7 +164,7 @@ export function ActivityHeatmap({ stats }: { stats: AllStats }) {
             onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)}
           >
             {labels.map((m) => (
-              <text key={m.x} x={m.x} y={11} fill="var(--muted-foreground)">
+              <text key={m.x} x={m.x} y={11} fill="var(--color-gray-500)">
                 {m.text}
               </text>
             ))}
@@ -171,7 +174,7 @@ export function ActivityHeatmap({ stats }: { stats: AllStats }) {
                   key={d}
                   x={0}
                   y={TOP + i * pitch + cell - 2}
-                  fill="var(--muted-foreground)"
+                  fill="var(--color-gray-500)"
                   fontSize={11}
                 >
                   {d}
@@ -199,7 +202,9 @@ export function ActivityHeatmap({ stats }: { stats: AllStats }) {
                     height={known ? cell : cell - 1}
                     rx={2.5}
                     fill={known ? `var(--heat-${heatLevel(c.count!)})` : "none"}
-                    stroke={at === i ? "var(--foreground)" : known ? "none" : "var(--border)"}
+                    stroke={
+                      at === i ? "var(--foreground)" : known ? "none" : "var(--color-gray-300)"
+                    }
                     strokeWidth={at === i ? 1.5 : 1}
                   />
                 </g>
@@ -236,13 +241,13 @@ export function ActivityHeatmap({ stats }: { stats: AllStats }) {
               ["Best streak", plural(view.bestStreak, "day")],
             ].map(([k, v]) => (
               <div key={k} className="flex items-baseline gap-1.5">
-                <dt className="text-muted-foreground">{k}</dt>
+                <dt className="text-gray-500 dark:text-zinc-400">{k}</dt>
                 <dd className="font-semibold">{v}</dd>
               </div>
             ))}
           </dl>
           <div
-            className="flex items-center gap-1 text-xs text-muted-foreground"
+            className="flex items-center gap-1 text-xs text-gray-500 dark:text-zinc-400"
             aria-label={`Colour steps: 0, ${HEAT_STEPS.join(", ")} or more submissions a day`}
             role="img"
           >
@@ -261,17 +266,17 @@ export function ActivityHeatmap({ stats }: { stats: AllStats }) {
 
       {nothing ? null : (
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer text-muted-foreground">
+          <summary className="cursor-pointer text-gray-500 dark:text-zinc-400">
             What is counted, and the days as a table
           </summary>
-          <p className="mt-2 max-w-prose text-muted-foreground">
+          <p className="mt-2 max-w-prose text-gray-500 dark:text-zinc-400">
             Submissions of any result, because that is the one number both platforms publish per
             day. Days follow UTC, as on LeetCode. An outlined square means that no platform has data
             for that day.
           </p>
           <div className="mt-2 max-h-64 overflow-y-auto">
             <table className="w-full max-w-lg text-left">
-              <thead className="text-xs text-muted-foreground">
+              <thead className="text-xs text-gray-500 dark:text-zinc-400">
                 <tr>
                   <th className="py-1 font-medium">Day</th>
                   {view.used.map((p) => (
@@ -286,7 +291,7 @@ export function ActivityHeatmap({ stats }: { stats: AllStats }) {
                   .filter((c) => c.count)
                   .reverse()
                   .map((c) => (
-                    <tr key={c.day} className="border-t border-border">
+                    <tr key={c.day} className="border-t border-gray-100 dark:border-zinc-800">
                       <td className="py-1">{prettyDate(c.day)}</td>
                       {view.used.map((p) => (
                         <td key={p} className="py-1 text-right">
