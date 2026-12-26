@@ -77,12 +77,12 @@ function DsaPage() {
               {t.byDifficulty.map((d) => (
                 <span
                   key={d.label}
-                  className="rounded-md border-2 border-border bg-muted px-1.5 py-1 text-center"
+                  className="rounded-md border border-border bg-muted px-1.5 py-1 text-center"
                 >
                   {d.label} {d.done}/{d.total}
                 </span>
               ))}
-              <span className="rounded-md border-2 border-border bg-mint/25 px-1.5 py-1 text-center">
+              <span className="rounded-md border border-border bg-mint/25 px-1.5 py-1 text-center">
                 Total {t.done}/{t.total}
               </span>
             </div>

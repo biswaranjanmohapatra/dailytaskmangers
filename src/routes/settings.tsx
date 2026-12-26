@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Btn, Chip, Panel, SectionHead, Stat, inputClass } from "@/components/ui/primitives";
 import { NotificationSettings } from "@/components/NotificationSettings";
 import { android, isAndroidApp } from "@/lib/android";
+import { useAuth } from "@/lib/auth";
 import { APP_NAME } from "@/lib/brand";
 import { addDays, dayNumber, localDateKey, planEndFor, prettyDate, todayKey } from "@/lib/date";
 import { BACKUP_PREFIX, listBackupKeys } from "@/lib/migrations";
@@ -163,7 +164,9 @@ function PlanPanel({ onMessage }: { onMessage: (text: string) => void }) {
           <>
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Roadmap version</dt>
-              <dd className="font-mono font-bold">{plan.schedule?.roadmapVersion ?? ROADMAP_VERSION}</dd>
+              <dd className="font-mono font-bold">
+                {plan.schedule?.roadmapVersion ?? ROADMAP_VERSION}
+              </dd>
             </div>
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Scheduled tasks</dt>
@@ -211,9 +214,8 @@ function PlanPanel({ onMessage }: { onMessage: (text: string) => void }) {
           {isRoadmap ? "Start a new 180-day roadmap" : "Switch to the 180-day roadmap"}
         </p>
         <p className="text-xs text-muted-foreground">
-          Builds a fresh schedule from the date you choose. Your completed items, notes and
-          history are kept and completed topics are skipped. A backup of your current data is saved
-          first.
+          Builds a fresh schedule from the date you choose. Your completed items, notes and history
+          are kept and completed topics are skipped. A backup of your current data is saved first.
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2">
@@ -242,7 +244,9 @@ function PlanPanel({ onMessage }: { onMessage: (text: string) => void }) {
                   setConfirmNew(false);
                   if (result.ok) {
                     setError(null);
-                    onMessage("New 180-day roadmap created. A backup of your previous data was saved.");
+                    onMessage(
+                      "New 180-day roadmap created. A backup of your previous data was saved.",
+                    );
                   } else setError(result.error);
                 }}
               >
@@ -270,6 +274,7 @@ function PlanPanel({ onMessage }: { onMessage: (text: string) => void }) {
 
 function SettingsPage() {
   const { state, lastSaved, storage, setSlot, patchSettings, importData, resetState } = useStore();
+  const { session } = useAuth();
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -306,12 +311,19 @@ function SettingsPage() {
         <p className="eyebrow">Configuration</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">Settings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Everything is stored in this browser only - there is no account and no sync between
-          devices. {lastSaved ? `Last saved: ${lastSaved}.` : ""}
+          {session
+            ? "Your progress is saved to your account and kept on this device for offline use. "
+            : "Your progress is saved in this browser. "}
+          {lastSaved ? `Last saved: ${lastSaved}.` : ""}
         </p>
       </Panel>
 
-      <PlanPanel onMessage={(text) => { setProblem(null); setMessage(text); }} />
+      <PlanPanel
+        onMessage={(text) => {
+          setProblem(null);
+          setMessage(text);
+        }}
+      />
 
       <NotificationSettings />
 
@@ -393,11 +405,14 @@ function SettingsPage() {
       </Panel>
 
       <Panel className="p-4">
-        <SectionHead title="Your data" sub={`Stored in this browser under "${STORAGE_KEY}".`} />
+        <SectionHead
+          title="Your data"
+          sub={`This device's copy is stored under "${STORAGE_KEY}".`}
+        />
         <div className="mt-3 flex flex-wrap gap-2">
-          <Btn onClick={exportData}>⭳ Export backup</Btn>
+          <Btn onClick={exportData}>Export backup</Btn>
           <Btn variant="outline" onClick={() => fileRef.current?.click()}>
-            ⭱ Import backup
+            Import backup
           </Btn>
           <input
             ref={fileRef}
@@ -456,8 +471,8 @@ function SettingsPage() {
         ) : null}
         <BackupList refreshKey={`${message}|${problem}`} />
         <p className="mt-3 text-xs text-muted-foreground">
-          Export regularly - clearing your browser storage removes this data permanently, and it
-          is not copied to any server.
+          Export regularly - clearing your browser storage removes this data permanently, and it is
+          not copied to any server.
         </p>
       </Panel>
     </div>

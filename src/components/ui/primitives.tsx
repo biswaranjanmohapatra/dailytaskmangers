@@ -35,11 +35,7 @@ export function Chip({
   accent?: AccentKey;
   className?: string;
 }) {
-  return (
-    <span className={cn("chip border-2 border-border", accentBg[accent], className)}>
-      {children}
-    </span>
-  );
+  return <span className={cn("chip", accentBg[accent], className)}>{children}</span>;
 }
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
@@ -48,27 +44,25 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
 
 export function Bar({
   percent,
-  accent = "ink",
   className,
 }: {
   percent: number;
+  /** Kept for callers; every progress bar is the "done" green. */
   accent?: AccentKey;
   className?: string;
 }) {
   const value = Math.max(0, Math.min(100, Math.round(percent)));
   return (
     <div
-      className={cn(
-        "h-3 w-full overflow-hidden rounded-full border-2 border-border bg-muted",
-        className,
-      )}
+      className={cn("h-2 w-full overflow-hidden rounded-full bg-muted", className)}
       role="progressbar"
+      aria-label="Progress"
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={100}
     >
       <div
-        className={cn("h-full rounded-full transition-[width] duration-500", accentBg[accent])}
+        className="h-full rounded-full bg-done transition-[width] duration-500 ease-out"
         style={{ width: `${value}%` }}
       />
     </div>
@@ -79,24 +73,17 @@ export function Stat({
   label,
   value,
   sub,
-  accent = "ink",
-  mono = true,
 }: {
   label: string;
   value: ReactNode;
   sub?: ReactNode;
+  /** Kept for callers; tiles are neutral so that colour keeps its meaning. */
   accent?: AccentKey;
-  mono?: boolean;
 }) {
   return (
-    <Panel className="relative overflow-hidden p-4">
-      <span className={cn("absolute inset-x-0 top-0 h-1.5", accentBg[accent])} />
-      <Eyebrow className="text-[0.625rem]">{label}</Eyebrow>
-      <p
-        className={cn("mt-1.5 text-3xl leading-none font-bold", mono && "font-mono tracking-tight")}
-      >
-        {value}
-      </p>
+    <Panel className="p-4">
+      <Eyebrow>{label}</Eyebrow>
+      <p className="mt-1.5 text-3xl leading-none font-bold tracking-tight">{value}</p>
       {sub ? <p className="mt-1 text-xs text-muted-foreground">{sub}</p> : null}
     </Panel>
   );
@@ -111,6 +98,7 @@ export function Btn({
   type = "button",
   disabled,
   title,
+  "aria-expanded": expanded,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -120,18 +108,20 @@ export function Btn({
   type?: "button" | "submit";
   disabled?: boolean;
   title?: string;
+  "aria-expanded"?: boolean;
 }) {
   return (
     <button
       type={type}
       title={title}
+      aria-expanded={expanded}
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "press inline-flex items-center justify-center gap-1.5 rounded-lg border-2 border-border font-bold whitespace-nowrap disabled:opacity-40",
-        size === "sm" ? "px-2.5 py-1 text-xs" : "px-3.5 py-2 text-sm",
-        variant === "solid" && "bg-primary text-primary-foreground shadow-hard-sm",
-        variant === "accent" && "bg-lime text-lime-foreground shadow-hard-sm",
+        "press inline-flex items-center justify-center gap-1.5 rounded-lg border border-border font-semibold whitespace-nowrap disabled:opacity-45",
+        size === "sm" ? "px-3 py-1.5 text-xs" : "px-3.5 py-2 text-sm",
+        variant === "solid" && "border-primary bg-primary text-primary-foreground shadow-hard-sm",
+        variant === "accent" && "border-lime bg-lime text-lime-foreground shadow-hard-sm",
         variant === "outline" && "bg-card text-card-foreground shadow-hard-sm",
         variant === "ghost" && "border-transparent bg-transparent shadow-none",
         className,
@@ -153,14 +143,14 @@ export function Field({
 }) {
   return (
     <label className={cn("block", className)}>
-      <span className="eyebrow text-[0.625rem]">{label}</span>
+      <span className="eyebrow">{label}</span>
       <span className="mt-1 block">{children}</span>
     </label>
   );
 }
 
 export const inputClass =
-  "w-full rounded-lg border-2 border-border bg-card px-3 py-2 text-sm text-card-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring";
+  "w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-card-foreground placeholder:text-muted-foreground";
 
 export function Empty({ children }: { children: ReactNode }) {
   return (

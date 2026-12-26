@@ -230,6 +230,98 @@ await until(
 );
 pass("the app and the website show the same task history");
 
+// The profile: a name and coding accounts entered in the app belong to this account.
+// The statistics themselves come from outside, so only the profile lookup is answered here.
+const NAME = `Test ${run}`;
+await app.route("**/api/coding?**", (route) => {
+  const username = new URL(route.request().url()).searchParams.get("user");
+  const preview = route.request().url().includes("view=preview");
+  return preview
+    ? route.fulfill({ json: { ok: true, data: { platform: "leetcode", username, facts: [] } } })
+    : route.fulfill({ status: 503, json: { ok: false, reason: "unavailable" } });
+});
+const settings = async () => (await rows("user_state"))[0]?.settings;
+if (!real) {
+  await app.goto(`${SITE}/profile`);
+  await app.getByRole("button", { name: "Edit profile" }).click();
+  await app.getByLabel("Display name").fill(NAME);
+  await app.getByRole("button", { name: "Save changes" }).click();
+  await app.getByRole("button", { name: "Connect LeetCode" }).click();
+  await app.getByLabel(/LeetCode username/).fill("https://leetcode.com/u/test_handle/");
+  await app.getByRole("button", { name: "Find profile" }).click();
+  await app.getByRole("button", { name: "Connect this account" }).click();
+  await until("name and LeetCode account are in the account", async () => {
+    const s = await settings();
+    return s?.displayName === NAME && s?.profiles?.leetcode === "test_handle";
+  });
+  await web.goto(`${SITE}/profile`);
+  await web.getByText(NAME).first().waitFor({ timeout: 20000 });
+  await web.getByRole("link", { name: /test_handle/ }).waitFor({ timeout: 20000 });
+  pass("a name and coding account saved in the app appear on the website");
+
+  // Without a session the statistics are refused.
+  const open = await fetch(`${SITE}/api/coding?platform=leetcode&user=test_handle`);
+  if (open.status !== 401) throw new Error(`FAIL: /api/coding answered ${open.status}`);
+  const forged = await fetch(`${SITE}/api/coding?platform=leetcode&user=test_handle`, {
+    headers: { authorization: "Bearer not.a.token" },
+  });
+  if (forged.status !== 401) throw new Error(`FAIL: a made-up token gave ${forged.status}`);
+  pass("statistics need a signed-in user");
+
+  // A second user on the same browser sees nothing of the first and cannot reach the row.
+  const other = {
+    email: `other-${Date.now()}@example.com`,
+    password: `Test-${crypto.randomUUID()}`,
+  };
+  const made = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: { ...reader, "content-type": "application/json" },
+    body: JSON.stringify({ ...other, email_confirm: true }),
+  });
+  if (!made.ok) throw new Error(`Could not create the second account: ${await made.text()}`);
+  await web.getByRole("button", { name: "Sign out" }).first().click();
+  await web.waitForURL((u) => u.pathname.startsWith("/login"), { timeout: 30000 });
+  await web.locator("input[type=email]").fill(other.email);
+  await web.locator("input[type=password]").fill(other.password);
+  await web.locator("form button[type=submit]").click();
+  const fresh = web.getByRole("button", { name: /Start my 180-day roadmap/ });
+  await fresh.waitFor({ timeout: 30000 });
+  await fresh.click();
+  await web.goto(`${SITE}/profile`);
+  await web.getByText("No name yet").waitFor({ timeout: 20000 });
+  const seen = await web.locator("body").innerText();
+  if (seen.includes(NAME) || seen.includes("test_handle")) {
+    throw new Error("FAIL: the second user sees the first user's profile");
+  }
+  const token = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: VITE_SUPABASE_PUBLISHABLE_KEY, "content-type": "application/json" },
+    body: JSON.stringify(other),
+  }).then((r) => r.json());
+  const asOther = {
+    apikey: VITE_SUPABASE_PUBLISHABLE_KEY,
+    authorization: `Bearer ${token.access_token}`,
+    "content-type": "application/json",
+    prefer: "return=representation",
+  };
+  const row = `${SUPABASE_URL}/rest/v1/user_state?user_id=eq.${userId}`;
+  const read = await fetch(row, { headers: asOther }).then((r) => r.json());
+  const changed = await fetch(row, {
+    method: "PATCH",
+    headers: asOther,
+    body: JSON.stringify({ settings: { displayName: "taken over" } }),
+  }).then((r) => r.json());
+  if (read.length || (Array.isArray(changed) && changed.length)) {
+    throw new Error("FAIL: a user can reach another user's settings");
+  }
+  if ((await settings()).displayName !== NAME) throw new Error("FAIL: the name was changed");
+  pass("a second user sees and changes nothing of the first user's profile");
+  await web.getByRole("button", { name: "Sign out" }).first().click();
+  await web.waitForURL((u) => u.pathname.startsWith("/login"), { timeout: 30000 });
+  await signIn(web, password);
+  await web.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 30000 });
+}
+
 for (const [name, page] of [
   ["app", app],
   ["website", web],
@@ -255,6 +347,14 @@ await until(
   async () => (await history(app)) === (await history(web)),
 );
 pass("signing out and in again, in the app and on the website, brings everything back");
+if (!real) {
+  for (const page of [app, web]) {
+    await page.goto(`${SITE}/profile`);
+    await page.getByText(NAME).first().waitFor({ timeout: 20000 });
+    await page.getByRole("link", { name: /test_handle/ }).waitFor({ timeout: 20000 });
+  }
+  pass("the profile is there after signing in again");
+}
 
 if (withPhone) {
   adb("shell", "am", "force-stop", APP);
@@ -264,6 +364,11 @@ if (withPhone) {
     /1 day\b/.test(await app.getByLabel("Daily streak").innerText({ timeout: 5000 })),
   );
   pass("after an app restart the user is still signed in and the streak is there");
+  if (!real) {
+    await app.goto(`${SITE}/profile`);
+    await app.getByText(NAME).first().waitFor({ timeout: 20000 });
+    pass("after an app restart the profile is there");
+  }
 }
 
 await app.evaluate(() => {

@@ -83,7 +83,7 @@ function AnalyticsPage() {
           {weeks.map((w) => (
             <div key={w.week} className="flex w-6 shrink-0 flex-col items-center gap-1">
               <div
-                className="w-full rounded-t-md border-2 border-border bg-lime"
+                className="w-full rounded-t-md border border-border bg-lime"
                 style={{ height: `${8 + (w.completed / maxWeek) * 110}px` }}
                 title={`Week ${w.week}: ${w.completed} items, ${fmtHours(w.minutes)}`}
               />

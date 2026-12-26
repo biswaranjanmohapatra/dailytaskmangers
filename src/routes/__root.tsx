@@ -29,7 +29,7 @@ function NotFoundComponent() {
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-lg border-2 border-border bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-hard-sm"
+            className="inline-flex items-center justify-center rounded-lg border border-border bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-hard-sm"
           >
             Go home
           </Link>
@@ -58,13 +58,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-lg border-2 border-border bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-hard-sm"
+            className="inline-flex items-center justify-center rounded-lg border border-border bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-hard-sm"
           >
             Try again
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-lg border-2 border-border bg-card px-4 py-2 text-sm font-bold text-card-foreground shadow-hard-sm"
+            className="inline-flex items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-bold text-card-foreground shadow-hard-sm"
           >
             Go home
           </a>
@@ -90,12 +90,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap",
-      },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "icon", href: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },

@@ -59,7 +59,7 @@ function PrepBotPage() {
         {log.map((m, i) => (
           <div key={i} className={m.role === "you" ? "flex justify-end" : "flex justify-start"}>
             <div
-              className={`max-w-[85%] rounded-xl border-2 border-border p-3 ${
+              className={`max-w-[85%] rounded-xl border border-border p-3 ${
                 m.role === "you" ? "bg-grape text-grape-foreground" : "bg-card"
               }`}
             >

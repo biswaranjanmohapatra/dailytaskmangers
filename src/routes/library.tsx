@@ -96,7 +96,7 @@ function TopicRow({ topic }: { topic: LibraryTopic }) {
   return (
     <li
       className={cn(
-        "rounded-xl border-2 border-border p-3",
+        "rounded-xl border border-border p-3",
         done ? "bg-emerald-50/60 dark:bg-emerald-950/20" : "bg-card",
       )}
     >
@@ -180,7 +180,7 @@ function SubjectCard({
   return (
     <li
       className={cn(
-        "flex flex-col rounded-xl border-2 border-border p-4",
+        "flex flex-col rounded-xl border border-border p-4",
         active ? "bg-primary/5 ring-2 ring-primary" : "bg-card",
       )}
     >

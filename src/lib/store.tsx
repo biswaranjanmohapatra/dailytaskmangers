@@ -35,14 +35,10 @@ import {
 } from "./migrations";
 import type { HoursProfile, PlanConfig, PlanSource } from "./plan-types";
 import { installDevDiagnostics } from "./storage-diagnostics";
-import {
-  DEFAULT_HOURS,
-  ROADMAP_PLAN_VERSION,
-  generateRoadmap,
-  normalizeHours,
-} from "./roadmap";
+import { DEFAULT_HOURS, ROADMAP_PLAN_VERSION, generateRoadmap, normalizeHours } from "./roadmap";
 import { isDoneStatus, type ItemStatus } from "./tracks";
 import {
+  normalizeName,
   normalizeNotifications,
   normalizeProfiles,
   normalizeStreak,
@@ -122,6 +118,8 @@ export type Settings = {
   notifications?: NotificationPrefs | undefined;
   streak?: StreakPrefs | undefined;
   profiles?: ProfilePrefs | undefined;
+  /** The name shown to this user; absent until they enter one. */
+  displayName?: string | undefined;
 };
 
 export type AppState = {
@@ -164,7 +162,8 @@ export function defaultState(): AppState {
 export function slotsForHours(hours: HoursProfile): HourSlot[] {
   const weekdayBase = DEFAULT_SLOTS.reduce((n, s) => n + s.weekday, 0);
   const weekendBase = DEFAULT_SLOTS.reduce((n, s) => n + s.weekend, 0);
-  const scale = (value: number, base: number, target: number) => Math.round(((value / base) * target) / 5) * 5;
+  const scale = (value: number, base: number, target: number) =>
+    Math.round(((value / base) * target) / 5) * 5;
   const slots = DEFAULT_SLOTS.map((s) => ({
     ...s,
     weekday: scale(s.weekday, weekdayBase, hours.weekdayMinutes),
@@ -173,7 +172,11 @@ export function slotsForHours(hours: HoursProfile): HourSlot[] {
   // Put any rounding remainder on the largest slot so the totals are exact.
   const weekdayGap = hours.weekdayMinutes - slots.reduce((n, s) => n + s.weekday, 0);
   const weekendGap = hours.weekendMinutes - slots.reduce((n, s) => n + s.weekend, 0);
-  slots[0] = { ...slots[0]!, weekday: slots[0]!.weekday + weekdayGap, weekend: slots[0]!.weekend + weekendGap };
+  slots[0] = {
+    ...slots[0]!,
+    weekday: slots[0]!.weekday + weekdayGap,
+    weekend: slots[0]!.weekend + weekendGap,
+  };
   return slots;
 }
 
@@ -189,8 +192,17 @@ function hasUserData(input: Partial<AppState>): boolean {
 }
 
 const KNOWN_STATUSES = new Set<string>([
-  "Not Started", "Attempted", "Solved", "Revisit", "Revision Needed",
-  "Learning", "Practicing", "Completed", "Not Practiced", "Practiced", "Strong",
+  "Not Started",
+  "Attempted",
+  "Solved",
+  "Revisit",
+  "Revision Needed",
+  "Learning",
+  "Practicing",
+  "Completed",
+  "Not Practiced",
+  "Practiced",
+  "Strong",
 ]);
 
 /**
@@ -212,7 +224,10 @@ export function normalize(raw: unknown, now: string = new Date().toISOString()):
       const clean: Record<string, ItemRecord> = {};
       for (const [id, rec] of Object.entries(records)) {
         if (!isObject(rec)) continue;
-        const status = typeof rec["status"] === "string" && KNOWN_STATUSES.has(rec["status"]) ? rec["status"] : "Not Started";
+        const status =
+          typeof rec["status"] === "string" && KNOWN_STATUSES.has(rec["status"])
+            ? rec["status"]
+            : "Not Started";
         clean[id] = { ...(rec as Partial<ItemRecord>), status: status as ItemStatus };
       }
       items[trackKey] = clean;
@@ -238,6 +253,7 @@ export function normalize(raw: unknown, now: string = new Date().toISOString()):
       ? input.projects.filter((p): p is Project => !!p && typeof p.name === "string")
       : base.projects;
 
+  const displayName = normalizeName(input.settings?.displayName);
   const settings: Settings = {
     slots:
       Array.isArray(input.settings?.slots) && input.settings!.slots.length
@@ -254,6 +270,7 @@ export function normalize(raw: unknown, now: string = new Date().toISOString()):
       : {}),
     ...(input.settings?.streak ? { streak: normalizeStreak(input.settings.streak) } : {}),
     ...(input.settings?.profiles ? { profiles: normalizeProfiles(input.settings.profiles) } : {}),
+    ...(displayName ? { displayName } : {}),
   };
 
   // The plan is never invented for someone who has data: a payload that has progress but no
@@ -317,7 +334,10 @@ type Ctx = {
   /** Backs up the stored copy, then replaces everything with a state merged from the cloud. */
   adoptState: (next: AppState, options?: { backup?: boolean }) => ActionResult;
   /** First-run: pick a start date and daily hours, generate the 180-day roadmap. */
-  completeOnboarding: (input: { startDate?: string; hours?: Partial<HoursProfile> }) => ActionResult;
+  completeOnboarding: (input: {
+    startDate?: string;
+    hours?: Partial<HoursProfile>;
+  }) => ActionResult;
   /** Regenerates the days after today for new hours; earlier days stay exactly as they were. */
   updateRoadmapHours: (hours: Partial<HoursProfile>) => ActionResult;
   /** Explicit, backed-up switch (or restart) to a fresh 180-day roadmap that keeps all progress. */
@@ -547,7 +567,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             ...prev.items,
             [trackKey]: {
               ...track,
-              [itemId]: { ...existing, ...patch, createdAt: existing.createdAt ?? at, updatedAt: at },
+              [itemId]: {
+                ...existing,
+                ...patch,
+                createdAt: existing.createdAt ?? at,
+                updatedAt: at,
+              },
             },
           },
         };
@@ -581,7 +606,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (task: Omit<Task, "id" | "done">) => {
       update((prev) => ({
         ...prev,
-        tasks: [...prev.tasks, { ...task, id: `t-${Date.now()}-${prev.tasks.length}`, done: false }],
+        tasks: [
+          ...prev.tasks,
+          { ...task, id: `t-${Date.now()}-${prev.tasks.length}`, done: false },
+        ],
       }));
     },
     [update],
@@ -657,7 +685,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!backupBeforeChange(storeRef.current, stamp())) {
         return {
           ok: false,
-          error: "Could not back up your current data first (storage may be full). Nothing was changed.",
+          error:
+            "Could not back up your current data first (storage may be full). Nothing was changed.",
         };
       }
       const next = normalize(result.state, stamp());
@@ -740,11 +769,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!backupBeforeChange(storeRef.current, stamp())) {
         return {
           ok: false,
-          error: "Could not back up your data first (storage may be full), so the plan was not changed.",
+          error:
+            "Could not back up your data first (storage may be full), so the plan was not changed.",
         };
       }
       const store = storeRef.current;
-      if (store) appendMeta(store, { at: stamp(), kind: "plan", ok: true, id: "start-new-roadmap" });
+      if (store)
+        appendMeta(store, { at: stamp(), kind: "plan", ok: true, id: "start-new-roadmap" });
       update((s) => ({ ...s, plan: built.plan, settings: { ...s.settings, slots: built.slots } }));
       return { ok: true };
     },
@@ -755,7 +786,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (input: Partial<HoursProfile>): ActionResult => {
       const prev = stateRef.current;
       const plan = prev.plan;
-      if (!plan?.schedule) return { ok: false, error: "Hours can only be rebalanced on the 180-day roadmap." };
+      if (!plan?.schedule)
+        return { ok: false, error: "Hours can only be rebalanced on the 180-day roadmap." };
       const hours = normalizeHours({ ...plan.schedule.hours, ...input });
       const fromDay = Math.min(plan.totalDays + 1, Math.max(1, dayNumber(todayKey()) + 1));
       const schedule = generateRoadmap({
@@ -798,7 +830,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (outcome === "failed" && !hadBackup) {
           return {
             ok: false,
-            error: "Could not back up the existing data, so nothing was changed. Download it first.",
+            error:
+              "Could not back up the existing data, so nothing was changed. Download it first.",
           };
         }
         persistEnabled.current = true;

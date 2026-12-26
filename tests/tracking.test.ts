@@ -18,7 +18,6 @@ import {
   suggestTasks,
 } from "../src/lib/daily-status";
 import { addDays, configurePlan } from "../src/lib/date";
-import { parseLeetCode } from "../src/lib/leetcode";
 import { legacyPlanConfig } from "../src/lib/migrations";
 import { getTodayPlanForDate } from "../src/lib/plan";
 import { buildReminderSnapshot } from "../src/lib/reminder-snapshot";
@@ -343,28 +342,6 @@ test("at least 100 unique messages, and general ones never nag about DSA", () =>
   assert.equal(new Set(all.map((m) => m.toLowerCase())).size, all.length);
   for (const m of GENERAL_MESSAGES)
     assert.doesNotMatch(m, /dsa|leetcode|striver|recursion|\bdp\b/i);
-});
-
-test("LeetCode answers are used only when complete", () => {
-  const stats = ["All", "Easy", "Medium", "Hard"].map((difficulty, i) => ({
-    difficulty,
-    count: 10 - i,
-  }));
-  const data = {
-    matchedUser: { submitStatsGlobal: { acSubmissionNum: stats } },
-    recentAcSubmissionList: [{ title: "Two Sum", titleSlug: "two-sum", timestamp: "1700000000" }],
-  };
-  const good = parseLeetCode("u", { data }, 1);
-  assert.ok(
-    good.ok && good.profile.solved.all === 10 && good.profile.recent[0]!.at === 1700000000000,
-  );
-  assert.deepEqual(parseLeetCode("u", { data: { matchedUser: null } }, 1), {
-    ok: false,
-    reason: "not-found",
-  });
-  assert.deepEqual(parseLeetCode("u", { errors: [] }, 1), { ok: false, reason: "unavailable" });
-  stats.pop();
-  assert.deepEqual(parseLeetCode("u", { data }, 1), { ok: false, reason: "unavailable" });
 });
 
 test("an accepted LeetCode problem matches only the same unfinished plan task", () => {

@@ -1,4 +1,6 @@
 /** Saved preferences for notifications, streaks and coding profiles (part of `settings`). */
+import { isHandle } from "./coding/handles";
+import { PLATFORMS, type Platform } from "./coding/types";
 
 export type NotificationPrefs = {
   /** Reminders listing today's unfinished tasks, at `dailyTimes`. */
@@ -31,7 +33,14 @@ export type StreakPrefs = {
   best?: number | undefined;
 };
 
-export type ProfilePrefs = { leetcode: string; takeuforward: string };
+export type ProfilePrefs = {
+  /** Public usernames; "" means not connected. A linked name is not a proof of ownership. */
+  leetcode: string;
+  codeforces: string;
+  takeuforward: string;
+  /** The account used before the current one, offered again when reconnecting. */
+  previous?: { leetcode?: string; codeforces?: string } | undefined;
+};
 
 export const DEFAULT_NOTIFICATIONS: NotificationPrefs = {
   daily: true,
@@ -51,10 +60,8 @@ export const DEFAULT_NOTIFICATIONS: NotificationPrefs = {
 export const DEFAULT_STREAK: StreakPrefs = { minPercent: 100 };
 export const STREAK_RULES = [100, 75, 50, 0] as const;
 
-export const DEFAULT_PROFILES: ProfilePrefs = {
-  leetcode: "code_force_c",
-  takeuforward: "rahul_mohapatra",
-};
+/** Nobody starts with someone else's accounts: every user connects their own. */
+export const DEFAULT_PROFILES: ProfilePrefs = { leetcode: "", codeforces: "", takeuforward: "" };
 
 const obj = (v: unknown): Record<string, unknown> =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
@@ -101,12 +108,40 @@ export const isUsername = (v: unknown): v is string =>
 
 export function normalizeProfiles(raw: unknown): ProfilePrefs {
   const r = obj(raw);
-  const pick = (v: unknown, d: string) => (v === "" || isUsername(v) ? (v as string) : d);
+  const handle = (platform: Platform, v: unknown) => (isHandle(platform, v) ? v : "");
+  const before = obj(r["previous"]);
+  const previous = Object.fromEntries(
+    PLATFORMS.flatMap((p) => (isHandle(p, before[p]) ? [[p, before[p]]] : [])),
+  ) as NonNullable<ProfilePrefs["previous"]>;
   return {
-    leetcode: pick(r["leetcode"], DEFAULT_PROFILES.leetcode),
-    takeuforward: pick(r["takeuforward"], DEFAULT_PROFILES.takeuforward),
+    leetcode: handle("leetcode", r["leetcode"]),
+    codeforces: handle("codeforces", r["codeforces"]),
+    takeuforward: isUsername(r["takeuforward"]) ? r["takeuforward"] : "",
+    ...(Object.keys(previous).length ? { previous } : {}),
   };
 }
 
-export const leetcodeUrl = (user: string) => `https://leetcode.com/u/${user}/`;
+/** Links (or, with "", unlinks) one platform and remembers the name it replaces. */
+export function linkProfile(prefs: ProfilePrefs, platform: Platform, name: string): ProfilePrefs {
+  const old = prefs[platform];
+  const replaced = old && old.toLowerCase() !== name.toLowerCase();
+  return {
+    ...prefs,
+    [platform]: name,
+    ...(replaced ? { previous: { ...prefs.previous, [platform]: old } } : {}),
+  };
+}
+
+export const NAME_MAX = 40;
+
+/** The name a user wants to be shown as: one line, no control characters, at most 40 letters. */
+export function normalizeName(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const line = raw
+    .replace(/[\p{Cc}\p{Cf}]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return [...line].slice(0, NAME_MAX).join("").trim();
+}
+
 export const takeuforwardUrl = (user: string) => `https://takeuforward.org/profile/${user}`;

@@ -1,27 +1,35 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource-variable/archivo/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
 
 @custom-variant dark (&:is(.dark *));
 
 /*
- * "Playful terminal" design system.
- * Cream paper, ink outlines, hard offset shadows, saturated accent chips,
- * Space Grotesk display + Space Mono numerics.
- * All colors are oklch semantic tokens. Never hardcode colors in components.
+ * "The stack" design system.
+ *
+ * Preparation is something you build up: a finished task is a slab on the day's stack, a solved
+ * problem is a block. Surfaces are therefore slabs too: a thin outline and a solid lower edge
+ * instead of a blurred shadow, and buttons that sink by that edge when pressed.
+ *
+ * One neutral (graphite with a trace of green), one action colour (petrol), and colours that always
+ * mean the same: green = done, amber = streak or attention, ochre = LeetCode, blue = Codeforces.
+ *
+ * Tailwind's gray / zinc / blue scales are redefined here, so every page draws from this palette.
  */
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 3px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 6px);
-  --radius-2xl: calc(var(--radius) + 12px);
-  --radius-3xl: calc(var(--radius) + 20px);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 9px;
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
 
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -59,72 +67,165 @@
   --color-pink: var(--pink);
   --color-pink-foreground: var(--pink-foreground);
 
-  --shadow-hard-sm: 2px 2px 0 var(--ink);
-  --shadow-hard: 3px 3px 0 var(--ink);
-  --shadow-hard-lg: 4px 4px 0 var(--ink);
+  --color-done: var(--done);
+  --color-done-foreground: var(--done-foreground);
+  --color-leetcode: var(--leetcode);
+  --color-codeforces: var(--codeforces);
+
+  --shadow-xs: 0 2px 0 var(--edge);
+  --shadow-hard-sm: 0 2px 0 var(--edge);
+  --shadow-hard: 0 3px 0 var(--edge);
+  --shadow-hard-lg: 0 4px 0 var(--edge);
+}
+
+@theme {
+  --color-gray-50: #f3f5f3;
+  --color-gray-100: #e9edea;
+  --color-gray-200: #d7ddd9;
+  --color-gray-300: #b9c3bd;
+  --color-gray-400: #6f7c75;
+  --color-gray-500: #5b6761;
+  --color-gray-600: #47524d;
+  --color-gray-700: #35403b;
+  --color-gray-800: #232d29;
+  --color-gray-900: #16201c;
+  --color-gray-950: #0e1512;
+
+  --color-zinc-50: #f1f5f2;
+  --color-zinc-100: #e6ece8;
+  --color-zinc-200: #cbd4cf;
+  --color-zinc-300: #b1bdb7;
+  --color-zinc-400: #95a39c;
+  --color-zinc-500: #82918a;
+  --color-zinc-600: #55635c;
+  --color-zinc-700: #3a4741;
+  --color-zinc-800: #293531;
+  --color-zinc-900: #18211e;
+  --color-zinc-950: #0f1614;
+
+  /* The tracker's "solved" marks, equal to --done. */
+  --color-emerald-500: #1c8a57;
+  --color-emerald-600: #177549;
+
+  --color-blue-50: #e8f2f4;
+  --color-blue-100: #d0e5e9;
+  --color-blue-200: #a6ced5;
+  --color-blue-300: #7dbac5;
+  --color-blue-400: #5caab8;
+  --color-blue-500: #2b8496;
+  --color-blue-600: #0f6679;
+  --color-blue-700: #0c5464;
+  --color-blue-800: #0c4452;
+  --color-blue-900: #0d3843;
+  --color-blue-950: #0a2a33;
 }
 
 :root {
-  --radius: 1rem;
+  --ink: #16201c;
+  --background: #eff2ef;
+  --foreground: #16201c;
+  --card: #ffffff;
+  --card-foreground: #16201c;
+  --popover: #ffffff;
+  --popover-foreground: #16201c;
+  --primary: #0f6679;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #16201c;
+  --muted: #e9edea;
+  --muted-foreground: #55625b;
+  --accent: #e9edea;
+  --accent-foreground: #16201c;
+  --destructive: #c23a35;
+  --destructive-foreground: #ffffff;
+  --border: #d3dad5;
+  --input: #b9c3bd;
+  --ring: #0f6679;
+  /** The visible thickness of a surface. */
+  --edge: #c9d1cb;
 
-  --ink: oklch(0.1888 0.0093 75.06);
-  --background: oklch(0.958 0.0124 91.52);
-  --foreground: oklch(0.1888 0.0093 75.06);
-  --card: oklch(0.9939 0.0082 91.48);
-  --card-foreground: oklch(0.1888 0.0093 75.06);
-  --popover: oklch(0.9939 0.0082 91.48);
-  --popover-foreground: oklch(0.1888 0.0093 75.06);
-  --primary: oklch(0.1888 0.0093 75.06);
-  --primary-foreground: oklch(0.958 0.0124 91.52);
-  --secondary: oklch(0.9939 0.0082 91.48);
-  --secondary-foreground: oklch(0.1888 0.0093 75.06);
-  --muted: oklch(0.9294 0.0116 91.5);
-  --muted-foreground: oklch(0.4756 0.0147 76);
-  --accent: oklch(0.6845 0.2058 32.53);
-  --accent-foreground: oklch(1 0 89.88);
-  --destructive: oklch(0.5772 0.2182 27.33);
-  --destructive-foreground: oklch(1 0 89.88);
-  --border: oklch(0.1888 0.0093 75.06);
-  --input: oklch(0.1888 0.0093 75.06);
-  --ring: oklch(0.5566 0.256 284.52);
+  --done: #1c8a57;
+  --done-foreground: #ffffff;
 
-  --coral: oklch(0.6845 0.2058 32.53);
-  --coral-foreground: oklch(1 0 89.88);
-  --grape: oklch(0.5566 0.256 284.52);
-  --grape-foreground: oklch(1 0 89.88);
-  --lime: oklch(0.9005 0.1913 123.3);
-  --lime-foreground: oklch(0.1888 0.0093 75.06);
-  --sky: oklch(0.7774 0.1409 230.3);
-  --sky-foreground: oklch(0.1888 0.0093 75.06);
-  --mint: oklch(0.7736 0.1497 166.44);
-  --mint-foreground: oklch(0.1888 0.0093 75.06);
-  --sun: oklch(0.8537 0.1572 84.13);
-  --sun-foreground: oklch(0.1888 0.0093 75.06);
-  --pink: oklch(0.6912 0.2229 357.25);
-  --pink-foreground: oklch(1 0 89.88);
+  /* Platforms and their steps; checked for colour blindness and contrast on --card. */
+  --leetcode: #b8720c;
+  --lc-easy: #dba23a;
+  --lc-medium: #b8720c;
+  --lc-hard: #7d4705;
+  --codeforces: #2f6fc4;
+  --heat-0: #e9edea;
+  --heat-1: #86b9c0;
+  --heat-2: #4f98a3;
+  --heat-3: #1f7283;
+  --heat-4: #0b4a5a;
+
+  --coral: #bd4a34;
+  --coral-foreground: #ffffff;
+  --grape: #0f6679;
+  --grape-foreground: #ffffff;
+  --lime: #0f6679;
+  --lime-foreground: #ffffff;
+  --sky: #cfe3ee;
+  --sky-foreground: #16374a;
+  --mint: #cfe9da;
+  --mint-foreground: #0d4a2e;
+  --sun: #f6dfae;
+  --sun-foreground: #55380a;
+  --pink: #f1d5d6;
+  --pink-foreground: #64242a;
 }
 
 .dark {
-  --ink: oklch(0.1 0.006 78);
-  --background: oklch(0.1604 0.007 78.07);
-  --foreground: oklch(0.958 0.0124 91.52);
-  --card: oklch(0.2206 0.0113 73.33);
-  --card-foreground: oklch(0.958 0.0124 91.52);
-  --popover: oklch(0.2206 0.0113 73.33);
-  --popover-foreground: oklch(0.958 0.0124 91.52);
-  --primary: oklch(0.958 0.0124 91.52);
-  --primary-foreground: oklch(0.1604 0.007 78.07);
-  --secondary: oklch(0.2682 0.0118 67.29);
-  --secondary-foreground: oklch(0.958 0.0124 91.52);
-  --muted: oklch(0.2682 0.0118 67.29);
-  --muted-foreground: oklch(0.72 0.012 85);
-  --accent: oklch(0.6845 0.2058 32.53);
-  --accent-foreground: oklch(1 0 89.88);
-  --destructive: oklch(0.65 0.2 27.33);
-  --destructive-foreground: oklch(1 0 89.88);
-  --border: oklch(0.1 0.006 78);
-  --input: oklch(0.1 0.006 78);
-  --ring: oklch(0.7 0.19 284.52);
+  --ink: #050807;
+  --background: #0f1614;
+  --foreground: #e6ece8;
+  --card: #18211e;
+  --card-foreground: #e6ece8;
+  --popover: #1d2824;
+  --popover-foreground: #e6ece8;
+  --primary: #7dbac5;
+  --primary-foreground: #08222a;
+  --secondary: #222d29;
+  --secondary-foreground: #e6ece8;
+  --muted: #26322d;
+  --muted-foreground: #9daaa3;
+  --accent: #26322d;
+  --accent-foreground: #e6ece8;
+  --destructive: #e5736c;
+  --destructive-foreground: #2a0806;
+  --border: #2c3934;
+  --input: #46544d;
+  --ring: #7dbac5;
+  --edge: #080c0b;
+
+  --done: #3fae78;
+  --done-foreground: #04190f;
+
+  --leetcode: #cf8a1e;
+  --lc-easy: #f0c067;
+  --lc-medium: #cf8a1e;
+  --lc-hard: #8f5a10;
+  --codeforces: #4a8ae0;
+  --heat-0: #26322d;
+  --heat-1: #2a6474;
+  --heat-2: #378497;
+  --heat-3: #58a9b8;
+  --heat-4: #9ad4dc;
+
+  --coral: #e0806a;
+  --coral-foreground: #2c0d06;
+  --grape: #7dbac5;
+  --grape-foreground: #08222a;
+  --lime: #7dbac5;
+  --lime-foreground: #08222a;
+  --sky: #1f3f50;
+  --sky-foreground: #cbe3f0;
+  --mint: #1b4531;
+  --mint-foreground: #c6ecd6;
+  --sun: #4d3a14;
+  --sun-foreground: #f5dfae;
+  --pink: #4d2629;
+  --pink-foreground: #f3d3d5;
 }
 
 @layer base {
@@ -135,21 +236,32 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
+    font-variant-numeric: lining-nums;
     -webkit-font-smoothing: antialiased;
   }
 
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
   ::selection {
-    background-color: var(--color-lime);
-    color: var(--color-lime-foreground);
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
   }
 }
 
-/* Thick-outline card with hard offset shadow — the core surface of the design. */
+/* A slab: outline, solid lower edge. The core surface of the design. */
 @utility panel {
   background-color: var(--color-card);
   color: var(--color-card-foreground);
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-hard);
 }
@@ -157,7 +269,7 @@
 @utility panel-flat {
   background-color: var(--color-card);
   color: var(--color-card-foreground);
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
 }
 
@@ -166,29 +278,26 @@
   align-items: center;
   gap: 0.25rem;
   border-radius: var(--radius-sm);
-  padding: 0.075rem 0.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  padding: 0.125rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 @utility eyebrow {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  color: color-mix(in oklab, var(--color-foreground) 55%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
 }
 
+/* Sinks by the height of its edge while pressed. */
 @utility press {
   transition:
-    transform 0.12s ease,
-    box-shadow 0.12s ease;
+    transform 0.1s ease-out,
+    box-shadow 0.1s ease-out,
+    background-color 0.15s ease-out;
   &:active {
-    transform: translate(2px, 2px);
-    box-shadow: none;
+    transform: translateY(2px);
+    box-shadow: 0 0 0 var(--edge);
   }
 }
 
@@ -204,5 +313,68 @@
 }
 
 @utility pop-in {
-  animation: pop-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: pop-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* A status mark turning over from open to done; runs once, only on the user's own action. */
+@keyframes turn-over {
+  from {
+    transform: perspective(120px) rotateX(-180deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@utility turn-over {
+  animation: turn-over 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* A slab being set down on the day's stack (DayStack.tsx). */
+@keyframes set-down {
+  from {
+    transform: translateZ(64px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@utility set-down {
+  animation: set-down 0.42s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@utility slide-in-left {
+  animation: slide-in-left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The rating line draws itself once, from the first contest to the latest. */
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.rating-line {
+  stroke-dasharray: 1;
+  animation: draw-line 0.7s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
