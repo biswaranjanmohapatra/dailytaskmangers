@@ -65,7 +65,7 @@ function ProjectsPage() {
                   key={stage}
                   onClick={() => patchProject(p.id, { stage })}
                   className={cn(
-                    "press rounded-md border-2 border-border px-2 py-0.5 font-mono text-[0.65rem] font-bold uppercase",
+                    "press rounded-md border border-border px-2 py-0.5 font-mono text-[0.65rem] font-bold uppercase",
                     p.stage === stage
                       ? "bg-lime text-lime-foreground shadow-hard-sm"
                       : "bg-card text-muted-foreground",
@@ -108,7 +108,7 @@ function ProjectsPage() {
                   href={p.repo}
                   target="_blank"
                   rel="noreferrer"
-                  className="press rounded-lg border-2 border-border bg-card px-2.5 py-1 font-mono text-[0.65rem] font-bold uppercase shadow-hard-sm"
+                  className="press rounded-lg border border-border bg-card px-2.5 py-1 font-mono text-[0.65rem] font-bold uppercase shadow-hard-sm"
                 >
                   Open repo ↗
                 </a>
@@ -118,7 +118,7 @@ function ProjectsPage() {
                   href={p.demo}
                   target="_blank"
                   rel="noreferrer"
-                  className="press rounded-lg border-2 border-border bg-card px-2.5 py-1 font-mono text-[0.65rem] font-bold uppercase shadow-hard-sm"
+                  className="press rounded-lg border border-border bg-card px-2.5 py-1 font-mono text-[0.65rem] font-bold uppercase shadow-hard-sm"
                 >
                   Open demo ↗
                 </a>

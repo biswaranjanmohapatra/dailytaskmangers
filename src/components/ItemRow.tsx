@@ -35,7 +35,7 @@ export function StatusRadios({
           <label
             key={status}
             className={cn(
-              "press cursor-pointer rounded-md border-2 border-border px-2 py-0.5 font-mono text-[0.65rem] font-bold tracking-wide uppercase",
+              "press cursor-pointer rounded-md border border-border px-2 py-0.5 font-mono text-[0.65rem] font-bold tracking-wide uppercase",
               active
                 ? isDoneStatus(status)
                   ? "bg-mint text-mint-foreground shadow-hard-sm"
@@ -94,7 +94,7 @@ export function ItemRow({ track, item }: { track: Track; item: TrackItem }) {
               href={item.link}
               target="_blank"
               rel="noreferrer"
-              className="press inline-flex items-center gap-1 rounded-lg border-2 border-border bg-card px-2.5 py-1 font-mono text-[0.65rem] font-bold tracking-wide uppercase shadow-hard-sm"
+              className="press inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 font-mono text-[0.65rem] font-bold tracking-wide uppercase shadow-hard-sm"
             >
               Open {track.short} ↗
             </a>

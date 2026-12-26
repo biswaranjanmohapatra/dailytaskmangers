@@ -4,8 +4,8 @@
   "description": "Plan and track 180 days of SDE interview preparation.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#2563eb",
+  "background_color": "#0f1614",
+  "theme_color": "#0f6679",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -149,7 +149,7 @@ function InterviewPage() {
               role="tab"
               aria-selected={key === subject}
               className={cn(
-                "rounded-lg border-2 border-border px-3 py-1.5 text-sm font-bold shadow-hard-sm",
+                "rounded-lg border border-border px-3 py-1.5 text-sm font-bold shadow-hard-sm",
                 key === subject
                   ? "bg-primary text-primary-foreground"
                   : "bg-card text-card-foreground",
@@ -200,7 +200,7 @@ function InterviewPage() {
               {g.items.map((item) => (
                 <details
                   key={item.q}
-                  className="group rounded-xl border-2 border-border bg-card p-3 open:shadow-hard-sm"
+                  className="group rounded-xl border border-border bg-card p-3 open:shadow-hard-sm"
                 >
                   <summary className="cursor-pointer list-none text-sm font-bold focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <span

@@ -396,11 +396,14 @@ delivered DAILY 1 170 "1-minute reminder, exact alarms switched off again, app c
 # Finishing the tasks cancels what was planned and removes what is visible. The test plan covers today
 # and tomorrow; for a day without a plan the app keeps one alarm, its "open the app" reminder.
 alarms_today() {
+  local now
+  # Read before the pipe: inside it, this adb would swallow part of the list.
+  now=$(adb shell date +%s </dev/null | tr -d '\r')
   adb shell dumpsys alarm | tee "$OUT/alarms-today.txt" | python3 -c '
 import re, sys, time
 app, now, dump = sys.argv[1], int(sys.argv[2]), sys.stdin.read()
 at = re.findall(r"#\d+: Alarm\{\S+ type 0 origWhen (\d+) [^}]*" + re.escape(app) + r"\}\s+tag=\*walarm\*:" + re.escape(app) + r"/\.ReminderReceiver", dump)
-print(sum(int(t) < (now + 86400) * 1000 for t in at))' "$APP" "$(adb shell date +%s | tr -d '\r')"
+print(sum(int(t) < (now + 86400) * 1000 for t in at))' "$APP" "$now"
 }
 # expect_today <count> <when>: one reading, and that same reading is shown if it is wrong.
 expect_today() {

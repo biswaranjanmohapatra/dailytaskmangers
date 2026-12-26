@@ -1,5 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { Onboarding } from "@/components/Onboarding";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -40,6 +41,7 @@ const NAV: { group: string; links: NavLink[] }[] = [
       { to: "/today", label: "Today" },
       { to: "/plan", label: "Roadmap" },
       { to: "/tasks", label: "Tasks" },
+      { to: "/coding", label: "Coding stats" },
     ],
   },
   {
@@ -151,6 +153,7 @@ const NAV: { group: string; links: NavLink[] }[] = [
       { to: "/completed", label: "Completed Log" },
       { to: "/reviews", label: "Revision Queue" },
       { to: "/prepbot", label: "PrepBot AI" },
+      { to: "/profile", label: "Profile" },
       { to: "/settings", label: "Settings" },
     ],
   },
@@ -177,8 +180,8 @@ function TopicSearch({ onNavigate }: { onNavigate?: (() => void) | undefined }) 
         type="search"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Search all topics…"
-        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-900 placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+        placeholder="Search all topics"
+        className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground"
       />
     </form>
   );
@@ -190,9 +193,7 @@ function NavList({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
       <TopicSearch onNavigate={onNavigate} />
       {NAV.map((section) => (
         <div key={section.group}>
-          <p className="eyebrow px-2 text-[0.6rem] font-bold tracking-wider uppercase text-gray-400 dark:text-zinc-500">
-            {section.group}
-          </p>
+          <p className="eyebrow px-2.5">{section.group}</p>
           <ul className="mt-1.5 space-y-0.5">
             {section.links.map((link) => (
               <li key={`${link.to}-${link.label}`}>
@@ -202,9 +203,9 @@ function NavList({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={onNavigate}
-                    className="block rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"
+                    className="block rounded-lg px-2.5 py-2 text-sm font-medium transition-colors hover:bg-muted lg:py-1.5"
                   >
-                    {link.label} ↗
+                    {link.label}
                   </a>
                 ) : (
                   <Link
@@ -213,10 +214,10 @@ function NavList({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
                     search={link.search as never}
                     onClick={onNavigate}
                     activeOptions={{ exact: link.to === "/" }}
-                    className="block rounded-xl px-2.5 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors"
+                    className="block rounded-lg px-2.5 py-2 text-sm font-medium transition-colors hover:bg-muted lg:py-1.5"
+                    // Without the hover style: the active link keeps its own colours.
                     activeProps={{
-                      className:
-                        "block rounded-xl bg-blue-600 px-2.5 py-1.5 text-xs font-bold text-white shadow-xs",
+                      className: "!bg-foreground !font-semibold text-background",
                     }}
                   >
                     {link.label}
@@ -300,7 +301,7 @@ function SyncBlocked({ status, onRetry }: { status: SyncStatus; onRetry: () => v
 function syncLabel(status: SyncStatus): string | null {
   switch (status.phase) {
     case "saving":
-      return "Syncing…";
+      return "Syncing";
     case "synced":
       return "Synced to your account";
     case "pending":
@@ -317,7 +318,7 @@ function saveLabel(
   acknowledged: boolean,
   sync: SyncStatus,
 ): string {
-  if (!hydrated) return "Loading…";
+  if (!hydrated) return "Loading";
   if (kind === "unavailable") return "Not saved";
   if (kind === "error" && acknowledged) return "Not saving";
   if (kind === "save-failed") return "Save failed";
@@ -326,11 +327,66 @@ function saveLabel(
   return lastSaved ? `Saved: ${lastSaved}` : "Saved on this device";
 }
 
+/** Phone navigation. Closes on Escape and gives the focus back to the button that opened it. */
+function Drawer({ onClose }: { onClose: () => void }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    panel.current?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key !== "Tab" || !panel.current) return;
+      const stops = panel.current.querySelectorAll<HTMLElement>("a, button, input");
+      const [first, last] = [stops[0], stops[stops.length - 1]];
+      const at = document.activeElement;
+      if (e.shiftKey ? at === first || at === panel.current : at === last) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      }
+    };
+    document.addEventListener("keydown", key);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.body.style.overflow = overflow;
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-50 lg:hidden">
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation"
+        tabIndex={-1}
+        className="slide-in-left absolute top-0 left-0 h-full w-72 max-w-[85vw] overflow-y-auto border-r border-border bg-card p-4 outline-none"
+      >
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-base font-bold">Navigation</span>
+          <button
+            type="button"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg hover:bg-muted"
+            onClick={onClose}
+            aria-label="Close navigation"
+          >
+            <X aria-hidden="true" className="h-4 w-4" />
+          </button>
+        </div>
+        <NavList onNavigate={onClose} />
+      </div>
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, plan, hydrated, lastSaved, storage, patchSettings } = useStore();
   const auth = useAuth();
   const { status: sync, retry } = useCloudSync();
   const [menu, setMenu] = useState(false);
+  const closeMenu = useCallback(() => setMenu(false), []);
   const navigate = useNavigate();
   const location = useRouterState({ select: (s) => s.location });
   const pathname = location.pathname;
@@ -391,122 +447,101 @@ export function AppShell({ children }: { children: ReactNode }) {
   const dark = state.settings.theme === "dark";
   const acknowledged = storage.kind === "error" && storage.acknowledged;
 
+  const name = state.settings.displayName;
+  const place = notStarted
+    ? `Starts ${prettyDate(START_DATE)}`
+    : finished
+      ? "180-day plan finished"
+      : `Day ${day} of ${TOTAL_DAYS}`;
+
   return (
-    <div
-      className={cn(
-        "min-h-screen bg-gray-50/50 text-gray-900 dark:bg-zinc-950 dark:text-zinc-100",
-        dark && "dark",
-      )}
-    >
+    <div className={cn("min-h-screen bg-background text-foreground", dark && "dark")}>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-lg focus:bg-blue-600 focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-primary-foreground"
       >
         Skip to main content
       </a>
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/95 shadow-xs">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-3 px-4 py-2.5">
-          <Btn variant="outline" size="sm" className="lg:hidden" onClick={() => setMenu((v) => !v)}>
-            ☰ Menu
+      <header className="sticky top-0 z-40 border-b border-border bg-card">
+        <div className="mx-auto flex max-w-[1440px] items-center gap-2 px-4 py-2.5 sm:gap-3">
+          <Btn
+            variant="outline"
+            size="sm"
+            className="h-9 lg:hidden"
+            aria-expanded={menu}
+            onClick={() => setMenu((v) => !v)}
+          >
+            <Menu aria-hidden="true" className="h-4 w-4" />
+            Menu
           </Btn>
-          <Link to="/" className="flex items-center gap-2.5" aria-label={`${APP_NAME} - dashboard`}>
+          <Link
+            to="/"
+            className="flex min-w-0 items-center gap-2.5"
+            aria-label={`${APP_NAME} - dashboard`}
+          >
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 font-mono text-[11px] font-extrabold text-white shadow-xs"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 font-mono text-[11px] font-extrabold text-white max-[400px]:hidden"
             >
               {"</>"}
             </span>
-            <span className="text-sm leading-tight font-bold text-gray-900 dark:text-white">
-              {APP_NAME}
-              <span className="block font-mono text-[0.65rem] font-normal text-gray-400 dark:text-zinc-500">
-                {prettyDate(START_DATE)} → {prettyDate(END_DATE)}
+            <span className="min-w-0 text-sm leading-tight font-bold">
+              <span className="max-sm:hidden">{APP_NAME}</span>
+              <span className="block truncate text-xs font-medium text-muted-foreground max-sm:text-sm max-sm:font-bold max-sm:text-foreground">
+                {place}
               </span>
             </span>
           </Link>
           <span className="sr-only">{APP_TAGLINE}</span>
 
-          <div className="ml-auto flex flex-wrap items-center gap-2">
-            {notStarted ? (
-              <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
-                Starts {prettyDate(START_DATE)}
-              </span>
-            ) : finished ? (
-              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
-                180-day plan finished
-              </span>
-            ) : (
-              <>
-                <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700 dark:bg-red-950/40 dark:text-red-400">
-                  {remaining} days remaining
-                </span>
-                <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950/40 dark:text-blue-400">
-                  Day {day}/{TOTAL_DAYS}
-                </span>
-              </>
-            )}
-            <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
-              {overall.percent}% overall
-            </span>
-
-            <span
-              className="hidden font-mono text-[0.65rem] text-gray-400 sm:inline dark:text-zinc-500"
-              aria-live="polite"
-            >
+          <p className="ml-auto text-right text-xs leading-snug text-muted-foreground max-md:hidden">
+            {notStarted || finished ? null : <>{remaining} days left, </>}
+            {overall.percent}% of the plan done
+            <span className="block" aria-live="polite">
               {saveLabel(hydrated, lastSaved, storage.kind, acknowledged, sync)}
             </span>
+          </p>
 
+          <div className="flex shrink-0 items-center gap-1.5 max-md:ml-auto sm:gap-2">
+            <Link
+              to="/profile"
+              className="press inline-flex h-9 max-w-40 items-center rounded-lg border border-border bg-card px-3 text-sm font-semibold hover:bg-muted max-sm:hidden"
+            >
+              <span className="truncate">{name ?? "Profile"}</span>
+            </Link>
             {auth.session ? (
               <button
                 type="button"
                 onClick={() => void auth.signOut()}
                 title={auth.user?.email ? `Signed in as ${auth.user.email}` : "Sign out"}
-                className="rounded-xl border border-gray-200 bg-white px-2.5 py-1 text-[11px] font-bold text-gray-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+                className="press h-9 cursor-pointer rounded-lg border border-border bg-card px-3 text-sm font-semibold whitespace-nowrap hover:bg-muted"
               >
                 Sign out
               </button>
             ) : null}
-
             <button
               type="button"
               onClick={() => patchSettings({ theme: dark ? "light" : "dark" })}
               title="Toggle theme"
               aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-              className="flex h-7 w-7 items-center justify-center rounded-xl border border-gray-200 bg-white text-xs text-gray-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+              className="press flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-card hover:bg-muted"
             >
-              {dark ? "☀" : "☾"}
+              {dark ? (
+                <Sun aria-hidden="true" className="h-4 w-4" />
+              ) : (
+                <Moon aria-hidden="true" className="h-4 w-4" />
+              )}
             </button>
           </div>
         </div>
       </header>
 
       <div className="mx-auto flex max-w-[1440px] gap-6 px-4 py-5">
-        <aside className="sticky top-[4.5rem] hidden h-[calc(100vh-6rem)] w-60 shrink-0 overflow-y-auto pr-2 lg:block">
+        <aside className="sticky top-[4.75rem] hidden h-[calc(100vh-6rem)] w-56 shrink-0 overflow-y-auto pr-2 pb-4 lg:block">
           <NavList />
         </aside>
 
-        {menu ? (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <div
-              className="absolute inset-0 bg-black/50 backdrop-blur-xs"
-              onClick={() => setMenu(false)}
-              aria-hidden="true"
-            />
-            <div className="absolute top-0 left-0 h-full w-64 overflow-y-auto border-r border-gray-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-zinc-800">
-                <span className="font-bold text-sm">Navigation</span>
-                <button
-                  type="button"
-                  className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-zinc-800"
-                  onClick={() => setMenu(false)}
-                  aria-label="Close navigation"
-                >
-                  ✕
-                </button>
-              </div>
-              <NavList onNavigate={() => setMenu(false)} />
-            </div>
-          </div>
-        ) : null}
+        {menu ? <Drawer onClose={closeMenu} /> : null}
 
         <main id="main-content" className="min-w-0 flex-1 space-y-5 pb-16">
           <StorageBanner />
