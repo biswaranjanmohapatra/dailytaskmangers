@@ -12,32 +12,37 @@ export function DayStage({
   title,
   tasks,
   isDone,
+  focus,
   className,
 }: {
   title: string;
   tasks: TodayTask[];
   isDone: (task: TodayTask) => boolean;
-  className?: string;
+  focus: StackData["focus"];
+  /** Sets the height of the picture. */
+  className: string;
 }) {
   const [active, setActive] = useState<string | null>(null);
   const state = tasks.map((t) => (isDone(t) ? 1 : 0)).join("");
   const data = useMemo<StackData>(
     () => ({
       title,
+      focus,
       tasks: tasks.map((t, i) => ({ id: t.id, label: t.category, done: state[i] === "1" })),
     }),
-    [title, tasks, state],
+    [title, tasks, state, focus],
   );
   const shown = data.tasks.findIndex((t) => t.id === active);
   return (
-    <div className={className}>
+    <div className="stage-floor relative lg:row-span-2">
       <Stage3D
         scene={Scene}
+        title={title}
         data={data}
         active={active}
         onActive={setActive}
         still={<DayStack done={data.tasks.filter((t) => t.done).length} total={tasks.length} />}
-        className="h-full"
+        className={className}
       />
       <p
         aria-hidden="true"

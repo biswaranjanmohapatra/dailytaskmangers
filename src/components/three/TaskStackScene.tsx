@@ -22,7 +22,12 @@ import { textPlane } from "./text";
 import { useStage } from "./useStage";
 
 export type StackTask = { id: string; label: string; done: boolean };
-export type StackData = { title: string; tasks: StackTask[] };
+export type StackData = {
+  title: string;
+  tasks: StackTask[];
+  /** The task of the running focus timer and how much of its time has passed (0 to 1). */
+  focus: { id: string; part: number } | null;
+};
 
 const W = 6.4;
 const D = 4.6;
@@ -60,6 +65,15 @@ class TaskStack implements Actor {
   private title;
   private slabs;
   private pile = new Group();
+  /** Runs along the slab of the task in focus as its time passes. */
+  private fill = new Mesh(
+    new RoundedBoxGeometry(W + 0.04, H + 0.04, D + 0.04, 4, 0.19),
+    new MeshStandardMaterial({ roughness: 0.4 }),
+  );
+  private focus: StackData["focus"] = null;
+  private part = 0;
+  /** The fill is a skin around the whole slab that is only drawn up to here. */
+  private reach = { value: 0 };
   private star = new Mesh(star(), new MeshStandardMaterial({ roughness: 0.3, metalness: 0.1 }));
   private ring = new Mesh(
     new RingGeometry(0.86, 1, 48),
@@ -86,9 +100,9 @@ class TaskStack implements Actor {
       body.castShadow = body.receiveShadow = true;
       body.userData["id"] = task.id;
       const label = textPlane(W - 0.9, H * 0.72, { left: task.label }, 0.7);
-      label.position.z = D / 2 + 0.01;
+      label.position.z = D / 2 + 0.035;
       const tick = textPlane(1, H * 0.8, { center: "✓" }, 0.9);
-      tick.position.set(W / 2 - 0.75, 0, D / 2 + 0.015);
+      tick.position.set(W / 2 - 0.75, 0, D / 2 + 0.04);
       const slab = new Group();
       slab.add(body, label, tick);
       this.pile.add(slab);
@@ -102,6 +116,7 @@ class TaskStack implements Actor {
         /** 0 open, 1 finished: the colour. */
         tone: task.done ? 1 : 0,
         lift: 0,
+        front: 0,
         from: { y: 0, air: 0 },
         to: { y: 0, air: 0 },
         at: 0,
@@ -112,6 +127,20 @@ class TaskStack implements Actor {
     this.arrange();
     for (const s of this.slabs) s.from = { ...s.to };
     if (this.allDone) this.crowned = 0;
+    this.fill.visible = false;
+    this.fill.receiveShadow = true;
+    this.fill.material.onBeforeCompile = (shader) => {
+      shader.uniforms["reach"] = this.reach;
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying float vAlong;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvAlong = position.x;");
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "#include <common>",
+          "#include <common>\nuniform float reach;\nvarying float vAlong;",
+        )
+        .replace("void main() {", "void main() {\nif (vAlong > reach) discard;");
+    };
     this.star.castShadow = true;
     this.star.scale.setScalar(0);
     this.ring.rotation.x = -Math.PI / 2;
@@ -192,6 +221,7 @@ class TaskStack implements Actor {
     this.plinth.material.color = css("--stage");
     this.title.material.color = css("--stage-ink");
     this.star.material.color = css("--star");
+    this.fill.material.color = css("--star");
     this.ring.material.color = css("--done");
     const palette = ["--done", "--stage", "--star", "--lc-medium"].map(css);
     for (let i = 0; i < BITS; i++) this.bits.setColorAt(i, palette[i % palette.length]!);
@@ -206,7 +236,10 @@ class TaskStack implements Actor {
   step(now: number, dt: number, idle: number): boolean {
     this.now = now;
     this.started ??= now;
-    if (this.next) this.apply(this.next);
+    if (this.next) {
+      this.focus = this.next.focus;
+      this.apply(this.next);
+    }
     this.next = null;
     let busy = now - this.started < 1600;
     const smooth = 1 - Math.exp(-dt * 9);
@@ -225,15 +258,20 @@ class TaskStack implements Actor {
         y = from.y + (to.y - from.y) * (falls ? bounceOut(t) : easeInOut(t));
       }
       const air = from.air + (to.air - from.air) * easeInOut(t);
-      y += Math.sin(idle * 1.5 + i * 0.9) * 0.15 * air;
+      y += Math.sin(idle * 1.5 + i * 0.9) * 0.24 * air;
       // At the start the slabs come down one after another.
       const arrive = clamp((now - this.started! - i * 130) / 850, 0, 1);
       y += (1 - (to.air ? easeOut(arrive) : bounceOut(arrive))) * 7;
       const wish = this.active === s.id ? 1 : 0;
       s.lift += (wish - s.lift) * smooth;
       if (Math.abs(wish - s.lift) > 0.01) busy = true;
-      s.slab.position.set(x, y, s.lift * 0.9);
-      s.slab.rotation.y = Math.sin(idle * 0.9 + i) * 0.045 * air;
+      // The slab of the task in focus stands out to the front.
+      const front = this.focus?.id === s.id && !s.done ? 1 : 0;
+      s.front += (front - s.front) * smooth * 0.5;
+      if (Math.abs(front - s.front) > 0.01) busy = true;
+      s.slab.position.set(x, y, s.lift * 0.9 + s.front * 1.1);
+      if (front) this.runFill(s.slab, dt);
+      s.slab.rotation.y = Math.sin(idle * 0.9 + i * 1.3) * 0.11 * air;
       s.slab.scale.setScalar(arrive ? 1 : 0.0001);
 
       const tone = s.done ? 1 : 0;
@@ -244,6 +282,9 @@ class TaskStack implements Actor {
       s.tick.material.color.copy(this.colors.paper);
       s.tick.material.opacity = s.tone;
     });
+
+    if (!this.slabs.some((s) => s.id === this.focus?.id && !s.done)) this.fill.visible = false;
+    else if (Math.abs(this.focus!.part - this.part) > 0.002) busy = true;
 
     const wave = (now - this.pulse) / 900;
     if (wave < 1) busy = true;
@@ -264,6 +305,16 @@ class TaskStack implements Actor {
       this.top + 1.45 + (1 - bounceOut(crown)) * 3 + Math.sin(idle * 1.8) * 0.12;
     this.star.rotation.y = idle * 0.9 + easeOut(crown) * Math.PI * 2;
     return busy;
+  }
+
+  private runFill(slab: Group, dt: number) {
+    if (this.fill.parent !== slab) {
+      slab.add(this.fill);
+      this.part = 0;
+    }
+    this.part += (this.focus!.part - this.part) * (1 - Math.exp(-dt * 5));
+    this.fill.visible = this.part > 0.004;
+    this.reach.value = (this.part - 0.5) * (W + 0.05);
   }
 
   private confetti(t: number) {
@@ -298,7 +349,7 @@ class TaskStack implements Actor {
       s.tick.userData.free();
       s.body.material.dispose();
     }
-    for (const mesh of [this.plinth, this.star, this.ring, this.bits]) {
+    for (const mesh of [this.plinth, this.star, this.ring, this.bits, this.fill]) {
       mesh.geometry.dispose();
       (mesh.material as MeshStandardMaterial).dispose();
     }
@@ -313,11 +364,12 @@ export default function TaskStackScene(props: SceneProps<StackData>) {
   const { host, act } = useStage(
     (root) => new TaskStack(root, data),
     key,
-    { yaw: -0.5, sway: 0.42, period: 11, pitch: 0.42 },
+    { yaw: -0.45, sway: 0.62, period: 12, pitch: 0.4, crane: 0.13 },
     props,
   );
   const state = data.tasks.map((t) => (t.done ? 1 : 0)).join("");
-  useEffect(() => act((stack) => stack.update(data)), [state, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const focus = data.focus ? `${data.focus.id}|${data.focus.part}` : "";
+  useEffect(() => act((stack) => stack.update(data)), [state, key, focus]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => act((stack) => stack.highlight(active)), [active, key]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div

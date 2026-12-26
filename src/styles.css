@@ -136,6 +136,7 @@
   --day-partial: #fbbf24;
   --day-missed: #fca5a5;
   --day-ahead: #bcd0f7;
+  --pane: #f4fbff;
 
   --heat-0: #eef0f3;
   --heat-1: #a9c7fb;
@@ -181,6 +182,7 @@
   --day-partial: #d99a1c;
   --day-missed: #a8524f;
   --day-ahead: #55637f;
+  --pane: #fde9b0;
 
   --heat-0: #27272a;
   --heat-1: #1e3f86;
@@ -245,7 +247,7 @@
   }
 }
 
-/* A card that leans back and lifts under the pointer. */
+/* A card that lifts and leans towards the pointer (--lean-x and --lean-y, set in AppShell). */
 @utility lift {
   transition:
     transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -253,8 +255,31 @@
     border-color 0.22s ease-out;
   @media (hover: hover) {
     &:hover {
-      transform: perspective(700px) translateY(-5px) rotateX(7deg);
+      transform: perspective(700px) translateY(-5px) rotateX(var(--lean-x, 7deg))
+        rotateY(var(--lean-y, 0deg));
       box-shadow: 0 14px 18px -10px rgb(0 0 0 / 0.28);
+    }
+  }
+}
+
+/* A row of cards swings up one after another as it is scrolled into view. */
+@keyframes rise-up {
+  from {
+    transform: perspective(900px) translateY(46px) rotateX(-24deg);
+  }
+}
+
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      & > * {
+        animation: rise-up linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 130%;
+      }
+      & > :nth-child(even) {
+        animation-range: entry 20% entry 160%;
+      }
     }
   }
 }

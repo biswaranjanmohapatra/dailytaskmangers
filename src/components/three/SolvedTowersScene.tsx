@@ -107,13 +107,13 @@ class SolvedTowers implements Actor {
         const z = Math.floor(at / BASE) - (BASE - 1) / 2;
         const arrive = clamp((since - layer * LAYER_MS - i * 120) / DROP_MS, 0, 1);
         const wave = Math.exp(-(((group.position.x + x - crest) / 2.1) ** 2));
-        const gap = wave * 0.16 + t.lift * 0.14;
+        const gap = wave * 0.34 + t.lift * 0.2;
         const size = arrive ? 1 : 0.0001;
         matrix.makeScale(size, size, size);
         matrix.setPosition(
-          x * (1 + t.lift * 0.06),
-          FLOOR + 0.49 + layer * (1 + gap) + wave * 0.12 + (1 - bounceOut(arrive)) * 9,
-          z * (1 + t.lift * 0.06),
+          x * (1 + t.lift * 0.08 + wave * 0.1),
+          FLOOR + 0.49 + layer * (1 + gap) + wave * 0.5 + (1 - bounceOut(arrive)) * 9,
+          z * (1 + t.lift * 0.08 + wave * 0.1),
         );
         mesh.setMatrixAt(n, matrix);
       }
@@ -149,7 +149,7 @@ export default function SolvedTowersScene(props: SceneProps<TowerData>) {
   const { host, act } = useStage(
     (root) => new SolvedTowers(root, data),
     key,
-    { yaw: -0.42, sway: 0.34, period: 13, pitch: 0.4 },
+    { yaw: -0.42, sway: 0.5, period: 14, pitch: 0.36, crane: 0.12 },
     props,
   );
   useEffect(() => act((towers) => towers.highlight(active)), [act, active, key]);

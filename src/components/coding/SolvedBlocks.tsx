@@ -45,20 +45,23 @@ export function SolvedBlocks({ stats }: { stats: AllStats }) {
   return (
     <section
       aria-labelledby="solved-title"
-      className="card grid overflow-hidden md:grid-cols-[minmax(0,1.9fr)_minmax(15rem,1fr)]"
+      className="card grid overflow-hidden md:grid-cols-[minmax(0,2.4fr)_minmax(14rem,1fr)]"
     >
-      <Stage3D
-        scene={Scene}
-        data={data}
-        active={active}
-        onActive={setActive}
-        still={
-          <div className="h-full w-full px-4 pt-6 pb-3">
-            <BlocksFlat towers={towers} per={per} active={active} />
-          </div>
-        }
-        className="stage-floor order-2 h-80 md:order-1 md:h-[29rem]"
-      />
+      <div className="stage-floor order-2 md:order-1">
+        <Stage3D
+          title="Problems solved"
+          scene={Scene}
+          data={data}
+          active={active}
+          onActive={setActive}
+          still={
+            <div className="h-full w-full px-4 pt-6 pb-3">
+              <BlocksFlat towers={towers} per={per} active={active} />
+            </div>
+          }
+          className="h-[24rem] md:h-[35rem]"
+        />
+      </div>
 
       <div className="order-1 p-5 md:order-2 md:self-center md:px-7">
         <h2

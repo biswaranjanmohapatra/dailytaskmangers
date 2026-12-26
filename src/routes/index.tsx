@@ -108,7 +108,7 @@ function CodingStrip() {
         </Link>
       </div>
       {figures.length ? (
-        <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <dl className="rise mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {figures.map((f) => (
             <div
               key={f.label}
@@ -335,7 +335,7 @@ export function Dashboard() {
       </div>
 
       {/* ─── 3. STUDY METRICS CARDS ───────────────────────── */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="rise grid grid-cols-2 gap-3 lg:grid-cols-4">
         {/* Today Target & Hours */}
         <div className="lift rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center justify-between">
@@ -456,7 +456,7 @@ export function Dashboard() {
         </div>
 
         {/* Tracks Grid */}
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rise grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {displayedStats.map((t) => {
             const isA2z = t.track.key === "striver-a2z";
             const targetLink = isA2z ? "/questions" : `/tracks/${t.track.key}`;

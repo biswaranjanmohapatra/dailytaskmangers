@@ -386,10 +386,28 @@ function Drawer({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Cards marked `lift` lean towards the mouse. One listener for all of them. */
+function useLean() {
+  useEffect(() => {
+    if (!matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    const onMove = (e: PointerEvent) => {
+      const card = (e.target as Element | null)?.closest?.<HTMLElement>(".lift");
+      if (!card) return;
+      const { left, top, width, height } = card.getBoundingClientRect();
+      const [x, y] = [(e.clientX - left) / width - 0.5, (e.clientY - top) / height - 0.5];
+      card.style.setProperty("--lean-x", `${(-y * 16).toFixed(1)}deg`);
+      card.style.setProperty("--lean-y", `${(x * 16).toFixed(1)}deg`);
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    return () => document.removeEventListener("pointermove", onMove);
+  }, []);
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, plan, hydrated, lastSaved, storage, patchSettings } = useStore();
   const auth = useAuth();
   const { status: sync, retry } = useCloudSync();
+  useLean();
   const [menu, setMenu] = useState(false);
   const closeMenu = useCallback(() => setMenu(false), []);
   const navigate = useNavigate();

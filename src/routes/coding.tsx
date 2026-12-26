@@ -64,7 +64,7 @@ function Figures({ stats }: { stats: AllStats }) {
   ];
   return (
     <section aria-label="Coding streak and contests">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="rise grid grid-cols-2 gap-3 lg:grid-cols-4">
         {figures.map((f) => (
           <div key={f.label} className={cn("lift rounded-2xl border p-4 shadow-xs", f.tone)}>
             <dt className="text-[11px] font-bold tracking-wider uppercase">{f.label}</dt>

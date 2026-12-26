@@ -12,7 +12,10 @@ export function useStage<A extends Actor>(
   build: (root: Group) => A,
   key: string,
   options: Omit<StageOptions, "playing">,
-  props: Pick<SceneProps<unknown>, "playing" | "onActive" | "onReady" | "onFail" | "onTired">,
+  props: Pick<
+    SceneProps<unknown>,
+    "playing" | "free" | "onActive" | "onReady" | "onFail" | "onTired"
+  >,
 ): { host: RefObject<HTMLDivElement | null>; act: (change: (actor: A) => void) => void } {
   const host = useRef<HTMLDivElement>(null);
   const live = useRef<{ stage: Stage; actor: A } | null>(null);
@@ -36,6 +39,7 @@ export function useStage<A extends Actor>(
       },
     );
     live.current = stage && actor ? { stage, actor } : null;
+    if (latest.current.free) stage?.free(true);
     return () => {
       live.current = null;
       stage?.dispose();
@@ -44,6 +48,7 @@ export function useStage<A extends Actor>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   useEffect(() => live.current?.stage.play(props.playing), [props.playing]);
+  useEffect(() => live.current?.stage.free(props.free), [props.free]);
 
   const act = useRef((change: (actor: A) => void) => {
     if (!live.current) return;

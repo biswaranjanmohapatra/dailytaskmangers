@@ -1,9 +1,12 @@
 /**
  * The stage shared by the 3D scenes: renderer, light, camera, turning by hand, and the clock.
  *
- * It draws only while it is on screen and the tab is open. The idle motion runs at no more than
- * 30 frames a second and stops with the pause button; a change (a finished task, new data) always
- * plays at full speed. A device that cannot keep up first loses sharpness and shadows, then the
+ * The camera flies in at the start and then keeps moving slowly: from side to side and up and down.
+ * In the full-screen view ("free") it circles the scene, and dragging also tilts and zooms.
+ *
+ * It draws only while it is on screen and the tab is open. The idle motion stops with the pause
+ * button and runs at no more than 30 frames a second on touch devices, to save their battery; a
+ * change (a finished task, new data) always plays at full speed. A device that cannot keep up first loses sharpness and shadows, then the
  * idle motion.
  */
 import {
@@ -34,7 +37,15 @@ export type Actor = {
    */
   step(now: number, dt: number, idle: number): boolean;
   /** Lays the scene out for this shape of canvas and says how much room it needs. */
-  layout(aspect: number): { width: number; depth: number; height: number };
+  layout(aspect: number): {
+    width: number;
+    depth: number;
+    height: number;
+    /** Full width when the scene goes on past the edges of the picture. */
+    reach?: number;
+  };
+  /** The full-screen view was opened or closed; a new layout follows. */
+  free?(on: boolean): void;
   /** What the pointer is on. */
   pick?(ray: Raycaster): string | null;
   dispose(): void;
@@ -58,12 +69,23 @@ export type StageOptions = {
   period: number;
   /** Camera height as an angle above the floor. */
   pitch: number;
+  /** How far the idle motion raises and lowers the camera, in radians. */
+  crane: number;
 };
 
-export type Stage = { play(on: boolean): void; wake(): void; dispose(): void };
+export type Stage = {
+  play(on: boolean): void;
+  /** Full screen: circle the scene, tilt and zoom. */
+  free(on: boolean): void;
+  wake(): void;
+  dispose(): void;
+};
 
-const FRAME_MS = 1000 / 30;
+const TOUCH_FRAME_MS = 1000 / 30;
 const HOME_AFTER_MS = 2200;
+const INTRO_MS = 2100;
+/** Radians a second around the scene in the full-screen view. */
+const ORBIT = 0.16;
 
 export const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 export const easeOut = (t: number) => 1 - (1 - clamp(t, 0, 1)) ** 3;
@@ -105,7 +127,7 @@ export function createStage(
   const sky = new HemisphereLight(0xffffff, 0xc7cede, 1.9);
   const sun = new DirectionalLight(0xffffff, 2.5);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.setScalar(matchMedia("(hover: hover)").matches ? 2048 : 1024);
   sun.shadow.normalBias = 0.05;
   sun.shadow.bias = -0.0015;
   sun.shadow.radius = 5;
@@ -125,17 +147,18 @@ export function createStage(
   const ANGLES = 24;
   let views: { distance: number; aim: number }[] = [];
   let home = { distance: 1, aim: 0 };
-  const away = new Vector3(0, Math.sin(options.pitch), Math.cos(options.pitch));
-  const aimAt = ({ distance, aim }: { distance: number; aim: number }) => {
+  const away = new Vector3();
+  const aimAt = ({ distance, aim }: { distance: number; aim: number }, pitch = options.pitch) => {
+    away.set(0, Math.sin(pitch), Math.cos(pitch));
     camera.position.set(0, aim, 0).addScaledVector(away, distance);
     camera.lookAt(0, aim, 0);
     camera.updateMatrixWorld();
   };
   const fit = (aspect: number) => {
-    const { width, depth, height } = actor.layout(aspect);
+    const { width, depth, height, reach = width } = actor.layout(aspect);
     camera.aspect = aspect;
     const p = new Vector3();
-    const fitAt = (angle: number) => {
+    const fitAt = (angle: number, pitch = options.pitch) => {
       const corners = [0, height].flatMap((y) =>
         [-1, 1].flatMap((x) =>
           [-1, 1].map((z) =>
@@ -148,7 +171,7 @@ export function createStage(
         camera.near = view.distance / 20;
         camera.far = view.distance * 3;
         camera.updateProjectionMatrix();
-        aimAt(view);
+        aimAt(view, pitch);
         let [side, low, high] = [0, Infinity, -Infinity];
         for (const v of corners) {
           p.copy(v).project(camera);
@@ -165,14 +188,19 @@ export function createStage(
     views = Array.from({ length: ANGLES }, (_, i) =>
       fitAt(options.yaw + (i / ANGLES) * Math.PI * 2),
     );
-    home = [-1, -0.5, 0, 0.5, 1]
-      .map((k) => fitAt(options.yaw + k * options.sway))
-      .reduce((a, b) => (b.distance > a.distance ? b : a));
+    const poses = [-1, -0.5, 0, 0.5, 1].flatMap((k) =>
+      [-1, 1].map((c) => fitAt(options.yaw + k * options.sway, options.pitch + c * options.crane)),
+    );
+    // Far enough for every pose of the idle motion, and aimed at the middle of them.
+    home = {
+      distance: Math.max(...poses.map((p) => p.distance)),
+      aim: poses.reduce((sum, p) => sum + p.aim, 0) / poses.length,
+    };
     camera.near = home.distance / 20;
-    camera.far = home.distance * 4;
+    camera.far = home.distance * 5;
     camera.updateProjectionMatrix();
 
-    const size = (Math.hypot(width, depth) / 2 + height * 0.5) * 1.1;
+    const size = (Math.hypot((width + reach) / 2, depth) / 2 + height * 0.5) * 1.1;
     sun.position.set(-size * 0.8, size * 2, size * 0.9);
     fill.position.set(size * 2, size * 0.8, size);
     Object.assign(sun.shadow.camera, {
@@ -187,16 +215,19 @@ export function createStage(
     floor.scale.setScalar(size * 6);
   };
   /** Steps back while the scene is turned to a side that needs more room. */
-  const follow = (off: number) => {
+  const follow = (off: number, pitch: number, zoom: number) => {
     const at = (((off / (Math.PI * 2)) % 1) + 1) * ANGLES;
     const [a, b] = [views[Math.floor(at) % ANGLES]!, views[Math.ceil(at) % ANGLES]!];
     const part = at % 1;
     const distance = a.distance + (b.distance - a.distance) * part;
     const need = Math.max(0, distance / home.distance - 1);
-    aimAt({
-      distance: home.distance * (1 + need),
-      aim: home.aim + (a.aim + (b.aim - a.aim) * part - home.aim) * Math.min(1, need * 8),
-    });
+    aimAt(
+      {
+        distance: home.distance * (1 + need) * zoom,
+        aim: home.aim + (a.aim + (b.aim - a.aim) * part - home.aim) * Math.min(1, need * 8),
+      },
+      pitch,
+    );
   };
 
   const paint = () => {
@@ -221,7 +252,13 @@ export function createStage(
   let turn = 0;
   let speed = 0;
   let released = 0;
-  let drag: { x: number; turn: number; at: number } | null = null;
+  let drag: { x: number; y: number; turn: number; tilt: number; at: number } | null = null;
+  let free = false;
+  let tilt = 0;
+  let zoom = 1;
+  const fingers = new Map<number, { x: number; y: number }>();
+  let intro = options.playing ? 0 : 1;
+  const idleFrame = matchMedia("(hover: hover)").matches ? 0 : TOUCH_FRAME_MS;
 
   let slow = 0;
   let measured = 0;
@@ -252,26 +289,42 @@ export function createStage(
     last = now;
     const dt = Math.min(gap, 60) / 1000;
     if (playing) idle += dt;
+    if (!playing) intro = 1;
+    else if (intro < 1) intro = Math.min(1, intro + Math.min(gap, 250) / INTRO_MS);
     if (!drag) {
       turn += speed * dt;
       speed *= Math.exp(-dt * 3.2);
-      if (playing && now - released > HOME_AFTER_MS) {
+      if (free) {
+        if (playing) turn += ORBIT * dt;
+      } else if (playing && now - released > HOME_AFTER_MS) {
         turn = Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.exp(-dt * 1.6);
         speed = 0;
       }
     }
-    const off = turn + Math.sin((idle / options.period) * Math.PI * 2) * options.sway;
+    if (!free && (tilt || zoom !== 1)) {
+      const back = Math.exp(-dt * 6);
+      tilt = Math.abs(tilt) < 0.002 ? 0 : tilt * back;
+      zoom = Math.abs(zoom - 1) < 0.002 ? 1 : 1 + (zoom - 1) * back;
+    }
+    const phase = (idle / options.period) * Math.PI * 2;
+    const far = 1 - easeInOut(intro);
+    const off = turn + Math.sin(phase) * options.sway - far * 1.15;
     root.rotation.y = options.yaw + off;
-    follow(off);
+    follow(
+      off,
+      clamp(options.pitch + Math.sin(phase * 0.62) * options.crane + tilt + far * 0.5, 0.08, 1.4),
+      zoom * (1 + far * 0.7),
+    );
     const busy = actor.step(now, dt, idle);
     renderer.render(scene, camera);
     if (!ready) {
       ready = true;
       events.onReady();
     }
-    if (busy || drag || Math.abs(speed) > 0.02) wake();
+    const settling = intro < 1 || (!free && (tilt !== 0 || zoom !== 1));
+    if (busy || drag || settling || Math.abs(speed) > 0.02 || (playing && !idleFrame)) wake();
     else if (playing) {
-      timer = setTimeout(wake, Math.max(0, FRAME_MS - 8 - (performance.now() - now)));
+      timer = setTimeout(wake, Math.max(0, idleFrame - 8 - (performance.now() - now)));
     } else last = 0;
   };
   const wake = () => {
@@ -304,7 +357,8 @@ export function createStage(
   if (shell) themes.observe(shell, { attributeFilter: ["class"] });
   document.addEventListener("visibilitychange", wake);
 
-  // Drag sideways to turn. Up and down keeps scrolling the page (touch-action: pan-y).
+  // Drag sideways to turn. Up and down keeps scrolling the page (touch-action: pan-y), except in the
+  // full-screen view, where it tilts the camera.
   const ray = new Raycaster();
   const pointer = new Vector2();
   const point = (e: PointerEvent) => {
@@ -316,7 +370,8 @@ export function createStage(
     wake();
   };
   const down = (e: PointerEvent) => {
-    drag = { x: e.clientX, turn, at: e.timeStamp };
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    drag = { x: e.clientX, y: e.clientY, turn, tilt, at: e.timeStamp };
     speed = 0;
     host.setPointerCapture(e.pointerId);
     if (e.pointerType !== "mouse") point(e);
@@ -326,6 +381,21 @@ export function createStage(
       if (e.pointerType === "mouse") point(e);
       return;
     }
+    const [other] = [...fingers].filter(([id]) => id !== e.pointerId);
+    const before = fingers.get(e.pointerId);
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (free && other && before) {
+      const span = (p: { x: number; y: number }) =>
+        Math.max(20, Math.hypot(p.x - other[1].x, p.y - other[1].y));
+      zoom = clamp((zoom * span(before)) / span({ x: e.clientX, y: e.clientY }), 0.4, 1.8);
+      drag = { x: e.clientX, y: e.clientY, turn, tilt, at: e.timeStamp };
+      wake();
+      return;
+    }
+    if (free) {
+      const pitch = options.pitch;
+      tilt = clamp(drag.tilt + (e.clientY - drag.y) * 0.006, 0.1 - pitch, 1.38 - pitch);
+    }
     const next = drag.turn + (e.clientX - drag.x) * 0.008;
     speed = clamp(((next - turn) / Math.max(8, e.timeStamp - drag.at)) * 1000, -5, 5);
     drag.at = e.timeStamp;
@@ -333,9 +403,18 @@ export function createStage(
     wake();
   };
   const up = (e: PointerEvent) => {
+    fingers.delete(e.pointerId);
     if (drag && e.timeStamp - drag.at > 80) speed = 0;
-    drag = null;
+    // One finger of two was lifted: the other one goes on from where it is.
+    const [rest] = fingers.values();
+    drag = rest ? { ...rest, turn, tilt, at: e.timeStamp } : null;
     released = performance.now();
+    wake();
+  };
+  const wheel = (e: WheelEvent) => {
+    if (!free) return;
+    e.preventDefault();
+    zoom = clamp(zoom * Math.exp(e.deltaY * 0.0012), 0.4, 1.8);
     wake();
   };
   const lost = (e: Event) => {
@@ -346,6 +425,7 @@ export function createStage(
   host.addEventListener("pointermove", move);
   host.addEventListener("pointerup", up);
   host.addEventListener("pointercancel", up);
+  host.addEventListener("wheel", wheel, { passive: false });
   canvas.addEventListener("webglcontextlost", lost);
 
   paint();
@@ -355,6 +435,13 @@ export function createStage(
     play(on) {
       playing = on;
       wake();
+    },
+    free(on) {
+      free = on;
+      host.style.touchAction = on ? "none" : "";
+      released = performance.now();
+      actor.free?.(on);
+      resize();
     },
     wake,
     dispose() {
@@ -369,6 +456,7 @@ export function createStage(
       host.removeEventListener("pointermove", move);
       host.removeEventListener("pointerup", up);
       host.removeEventListener("pointercancel", up);
+      host.removeEventListener("wheel", wheel);
       canvas.removeEventListener("webglcontextlost", lost);
       actor.dispose();
       floor.geometry.dispose();

@@ -15,29 +15,50 @@ blue buttons, tinted boxes for figures, Space Grotesk for text and Space Mono fo
 
 ## The 3D scenes
 
-| Page         | Scene (`src/components/three`)                      | What moves by itself                                        | What moves because of you                                                                                              |
-| ------------ | --------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Today        | `TaskStackScene`: one slab for each task of the day | Open tasks float, the stack sways                           | A finished task slides or drops onto the stack and turns green; with the last one the stack turns once and gets a star |
-| Dashboard    | `PlanCityScene`: one building for each day          | A slow wave runs through the plan, a pin hovers above today | Today's building grows with each finished task; pointing at a day names it                                             |
-| Coding stats | `SolvedTowersScene`: one block for each problem     | A wave lifts the layers of the towers in turn               | Pointing at a tower or its name lifts it                                                                               |
+| Page         | Scene (`src/components/three`)                      | What moves by itself                                                                                                                      | What moves because of you                                                                                                                                                        |
+| ------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Today        | `TaskStackScene`: one slab for each task of the day | Open tasks float and turn                                                                                                                 | A finished task slides or drops onto the stack and turns green; with the last one the stack turns once and gets a star. The slab of the task in focus fills up as the timer runs |
+| Dashboard    | `PlanCityScene`: one building for each day          | The camera travels along the street, a wave runs through it, a ball hops over the roofs of the last three weeks to today, marked by a pin | The replay builds the plan day by day and the camera goes with it; today's building shoots up with each finished task; pointing at a day names it                                |
+| Coding stats | `SolvedTowersScene`: one block for each problem     | A wave lifts the blocks of the towers in turn                                                                                             | Pointing at a tower or its name lifts it                                                                                                                                         |
 
-All of them can be turned by dragging sideways. They show recorded data only (`planDays` in
-`src/lib/plan-days.ts`, `src/lib/coding/stats.ts`).
+The camera flies in at the start and then keeps drifting around and up and down. All scenes can be
+turned by dragging sideways. Full screen shows the whole scene, circles it, and adds tilting and
+zooming; the wheel zooms only there, so it never holds up scrolling. The scenes show recorded data
+only (`planDays` in `src/lib/plan-days.ts`, `src/lib/coding/stats.ts`).
 
 `engine.ts` is the one stage behind them, `Stage3D.tsx` the frame around them:
 
 - three.js is loaded when the browser is idle. Until then, and whenever 3D is not possible, a still
   drawing stands in its place (`DayStack`, a flat calendar, `BlocksFlat`). Tasks never wait for it.
-- The idle motion runs at no more than 30 frames a second and stops off screen and in hidden tabs.
+- The idle motion stops off screen and in hidden tabs, and runs at no more than 30 frames a second on
+  touch devices.
 - Every scene has a Pause button; the choice is kept on the device. With the system's reduced motion
   setting the scenes stand still until Play is pressed.
 - With data saver, on weak devices and without a graphics chip, the drawing stays and "Show in 3D"
   offers the scene. A device that falls behind first loses sharpness and shadows, then the motion.
-- The scenes are hidden from screen readers. Everything they show is also text on the page.
+- The scenes are hidden from screen readers. Everything they show is also text on the page. The full
+  screen is a dialog that keeps the focus, closes with Escape and gives the focus back.
+
+## Replay
+
+"Replay my plan" and the slider next to it show the plan as it was on any day up to today. They only
+change the picture, never the data, and work on the flat calendar too.
+
+## Focus timer
+
+`src/lib/focus.ts` holds the logic, `use-focus.ts` the storage, `FocusTimer.tsx` the controls on Today.
+
+- It is a start time and a length, so it goes on counting while the page is closed or the phone sleeps.
+- When it ends, or with "End and save", the whole minutes worked are added to the `focus` slot of
+  `DayLog.minutes` for the day it was started on. That field already existed and is synced, so no
+  database change was needed; it feeds the weekly hours on the dashboard.
+- The running timer itself stays on the device and belongs to the account that started it.
+- It never finishes a task by itself; it asks.
 
 ## Smaller details
 
-- Cards with a link or a figure lean back and lift under the pointer (`lift`).
+- Cards with a link or a figure lift and lean towards the mouse (`lift`), and rows of cards swing up as
+  they are scrolled into view (`rise`), where the browser can do that without a script.
 - A status mark and today's streak cell turn over once, on the user's own action (`turn-over`).
 - The task table is shared by Today and the dashboard and becomes cards on a phone.
 - The phone menu is a dialog that keeps the focus, closes with Escape and gives the focus back.
