@@ -209,7 +209,7 @@ export function AuthForm({
     ) : null;
   const describe = (key: keyof FieldErrors, extra?: string) =>
     [errors[key] ? `${ids[key]}-error` : null, extra].filter(Boolean).join(" ") || undefined;
-  const labelClass = "eyebrow text-[0.625rem]";
+  const labelClass = "eyebrow text-[0.625rem] text-gray-600! dark:text-zinc-300!";
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate aria-busy={busy}>
@@ -375,7 +375,7 @@ export function GoogleSignIn({ next }: { next?: string | undefined }) {
           {error}
         </p>
       ) : null}
-      <div className="flex items-center gap-3 text-[11px] font-bold tracking-wider text-gray-400 uppercase">
+      <div className="flex items-center gap-3 text-[11px] font-bold tracking-wider text-gray-500 dark:text-zinc-400 uppercase">
         <span className="h-px flex-1 bg-gray-200 dark:bg-zinc-700" aria-hidden="true" />
         or with email
         <span className="h-px flex-1 bg-gray-200 dark:bg-zinc-700" aria-hidden="true" />

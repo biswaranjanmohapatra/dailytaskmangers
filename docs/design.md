@@ -44,6 +44,20 @@ only (`planDays` in `src/lib/plan-days.ts`, `src/lib/coding/stats.ts`).
 "Replay my plan" and the slider next to it show the plan as it was on any day up to today. They only
 change the picture, never the data, and work on the flat calendar too.
 
+## The Moon: sign-in page and route
+
+Both are based on the SELENE template by Scrolltide (built from its prompt, adapted to this app). Its
+pictures are in `public/moon`; `d` are the wide ones, `m` those for phones.
+
+- **Sign-in** (`src/components/moon/MoonLogin.tsx`): six picture layers of an Earthrise. The dust clears
+  and the Earth rises by itself, and scrolling adds the crater and the astronaut. The form is there first
+  and works without the pictures. The page scrolls natively, without the template's scroll library, and
+  nothing is drawn while nothing moves. With reduced motion the finished picture stands still; with data
+  saver no pictures are loaded.
+- **Route** on the dashboard (`MoonRoute.tsx`, `route.ts`): the days of the plan on the way from the
+  Earth to the Moon. It draws itself once up to today and follows the replay. The kilometres are the
+  share of days gone by, not of finished tasks, and the page says so.
+
 ## Focus timer
 
 `src/lib/focus.ts` holds the logic, `use-focus.ts` the storage, `FocusTimer.tsx` the controls on Today.

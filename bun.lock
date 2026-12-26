@@ -6,6 +6,7 @@
       "name": "tanstack_start_ts",
       "dependencies": {
         "@fontsource-variable/space-grotesk": "^6.0.0",
+        "@fontsource/michroma": "6.0.0",
         "@fontsource/space-mono": "^6.0.0",
         "@hookform/resolvers": "^5.2.2",
         "@radix-ui/react-accordion": "^1.2.12",
@@ -218,6 +219,8 @@
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
     "@fontsource-variable/space-grotesk": ["@fontsource-variable/space-grotesk@6.0.0", "", {}, "sha512-yG/uFNahCBQBuT+j34AqiuaOk5IJvxO50+SILQeRfqmhYdWlUGsrbDBLv2//xRckBNsjYnVAZV7PVGrulejcmA=="],
+
+    "@fontsource/michroma": ["@fontsource/michroma@6.0.0", "", {}, "sha512-ySdtfgVozoUYtfaoZjgPwjsgw3m/q5JegFOuUhFeSyuhmXOZiwleN661CjV1G6QJNnhT82OvI/fFAqM6NUL7/w=="],
 
     "@fontsource/space-mono": ["@fontsource/space-mono@6.0.0", "", {}, "sha512-gwL/cN6um1agd+wAeK4l1q5zKyOvgPeZ64bAxBWzgTMYswoACEyvXHnEtq+vA8XYAaHsTUSk8K/4byhNUNeAgw=="],
 

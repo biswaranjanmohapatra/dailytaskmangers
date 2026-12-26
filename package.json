@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^6.0.0",
+    "@fontsource/michroma": "6.0.0",
     "@fontsource/space-mono": "^6.0.0",
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-accordion": "^1.2.12",
