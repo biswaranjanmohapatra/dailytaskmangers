@@ -36,6 +36,7 @@ No animation delays an action, loops, or runs while nothing changes.
 - `/api/coding` accepts a platform and a username, never an address, and only from signed-in users.
   It asks each platform once for simultaneous requests, keeps answers for ten minutes and spaces
   Codeforces requests two seconds apart.
+- If Codeforces turns the server away, the user's own browser asks it directly.
 - Every part is `ok`, `hidden` (private) or `unavailable`. Missing data is said to be missing and is
   never shown as zero. If a part fails, its last good value for the same account stays.
 - Solved totals are added across platforms, and a problem solved on both counts twice.

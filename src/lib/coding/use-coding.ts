@@ -68,12 +68,37 @@ async function request<T>(params: Record<string, string>, token: string | undefi
   return result.data;
 }
 
+/**
+ * Codeforces may turn away servers but answers browsers directly, so the user's own browser asks
+ * when the server could not. LeetCode does not allow that.
+ */
+async function orDirectly<T>(
+  platform: Platform,
+  viaServer: Promise<T>,
+  direct: (api: typeof import("./codeforces")) => Promise<Result<T>>,
+): Promise<T> {
+  try {
+    return await viaServer;
+  } catch (error) {
+    if (platform !== "codeforces") throw error;
+    if (!(error instanceof CodingError) || error.reason !== "unavailable") throw error;
+    const result = await direct(await import("./codeforces")).catch(() => null);
+    if (!result) throw error;
+    if (!result.ok) throw new CodingError(result.reason);
+    return result.data;
+  }
+}
+
 /** Looks a username up before it is connected. */
 export function usePreview() {
   const token = useAuth().session?.access_token;
   return useCallback(
     (platform: Platform, user: string) =>
-      request<ProfilePreview>({ platform, user, view: "preview" }, token),
+      orDirectly(
+        platform,
+        request<ProfilePreview>({ platform, user, view: "preview" }, token),
+        (codeforces) => codeforces.previewCodeforces(user),
+      ),
     [token],
   );
 }
@@ -100,9 +125,13 @@ function usePlatform(platform: Platform, username: string) {
   );
   const read = useCallback(
     async (fresh: boolean) => {
-      const next = await request<PlatformStats>(
-        { platform, user: username, ...(fresh ? { fresh: "1" } : {}) },
-        token,
+      const next = await orDirectly(
+        platform,
+        request<PlatformStats>(
+          { platform, user: username, ...(fresh ? { fresh: "1" } : {}) },
+          token,
+        ),
+        (codeforces) => codeforces.fetchCodeforces(username),
       );
       const stats = keepLastGood(
         client.getQueryData<PlatformStats>(queryKey) ?? readCache(platform, username),

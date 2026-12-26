@@ -60,7 +60,10 @@ export function TaskTable({ tasks }: { tasks: TodayTask[] }) {
                   role="row"
                   className={cn(
                     "grid grid-cols-[3rem_1fr_auto] items-center gap-x-1 px-2 py-2.5 transition-colors md:table-row",
-                    done && "bg-emerald-600/5 dark:bg-emerald-400/5",
+                    // The card cannot clip its rows (the status menu reaches outside), so they are rounded.
+                    "max-md:first:rounded-t-xl max-md:last:rounded-b-xl md:last:[&>td:first-child]:rounded-bl-xl md:last:[&>td:last-child]:rounded-br-xl",
+                    done &&
+                      "max-md:bg-emerald-600/5 md:[&>td]:bg-emerald-600/5 dark:max-md:bg-emerald-400/5 dark:md:[&>td]:bg-emerald-400/5",
                   )}
                 >
                   <td role="cell" className="row-span-2 text-center md:py-3 md:pl-4 md:text-left">
