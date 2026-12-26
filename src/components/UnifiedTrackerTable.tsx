@@ -105,9 +105,12 @@ export function StatusButton({
   onChange: (s: ItemStatus) => void;
 }) {
   const [open, setOpen] = useState(false);
+  /** Set by this button's own click, so only a fresh completion turns over, not a page load. */
+  const [turned, setTurned] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!open) return;
     function handleClickOutside(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) {
         setOpen(false);
@@ -115,7 +118,7 @@ export function StatusButton({
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [open]);
 
   const current = status || "Not Started";
   const isSolved = current === "Solved" || current === "Completed";
@@ -125,11 +128,12 @@ export function StatusButton({
 
   const toggleSolved = (e: React.MouseEvent) => {
     e.stopPropagation();
+    setTurned(!isSolved);
     onChange(isSolved ? "Not Started" : "Solved");
   };
 
   return (
-    <div className="relative inline-flex items-center justify-center" ref={ref}>
+    <div className="relative inline-flex items-center justify-center align-middle" ref={ref}>
       <button
         type="button"
         onClick={toggleSolved}
@@ -138,10 +142,14 @@ export function StatusButton({
           setOpen((v) => !v);
         }}
         title={`Click to mark ${isSolved ? "Not Started" : "Solved"} · Right-click for options`}
+        aria-label={`Status: ${current}. Mark ${isSolved ? "not started" : "solved"}`}
+        aria-pressed={isSolved}
         className={cn(
-          "flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all cursor-pointer",
+          // The invisible ring makes the target 44px for a finger; the mark itself stays small.
+          "relative flex h-6 w-6 items-center justify-center rounded-md border-2 transition-colors cursor-pointer after:absolute after:-inset-2.5",
+          isSolved && turned && "turn-over",
           isSolved
-            ? "border-emerald-500 bg-emerald-500 text-white shadow-xs"
+            ? "border-emerald-500 bg-emerald-500 text-white"
             : isAttempted
               ? "border-blue-500 bg-blue-50 text-blue-600"
               : isRevisit
@@ -152,7 +160,7 @@ export function StatusButton({
         )}
       >
         {isSolved && (
-          <svg viewBox="0 0 16 16" className="h-3 w-3 text-white" fill="currentColor">
+          <svg viewBox="0 0 16 16" className="h-4 w-4 text-white" fill="currentColor">
             <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z" />
           </svg>
         )}

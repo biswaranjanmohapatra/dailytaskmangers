@@ -62,9 +62,9 @@ function CalendarPage() {
 
       <Panel className="p-4">
         <SectionHead title={monthLabel(`${month}-01`)} />
-        <div className="mt-3 grid grid-cols-7 gap-1.5">
+        <div key={month} className="pop-in mt-3 grid grid-cols-7 gap-1.5">
           {WEEK.map((w) => (
-            <span key={w} className="eyebrow text-center text-[0.55rem]">
+            <span key={w} className="eyebrow text-center">
               {w}
             </span>
           ))}
@@ -79,24 +79,27 @@ function CalendarPage() {
             return (
               <button
                 key={day}
+                type="button"
+                aria-pressed={day === selected}
+                aria-label={`${prettyDate(day)}: ${completed} completed${minutes ? `, ${fmtHours(minutes)} logged` : ""}`}
                 onClick={() => setSelected(day)}
                 className={cn(
-                  "press rounded-lg border-2 border-border p-1.5 text-left",
+                  "press cursor-pointer rounded-lg border border-border p-1.5 text-left",
                   day === selected && "ring-2 ring-ring",
                   day === today
-                    ? "bg-coral text-coral-foreground"
+                    ? "border-primary bg-primary text-primary-foreground"
                     : completed > 0 || minutes > 0
-                      ? "bg-mint/40"
+                      ? "bg-mint text-mint-foreground"
                       : missed
                         ? "bg-muted"
                         : "bg-card",
                 )}
               >
-                <span className="block font-mono text-xs font-bold">{Number(day.slice(8))}</span>
-                <span className="block font-mono text-[0.6rem] leading-tight">
+                <span className="block text-sm font-bold">{Number(day.slice(8))}</span>
+                <span className="block text-xs leading-tight">
                   {completed > 0 ? `✓${completed}` : missed ? "-" : ""}
                 </span>
-                <span className="block font-mono text-[0.55rem] leading-tight opacity-70">
+                <span className="block text-xs leading-tight max-sm:hidden">
                   {minutes > 0 ? fmtHours(minutes) : ""}
                 </span>
               </button>

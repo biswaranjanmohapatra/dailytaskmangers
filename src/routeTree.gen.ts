@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as BigbinaryRouteImport } from './routes/bigbinary'
 import { Route as CalendarRouteImport } from './routes/calendar'
+import { Route as CodingRouteImport } from './routes/coding'
 import { Route as CompletedRouteImport } from './routes/completed'
 import { Route as DsaRouteImport } from './routes/dsa'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
@@ -21,6 +22,7 @@ import { Route as LibraryRouteImport } from './routes/library'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PrepbotRouteImport } from './routes/prepbot'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as QuestionsRouteImport } from './routes/questions'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -30,7 +32,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as TodayRouteImport } from './routes/today'
-import { Route as ApiLeetcodeRouteImport } from './routes/api.leetcode'
+import { Route as ApiCodingRouteImport } from './routes/api.coding'
 import { Route as ApiTimeRouteImport } from './routes/api.time'
 import { Route as TracksTrackIdRouteImport } from './routes/tracks.$trackId'
 
@@ -52,6 +54,11 @@ const BigbinaryRoute = BigbinaryRouteImport.update({
 const CalendarRoute = CalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodingRoute = CodingRouteImport.update({
+  id: '/coding',
+  path: '/coding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompletedRoute = CompletedRouteImport.update({
@@ -92,6 +99,11 @@ const PlanRoute = PlanRouteImport.update({
 const PrepbotRoute = PrepbotRouteImport.update({
   id: '/prepbot',
   path: '/prepbot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsRoute = ProjectsRouteImport.update({
@@ -139,9 +151,9 @@ const TodayRoute = TodayRouteImport.update({
   path: '/today',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiLeetcodeRoute = ApiLeetcodeRouteImport.update({
-  id: '/api/leetcode',
-  path: '/api/leetcode',
+const ApiCodingRoute = ApiCodingRouteImport.update({
+  id: '/api/coding',
+  path: '/api/coding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTimeRoute = ApiTimeRouteImport.update({
@@ -160,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/analytics': typeof AnalyticsRoute
   '/bigbinary': typeof BigbinaryRoute
   '/calendar': typeof CalendarRoute
+  '/coding': typeof CodingRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
   '/forgot-password': typeof ForgotPasswordRoute
@@ -168,6 +181,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
+  '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/questions': typeof QuestionsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -177,7 +191,7 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/tasks': typeof TasksRoute
   '/today': typeof TodayRoute
-  '/api/leetcode': typeof ApiLeetcodeRoute
+  '/api/coding': typeof ApiCodingRoute
   '/api/time': typeof ApiTimeRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
 }
@@ -186,6 +200,7 @@ export interface FileRoutesByTo {
   '/analytics': typeof AnalyticsRoute
   '/bigbinary': typeof BigbinaryRoute
   '/calendar': typeof CalendarRoute
+  '/coding': typeof CodingRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
   '/forgot-password': typeof ForgotPasswordRoute
@@ -194,6 +209,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
+  '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/questions': typeof QuestionsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -203,7 +219,7 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/tasks': typeof TasksRoute
   '/today': typeof TodayRoute
-  '/api/leetcode': typeof ApiLeetcodeRoute
+  '/api/coding': typeof ApiCodingRoute
   '/api/time': typeof ApiTimeRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
 }
@@ -213,6 +229,7 @@ export interface FileRoutesById {
   '/analytics': typeof AnalyticsRoute
   '/bigbinary': typeof BigbinaryRoute
   '/calendar': typeof CalendarRoute
+  '/coding': typeof CodingRoute
   '/completed': typeof CompletedRoute
   '/dsa': typeof DsaRoute
   '/forgot-password': typeof ForgotPasswordRoute
@@ -221,6 +238,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/plan': typeof PlanRoute
   '/prepbot': typeof PrepbotRoute
+  '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/questions': typeof QuestionsRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -230,7 +248,7 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/tasks': typeof TasksRoute
   '/today': typeof TodayRoute
-  '/api/leetcode': typeof ApiLeetcodeRoute
+  '/api/coding': typeof ApiCodingRoute
   '/api/time': typeof ApiTimeRoute
   '/tracks/$trackId': typeof TracksTrackIdRoute
 }
@@ -241,6 +259,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/bigbinary'
     | '/calendar'
+    | '/coding'
     | '/completed'
     | '/dsa'
     | '/forgot-password'
@@ -249,6 +268,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/plan'
     | '/prepbot'
+    | '/profile'
     | '/projects'
     | '/questions'
     | '/reset-password'
@@ -258,7 +278,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/tasks'
     | '/today'
-    | '/api/leetcode'
+    | '/api/coding'
     | '/api/time'
     | '/tracks/$trackId'
   fileRoutesByTo: FileRoutesByTo
@@ -267,6 +287,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/bigbinary'
     | '/calendar'
+    | '/coding'
     | '/completed'
     | '/dsa'
     | '/forgot-password'
@@ -275,6 +296,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/plan'
     | '/prepbot'
+    | '/profile'
     | '/projects'
     | '/questions'
     | '/reset-password'
@@ -284,7 +306,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/tasks'
     | '/today'
-    | '/api/leetcode'
+    | '/api/coding'
     | '/api/time'
     | '/tracks/$trackId'
   id:
@@ -293,6 +315,7 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/bigbinary'
     | '/calendar'
+    | '/coding'
     | '/completed'
     | '/dsa'
     | '/forgot-password'
@@ -301,6 +324,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/plan'
     | '/prepbot'
+    | '/profile'
     | '/projects'
     | '/questions'
     | '/reset-password'
@@ -310,7 +334,7 @@ export interface FileRouteTypes {
     | '/signup'
     | '/tasks'
     | '/today'
-    | '/api/leetcode'
+    | '/api/coding'
     | '/api/time'
     | '/tracks/$trackId'
   fileRoutesById: FileRoutesById
@@ -320,6 +344,7 @@ export interface RootRouteChildren {
   AnalyticsRoute: typeof AnalyticsRoute
   BigbinaryRoute: typeof BigbinaryRoute
   CalendarRoute: typeof CalendarRoute
+  CodingRoute: typeof CodingRoute
   CompletedRoute: typeof CompletedRoute
   DsaRoute: typeof DsaRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
@@ -328,6 +353,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PlanRoute: typeof PlanRoute
   PrepbotRoute: typeof PrepbotRoute
+  ProfileRoute: typeof ProfileRoute
   ProjectsRoute: typeof ProjectsRoute
   QuestionsRoute: typeof QuestionsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -337,7 +363,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   TasksRoute: typeof TasksRoute
   TodayRoute: typeof TodayRoute
-  ApiLeetcodeRoute: typeof ApiLeetcodeRoute
+  ApiCodingRoute: typeof ApiCodingRoute
   ApiTimeRoute: typeof ApiTimeRoute
   TracksTrackIdRoute: typeof TracksTrackIdRoute
 }
@@ -370,6 +396,13 @@ declare module '@tanstack/react-router' {
       path: '/calendar'
       fullPath: '/calendar'
       preLoaderRoute: typeof CalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/coding': {
+      id: '/coding'
+      path: '/coding'
+      fullPath: '/coding'
+      preLoaderRoute: typeof CodingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/completed': {
@@ -426,6 +459,13 @@ declare module '@tanstack/react-router' {
       path: '/prepbot'
       fullPath: '/prepbot'
       preLoaderRoute: typeof PrepbotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects': {
@@ -491,11 +531,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TodayRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/leetcode': {
-      id: '/api/leetcode'
-      path: '/api/leetcode'
-      fullPath: '/api/leetcode'
-      preLoaderRoute: typeof ApiLeetcodeRouteImport
+    '/api/coding': {
+      id: '/api/coding'
+      path: '/api/coding'
+      fullPath: '/api/coding'
+      preLoaderRoute: typeof ApiCodingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/time': {
@@ -520,6 +560,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnalyticsRoute: AnalyticsRoute,
   BigbinaryRoute: BigbinaryRoute,
   CalendarRoute: CalendarRoute,
+  CodingRoute: CodingRoute,
   CompletedRoute: CompletedRoute,
   DsaRoute: DsaRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
@@ -528,6 +569,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PlanRoute: PlanRoute,
   PrepbotRoute: PrepbotRoute,
+  ProfileRoute: ProfileRoute,
   ProjectsRoute: ProjectsRoute,
   QuestionsRoute: QuestionsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
@@ -537,7 +579,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   TasksRoute: TasksRoute,
   TodayRoute: TodayRoute,
-  ApiLeetcodeRoute: ApiLeetcodeRoute,
+  ApiCodingRoute: ApiCodingRoute,
   ApiTimeRoute: ApiTimeRoute,
   TracksTrackIdRoute: TracksTrackIdRoute,
 }

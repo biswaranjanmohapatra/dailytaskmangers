@@ -3,9 +3,12 @@
 A 180-day SDE interview preparation platform: a dated roadmap, verified learning resources
 (Java, DSA, SQL, OS, DBMS, networking), weekly revision and progress analytics.
 
-Frontend-only (TanStack Start + React + Tailwind). All data lives in your browser's
-`localStorage` under `sde-planner-v1`; there is no account and no cross-device sync.
+TanStack Start, React and Tailwind. With Supabase configured, users sign in and their progress is
+saved to their account; it is also kept in the browser's `localStorage` under `sde-planner-v1`.
 Use **Settings -> Export backup** to keep a copy.
+
+LeetCode and Codeforces profiles can be linked on `/profile`; `/coding` shows their public
+statistics. The design and these statistics are explained in [docs/design.md](docs/design.md).
 
 ## Develop
 

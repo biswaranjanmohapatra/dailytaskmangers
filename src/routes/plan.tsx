@@ -100,7 +100,7 @@ function PlanPage() {
                 </div>
                 <Link
                   to="/today"
-                  className="press rounded-lg border-2 border-border bg-card px-2.5 py-1 text-xs font-bold shadow-hard-sm"
+                  className="press rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-bold shadow-hard-sm"
                 >
                   Open day →
                 </Link>
