@@ -66,7 +66,7 @@ export function BlocksFlat({
                 point(cx, h, h, 0),
                 point(cx, -h, h, 0),
               ].join(" ")}
-              fill="var(--muted)"
+              fill="var(--plate)"
             />
             {pieces.map((piece) => {
               const { z, y0, y1, x1 } = piece;

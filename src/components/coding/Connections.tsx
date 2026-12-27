@@ -92,18 +92,18 @@ function Account({ platform, sync }: { platform: Platform; sync: PlatformSync })
                 href={profileUrl(platform, sync.stats?.username ?? username)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold break-all text-primary underline-offset-4 hover:underline"
+                className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold break-all text-blue-600 dark:text-blue-400 underline-offset-4 hover:underline"
               >
                 {sync.stats?.username ?? username}
                 <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                 <span className="sr-only">, opens {name}</span>
               </a>
-              <p className="mt-0.5 text-sm text-muted-foreground" aria-live="polite">
+              <p className="mt-0.5 text-sm text-gray-500 dark:text-zinc-400" aria-live="polite">
                 {syncText(sync)}
               </p>
             </>
           ) : step.at === "view" ? (
-            <p className="mt-1 text-sm text-muted-foreground">Not connected.</p>
+            <p className="mt-1 text-sm text-gray-500 dark:text-zinc-400">Not connected.</p>
           ) : null}
         </div>
         {step.at === "view" ? (
@@ -112,7 +112,7 @@ function Account({ platform, sync }: { platform: Platform; sync: PlatformSync })
               <>
                 <Btn
                   size="sm"
-                  variant="outline"
+                  variant="soft"
                   onClick={() => {
                     setText(username);
                     setStep({ at: "edit" });
@@ -120,7 +120,7 @@ function Account({ platform, sync }: { platform: Platform; sync: PlatformSync })
                 >
                   Change
                 </Btn>
-                <Btn size="sm" variant="outline" onClick={() => save("")}>
+                <Btn size="sm" variant="soft" onClick={() => save("")}>
                   Disconnect
                 </Btn>
               </>
@@ -129,7 +129,7 @@ function Account({ platform, sync }: { platform: Platform; sync: PlatformSync })
                 {previous ? (
                   <Btn
                     size="sm"
-                    variant="outline"
+                    variant="soft"
                     onClick={() => {
                       setText(previous);
                       void lookUp(previous);
@@ -138,7 +138,7 @@ function Account({ platform, sync }: { platform: Platform; sync: PlatformSync })
                     Reconnect {previous}
                   </Btn>
                 ) : null}
-                <Btn size="sm" onClick={() => setStep({ at: "edit" })}>
+                <Btn variant="blue" size="sm" onClick={() => setStep({ at: "edit" })}>
                   Connect {name}
                 </Btn>
               </>
@@ -166,7 +166,7 @@ function Account({ platform, sync }: { platform: Platform; sync: PlatformSync })
               aria-invalid={!!step.error}
               aria-describedby={`${inputId}-note`}
             />
-            <Btn type="submit" disabled={step.checking || !text.trim()}>
+            <Btn variant="blue" type="submit" disabled={step.checking || !text.trim()}>
               {step.checking ? "Looking up" : "Find profile"}
             </Btn>
             <Btn variant="ghost" onClick={cancel}>
@@ -179,7 +179,7 @@ function Account({ platform, sync }: { platform: Platform; sync: PlatformSync })
             className={
               step.error
                 ? "mt-1.5 text-sm font-medium text-destructive"
-                : "mt-1.5 text-sm text-muted-foreground"
+                : "mt-1.5 text-sm text-gray-500 dark:text-zinc-400"
             }
           >
             {step.error ?? "Only public information is read. No password is needed."}
@@ -188,16 +188,18 @@ function Account({ platform, sync }: { platform: Platform; sync: PlatformSync })
       ) : null}
 
       {step.at === "confirm" ? (
-        <div className="panel-flat mt-3 flex max-w-lg flex-wrap items-center gap-4 p-3.5">
+        <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50/70 dark:border-zinc-800 dark:bg-zinc-800/50 flex max-w-lg flex-wrap items-center gap-4 p-3.5">
           <Avatar key={step.preview.username} preview={step.preview} />
           <div className="min-w-0 flex-1">
             <p className="font-bold break-all">{step.preview.username}</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-gray-500 dark:text-zinc-400">
               {[step.preview.name, ...step.preview.facts].filter(Boolean).join(", ")}
             </p>
           </div>
           <div className="flex gap-2">
-            <Btn onClick={() => save(step.preview.username)}>Connect this account</Btn>
+            <Btn variant="blue" onClick={() => save(step.preview.username)}>
+              Connect this account
+            </Btn>
             <Btn variant="ghost" onClick={() => setStep({ at: "edit" })}>
               Back
             </Btn>
@@ -221,7 +223,7 @@ function Avatar({ preview }: { preview: ProfilePreview }) {
   ) : (
     <span
       aria-hidden="true"
-      className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted text-lg font-bold"
+      className="flex h-12 w-12 items-center justify-center rounded-lg bg-gray-100 dark:bg-zinc-800 text-lg font-bold"
     >
       {preview.username.charAt(0).toUpperCase()}
     </span>
@@ -231,7 +233,7 @@ function Avatar({ preview }: { preview: ProfilePreview }) {
 /** Connect, change, disconnect and reconnect the user's own LeetCode and Codeforces accounts. */
 export function Connections({ syncs }: { syncs: ReturnType<typeof useCoding>["syncs"] }) {
   return (
-    <ul className="divide-y divide-border">
+    <ul className="divide-y divide-gray-100 dark:divide-zinc-800">
       {PLATFORMS.map((p) => (
         <Account key={p} platform={p} sync={syncs[p]} />
       ))}

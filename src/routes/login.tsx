@@ -1,12 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import {
-  AccountsUnavailable,
-  AuthCard,
-  AuthForm,
-  AuthLink,
-  GoogleSignIn,
-} from "@/components/AuthForm";
+import { AccountsUnavailable, AuthForm, AuthLink, GoogleSignIn } from "@/components/AuthForm";
+import { MoonLogin } from "@/components/moon/MoonLogin";
 import { useAuth } from "@/lib/auth";
 import { APP_NAME } from "@/lib/brand";
 
@@ -32,7 +27,7 @@ function LoginPage() {
   const { redirect } = Route.useSearch();
 
   return (
-    <AuthCard
+    <MoonLogin
       title="Sign in"
       intro="Your plan, progress and notes are saved to your account and restored on any device."
       footer={
@@ -70,6 +65,6 @@ function LoginPage() {
           />
         </>
       )}
-    </AuthCard>
+    </MoonLogin>
   );
 }

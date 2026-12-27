@@ -2,31 +2,81 @@
 
 ## The idea
 
-Preparation is something you build up, so the app is made of slabs and blocks. A finished task is a
-slab on the day's stack; a solved problem is a block in a tower. Surfaces have a thin outline and a
-solid lower edge, and buttons sink by that edge when pressed.
+Preparation is something you build up, so progress is shown as things that stack and stand: a
+finished task is a slab on the day's stack, a day is a building in the plan, and a solved problem is
+a block in a tower. Around them the app keeps its familiar look: white rounded cards on warm paper,
+blue buttons, tinted boxes for figures, Space Grotesk for text and Space Mono for numbers.
 
-- One neutral (graphite with a trace of green) and one action colour (petrol).
-- Colours keep one meaning: green is done, amber is attention, ochre is LeetCode, blue is Codeforces.
-- Archivo for text, JetBrains Mono for code. Both are served by the app itself.
-- All tokens are in `src/styles.css`. Tailwind's gray, zinc and blue scales are redefined there, so
-  every page draws from the same palette in light and dark.
+- Blue is the action and today, green is done, amber is partly done or attention, red is missed.
+  Ochre is LeetCode and blue is Codeforces in the coding statistics.
+- Fonts are served by the app itself. All tokens are in `src/styles.css`, including the colours of
+  the 3D scenes, in light and dark.
+- The small grey text is a little darker than Tailwind's grey, so that it passes WCAG AA.
 
-## Audit and decisions
+## The 3D scenes
 
-| Problem found                                            | Change                                                                                    | Motion and why                                                | How                                                           | Cost and fallback                                                                                                                                                          |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Finishing a task felt the same as ticking a form         | A stack that grows with each finished task, on Today and the dashboard                    | A slab is set down once, only after the user's own click      | CSS 3D (`DayStack.tsx`)                                       | No library. With reduced motion the slab is just there                                                                                                                     |
-| Status changes were easy to miss                         | A larger mark with a 44px touch area                                                      | The mark turns over once                                      | CSS (`turn-over`)                                             | None                                                                                                                                                                       |
-| The streak was five coloured tiles                       | The five weeks as a calendar, with a sign as well as a colour                             | Today's cell turns over when the day is complete              | CSS                                                           | None                                                                                                                                                                       |
-| Solved totals were a row of numbers                      | Towers of blocks by difficulty and platform; one block is one problem, or a stated number | Blocks are set down once; drag to turn, hover to pick one out | three.js, loaded when the browser is idle (`BlocksScene.tsx`) | Only on the coding page. Draws only on change. Still drawing (`BlocksFlat.tsx`) with reduced motion, without WebGL, with data saver, on weak devices and until 3D is ready |
-| No activity history                                      | Heatmap with platform and period filters                                                  | A cell lifts under the pointer                                | SVG                                                           | Arrow keys, touch and a table                                                                                                                                              |
-| Ratings were missing                                     | One chart per platform, never combined                                                    | The line draws itself once                                    | SVG                                                           | Arrow keys                                                                                                                                                                 |
-| Task tables scrolled sideways on phones                  | One shared table that becomes cards                                                       | None: tasks must react at once                                | CSS grid                                                      |                                                                                                                                                                            |
-| The dashboard repeated the same numbers in several boxes | Header, tasks first, one row of figures, compact subjects                                 | None                                                          |                                                               |                                                                                                                                                                            |
-| The phone menu ignored Escape and lost the focus         | A dialog that keeps and returns the focus                                                 | Slides in                                                     | CSS                                                           |                                                                                                                                                                            |
+| Page         | Scene (`src/components/three`)                      | What moves by itself                                                                                                                      | What moves because of you                                                                                                                                                        |
+| ------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Today        | `TaskStackScene`: one slab for each task of the day | Open tasks float and turn                                                                                                                 | A finished task slides or drops onto the stack and turns green; with the last one the stack turns once and gets a star. The slab of the task in focus fills up as the timer runs |
+| Dashboard    | `PlanCityScene`: one building for each day          | The camera travels along the street, a wave runs through it, a ball hops over the roofs of the last three weeks to today, marked by a pin | The replay builds the plan day by day and the camera goes with it; today's building shoots up with each finished task; pointing at a day names it                                |
+| Coding stats | `SolvedTowersScene`: one block for each problem     | A wave lifts the blocks of the towers in turn                                                                                             | Pointing at a tower or its name lifts it                                                                                                                                         |
 
-No animation delays an action, loops, or runs while nothing changes.
+The camera flies in at the start and then keeps drifting around and up and down. All scenes can be
+turned by dragging sideways. Full screen shows the whole scene, circles it, and adds tilting and
+zooming; the wheel zooms only there, so it never holds up scrolling. The scenes show recorded data
+only (`planDays` in `src/lib/plan-days.ts`, `src/lib/coding/stats.ts`).
+
+`engine.ts` is the one stage behind them, `Stage3D.tsx` the frame around them:
+
+- three.js is loaded when the browser is idle. Until then, and whenever 3D is not possible, a still
+  drawing stands in its place (`DayStack`, a flat calendar, `BlocksFlat`). Tasks never wait for it.
+- The idle motion stops off screen and in hidden tabs, and runs at no more than 30 frames a second on
+  touch devices.
+- Every scene has a Pause button; the choice is kept on the device. With the system's reduced motion
+  setting the scenes stand still until Play is pressed.
+- With data saver, on weak devices and without a graphics chip, the drawing stays and "Show in 3D"
+  offers the scene. A device that falls behind first loses sharpness and shadows, then the motion.
+- The scenes are hidden from screen readers. Everything they show is also text on the page. The full
+  screen is a dialog that keeps the focus, closes with Escape and gives the focus back.
+
+## Replay
+
+"Replay my plan" and the slider next to it show the plan as it was on any day up to today. They only
+change the picture, never the data, and work on the flat calendar too.
+
+## The Moon: sign-in page and route
+
+Both are based on the SELENE template by Scrolltide (built from its prompt, adapted to this app). Its
+pictures are in `public/moon`; `d` are the wide ones, `m` those for phones.
+
+- **Sign-in** (`src/components/moon/MoonLogin.tsx`): six picture layers of an Earthrise. The dust clears
+  and the Earth rises by itself, and scrolling adds the crater and the astronaut. The form is there first
+  and works without the pictures. The page scrolls natively, without the template's scroll library, and
+  nothing is drawn while nothing moves. With reduced motion the finished picture stands still; with data
+  saver no pictures are loaded.
+- **Route** on the dashboard (`MoonRoute.tsx`, `route.ts`): the days of the plan on the way from the
+  Earth to the Moon. It draws itself once up to today and follows the replay. The kilometres are the
+  share of days gone by, not of finished tasks, and the page says so.
+
+## Focus timer
+
+`src/lib/focus.ts` holds the logic, `use-focus.ts` the storage, `FocusTimer.tsx` the controls on Today.
+
+- It is a start time and a length, so it goes on counting while the page is closed or the phone sleeps.
+- When it ends, or with "End and save", the whole minutes worked are added to the `focus` slot of
+  `DayLog.minutes` for the day it was started on. That field already existed and is synced, so no
+  database change was needed; it feeds the weekly hours on the dashboard.
+- The running timer itself stays on the device and belongs to the account that started it.
+- It never finishes a task by itself; it asks.
+
+## Smaller details
+
+- Cards with a link or a figure lift and lean towards the mouse (`lift`), and rows of cards swing up as
+  they are scrolled into view (`rise`), where the browser can do that without a script.
+- A status mark and today's streak cell turn over once, on the user's own action (`turn-over`).
+- The task table is shared by Today and the dashboard and becomes cards on a phone.
+- The phone menu is a dialog that keeps the focus, closes with Escape and gives the focus back.
+- No animation delays an action.
 
 ## Coding statistics
 

@@ -21,4 +21,4 @@ export function problemsPerBlock(towers: Tower[]): number {
 export const blockCount = (count: number, per: number) => Math.ceil(count / per);
 
 /** Distance between two tower centres, in blocks. */
-export const SPACING = 6.2;
+export const SPACING = 5.75;

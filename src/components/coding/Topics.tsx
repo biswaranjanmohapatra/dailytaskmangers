@@ -19,13 +19,13 @@ export function Topics({ stats }: { stats: AllStats }) {
   );
 
   return (
-    <section aria-labelledby="topics-title" className="panel p-4 sm:p-5">
+    <section aria-labelledby="topics-title" className="card p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="topics-title" className="text-lg font-bold">
             Solved by topic
           </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
+          <p className="mt-0.5 text-sm text-gray-500 dark:text-zinc-400">
             A problem can have several topics, so these add up to more than the total.
           </p>
         </div>
@@ -42,7 +42,7 @@ export function Topics({ stats }: { stats: AllStats }) {
         ) : null}
       </div>
       {failed.map((p) => (
-        <p key={p} className="mt-3 text-sm text-muted-foreground">
+        <p key={p} className="mt-3 text-sm text-gray-500 dark:text-zinc-400">
           {PLATFORM_LABEL[p]} did not send its topics. Press Refresh to try again.
         </p>
       ))}
@@ -76,7 +76,7 @@ export function Topics({ stats }: { stats: AllStats }) {
           </ul>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             {connected.length > 1 && !filter ? (
-              <ul className="flex gap-4 text-sm text-muted-foreground">
+              <ul className="flex gap-4 text-sm text-gray-500 dark:text-zinc-400">
                 {connected.map((p) => (
                   <li key={p} className="flex items-center gap-1.5">
                     <span
@@ -92,14 +92,14 @@ export function Topics({ stats }: { stats: AllStats }) {
               <span />
             )}
             {rows.length > SHORT ? (
-              <Btn variant="outline" size="sm" onClick={() => setAll((v) => !v)}>
+              <Btn variant="soft" size="sm" onClick={() => setAll((v) => !v)}>
                 {all ? "Show fewer topics" : `View all ${rows.length} topics`}
               </Btn>
             ) : null}
           </div>
         </>
       ) : failed.length ? null : (
-        <p className="mt-4 text-sm text-muted-foreground">
+        <p className="mt-4 text-sm text-gray-500 dark:text-zinc-400">
           No topics yet. They appear after the first solved problem that has one.
         </p>
       )}

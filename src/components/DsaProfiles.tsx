@@ -45,7 +45,7 @@ function TakeuforwardName() {
   );
 }
 
-const linkClass = "text-sm font-semibold text-primary underline-offset-4 hover:underline break-all";
+const linkClass = "text-sm font-bold text-blue-700 underline break-all dark:text-blue-400";
 
 export function DsaProfiles() {
   const { state, today, setItemStatus } = useStore();
@@ -134,7 +134,7 @@ export function DsaProfiles() {
           </div>
           <Link
             to={sync.username ? "/coding" : "/profile"}
-            className="mt-3 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            className="mt-3 inline-block text-sm font-bold text-blue-700 underline dark:text-blue-400"
           >
             {sync.username ? "All coding stats" : "Connect LeetCode"}
           </Link>
